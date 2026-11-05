@@ -249,10 +249,17 @@ const route = useRoute()
 const isShowcasePage = computed(() => route.path === '/' || route.path === '/features')
 const accountItems = computed(() => [
   [
-    // Onboarding passé mais pas terminé : entrée en rouge, en tête du menu,
+    // Onboarding passé mais pas terminé : entrée en tête du menu, en pastille
+    // jaune de marque (texte noir : du jaune sur blanc serait illisible),
     // jusqu'à l'envoi du questionnaire.
     ...(user.value && user.value.onboarding !== 'done'
-      ? [{ label: 'Onboarding', icon: 'i-lucide-sparkles', color: 'error' as const, to: '/onboarding' }]
+      ? [{
+          label: 'Onboarding',
+          icon: 'i-lucide-sparkles',
+          to: '/onboarding',
+          class: 'bg-[var(--ui-primary)] text-black font-medium data-highlighted:text-black data-highlighted:before:bg-black/5',
+          ui: { itemLeadingIcon: 'text-black group-data-highlighted:text-black' }
+        }]
       : []),
     { label: 'Mon compte', icon: 'i-lucide-user', to: '/account' },
     isShowcasePage.value
