@@ -9,7 +9,7 @@
     >
       <button
         type="button"
-        class="self-end m-1 shrink-0 inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded-full text-xs font-semibold transition-colors"
+        class="self-end m-1 shrink-0 inline-flex items-center justify-center h-6 min-w-6 px-1.5 text-xs font-semibold transition-colors"
         :class="cell.isToday
           ? 'bg-[var(--ui-primary)] text-black'
           : [

@@ -99,7 +99,7 @@
             <h2 :class="sectionTitle">Compétences</h2>
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div v-for="groupe in competences" :key="groupe.label">
-                <h3 class="text-xs uppercase tracking-wide text-[var(--ui-text-dimmed)]">{{ groupe.label }}</h3>
+                <h3 class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">{{ groupe.label }}</h3>
                 <div v-if="groupe.items.length" class="mt-2 flex flex-wrap gap-1.5">
                   <UBadge v-for="item in groupe.items" :key="item" color="neutral" variant="outline" class="font-normal">
                     {{ item }}

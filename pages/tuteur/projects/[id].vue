@@ -95,14 +95,14 @@
             </div>
 
             <div v-if="assignment.tutorComment" class="rounded-md bg-[var(--ui-bg-muted)] p-3">
-              <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-1">Commentaire tuteur</p>
+              <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-1">Commentaire tuteur</p>
               <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">
                 {{ assignment.tutorComment }}
               </p>
             </div>
 
             <div v-if="assignment.updates.length" class="rounded-md bg-[var(--ui-bg-muted)] p-3">
-              <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-3">
+              <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-3">
                 Journal des retours ({{ assignment.updates.length }})
               </p>
               <UpdateTimeline :items="assignment.updates" />

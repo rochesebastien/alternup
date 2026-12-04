@@ -2,33 +2,29 @@
   <!-- Shell de l'espace apprenant (/alternant/*, Alternant et Stagiaire) : la
        nav n'affiche que les modules apprenants, la route porte le rôle. -->
   <AppShell dock>
-    <template #links="{ navLinkClass }">
-      <NuxtLink to="/alternant/dashboard" :class="navLinkClass('/alternant/dashboard')">
+    <template #links>
+      <AppNavLink to="/alternant/dashboard">
         Tableau de bord
-      </NuxtLink>
-      <NuxtLink to="/alternant/courses" :class="navLinkClass('/alternant/courses')">
+      </AppNavLink>
+      <AppNavLink to="/alternant/courses">
         Cours
-      </NuxtLink>
-      <NuxtLink to="/alternant/missions" :class="navLinkClass('/alternant/missions')">
+      </AppNavLink>
+      <AppNavLink to="/alternant/missions">
         Missions
-      </NuxtLink>
-      <NuxtLink to="/alternant/calendar" :class="navLinkClass('/alternant/calendar')">
+      </AppNavLink>
+      <AppNavLink to="/alternant/calendar">
         Calendrier
-      </NuxtLink>
-      <NuxtLink to="/alternant/evolution" :class="navLinkClass('/alternant/evolution')">
+      </AppNavLink>
+      <AppNavLink to="/alternant/evolution">
         Mon évolution
-      </NuxtLink>
-      <NuxtLink to="/alternant/tuteur" :class="navLinkClass('/alternant/tuteur')">
+      </AppNavLink>
+      <AppNavLink to="/alternant/tuteur">
         Mon tuteur
-      </NuxtLink>
-      <NuxtLink
-        to="/alternant/offres"
-        :class="navLinkClass('/alternant/offres')"
-        class="inline-flex items-center gap-1.5"
-      >
+      </AppNavLink>
+      <AppNavLink to="/alternant/offres">
         <UIcon name="i-lucide-briefcase" class="size-4" aria-hidden="true" />
         Offres
-      </NuxtLink>
+      </AppNavLink>
       <!-- Les pages de Suivi vivent dans le dock apprenant (coin bas-droit). -->
     </template>
 

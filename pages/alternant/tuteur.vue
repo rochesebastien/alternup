@@ -42,7 +42,7 @@
       >
         <div class="flex items-start gap-4">
           <span
-            class="flex size-12 shrink-0 items-center justify-center rounded-full bg-[var(--ui-bg-accented)] text-sm font-semibold text-[var(--ui-text)]"
+            class="flex size-12 shrink-0 items-center justify-center bg-[var(--ui-bg-accented)] text-sm font-semibold text-[var(--ui-text)]"
             aria-hidden="true"
           >
             {{ initials(tutor) }}

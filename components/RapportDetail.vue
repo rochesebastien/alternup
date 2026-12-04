@@ -41,13 +41,13 @@
 
       <div class="flex flex-wrap gap-x-8 gap-y-2 text-sm">
         <div>
-          <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">Alternant</p>
+          <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">Alternant</p>
           <p class="text-[var(--ui-text-toned)] mt-0.5">
             {{ report.student.firstName }} {{ report.student.lastName }}
           </p>
         </div>
         <div v-if="report.tutor">
-          <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">Tuteur</p>
+          <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">Tuteur</p>
           <p class="text-[var(--ui-text-toned)] mt-0.5">
             {{ report.tutor.firstName }} {{ report.tutor.lastName }}
           </p>
@@ -56,17 +56,17 @@
 
       <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-5">
         <section>
-          <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-2">Activités réalisées</p>
+          <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-2">Activités réalisées</p>
           <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">{{ report.body }}</p>
         </section>
 
         <section v-if="report.difficulties">
-          <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-2">Difficultés rencontrées</p>
+          <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-2">Difficultés rencontrées</p>
           <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">{{ report.difficulties }}</p>
         </section>
 
         <section v-if="report.learnings">
-          <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-2">Apprentissages</p>
+          <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-2">Apprentissages</p>
           <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">{{ report.learnings }}</p>
         </section>
       </div>
@@ -75,7 +75,7 @@
         v-if="report.tutorFeedback"
         class="rounded-lg bg-[var(--ui-bg-muted)] p-5"
       >
-        <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-2">Retour du tuteur</p>
+        <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-2">Retour du tuteur</p>
         <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">{{ report.tutorFeedback }}</p>
       </div>
 

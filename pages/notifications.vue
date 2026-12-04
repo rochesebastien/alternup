@@ -98,7 +98,7 @@ async function markAllAsRead(): Promise<void> {
 
     <!-- Relances : échéances calculées à la volée, en tête et en style distinct -->
     <section v-if="reminders.length > 0" class="space-y-2">
-      <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--ui-text-dimmed)]">
+      <h2 class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">
         À traiter
       </h2>
       <NuxtLink
@@ -127,7 +127,7 @@ async function markAllAsRead(): Promise<void> {
     <section class="space-y-2">
       <h2
         v-if="reminders.length > 0"
-        class="text-xs font-semibold uppercase tracking-wide text-[var(--ui-text-dimmed)]"
+        class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]"
       >
         Historique
       </h2>
@@ -160,7 +160,7 @@ async function markAllAsRead(): Promise<void> {
           <div class="flex items-center gap-2">
             <span
               v-if="!item.readAt"
-              class="size-1.5 rounded-full bg-[var(--ui-primary)] shrink-0"
+              class="size-1.5 bg-[var(--ui-primary)] shrink-0"
               aria-hidden="true"
             />
             <p

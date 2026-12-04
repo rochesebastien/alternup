@@ -4,72 +4,76 @@
        AppShell sans en dépendre. -->
   <UApp :tooltip="{ delayDuration: 200, skipDelayDuration: 300 }">
     <div class="min-h-screen flex flex-col bg-[var(--ui-bg)]">
-      <header class="h-14 flex items-center px-6">
-        <NuxtLink :to="homePath" class="flex items-center gap-2" aria-label="alternup, accueil">
-          <!-- Même permutation CSS light/dark que AppShell : le logo est visible
-               dès le premier rendu, sans attendre l'hydratation. -->
-          <img
-            src="/images/logo_nav_light.png"
-            alt="alternup"
-            width="110"
-            height="24"
-            class="h-6 w-auto dark:hidden"
-          >
-          <img
-            src="/images/logo_nav_dark.png"
-            alt="alternup"
-            width="110"
-            height="24"
-            class="h-6 w-auto hidden dark:block"
-          >
-        </NuxtLink>
+      <header class="border-b border-[var(--ui-border)]">
+        <div class="gsec border-t-0">
+          <div class="gcol gcol--plain px-cross-b h-16 flex items-stretch">
+            <NuxtLink
+              :to="homePath"
+              class="flex items-center px-5 border-r border-[var(--ui-border)]"
+              aria-label="alternup, accueil"
+            >
+              <!-- Même permutation CSS light/dark que AppShell : le logo est visible
+                   dès le premier rendu, sans attendre l'hydratation. -->
+              <img
+                src="/images/logo_nav_light.png"
+                alt="alternup"
+                width="110"
+                height="24"
+                class="h-6 w-auto dark:hidden"
+              >
+              <img
+                src="/images/logo_nav_dark.png"
+                alt="alternup"
+                width="110"
+                height="24"
+                class="h-6 w-auto hidden dark:block"
+              >
+            </NuxtLink>
+          </div>
+        </div>
       </header>
 
-      <main class="relative flex-1 flex items-center justify-center overflow-hidden px-6 py-16">
-        <!-- Halo décoratif aux couleurs de marque, derrière le contenu. -->
-        <div
-          aria-hidden="true"
-          class="pointer-events-none absolute left-1/2 top-1/2 size-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--color-brand-500)] opacity-20 blur-3xl dark:opacity-10"
-        />
+      <main class="flex-1 flex flex-col px-4">
+        <!-- Colonne de la grille sur fond quadrillé ; le code en très grand,
+             encadré de jaune : c'est lui le visuel de la page. -->
+        <div class="gcol gcol--plain px-cells flex-1 flex items-center px-[var(--px-pad)] py-16">
+          <div class="flex flex-col items-start gap-6 max-w-xl">
+            <p
+              aria-hidden="true"
+              class="px-mark select-none text-[clamp(6rem,20vw,11rem)] font-medium leading-[0.95] tracking-[-0.045em]"
+            >
+              {{ code }}
+            </p>
 
-        <div class="relative max-w-md text-center">
-          <!-- Le code en très grand, dans le jaune de marque : c'est lui le
-               visuel de la page. -->
-          <p
-            aria-hidden="true"
-            class="select-none text-[clamp(6rem,22vw,10rem)] font-semibold leading-none tracking-tighter text-[var(--color-brand-500)]"
-          >
-            {{ code }}
-          </p>
+            <h1 class="text-[clamp(28px,3.2vw,44px)] font-medium leading-[1.1] tracking-[-0.03em] text-[var(--ui-text)]">
+              {{ is404 ? 'Page introuvable' : 'Une erreur est survenue' }}
+            </h1>
+            <p class="text-[17px] text-[var(--ui-text-muted)]">
+              <template v-if="is404">
+                Cette page n'existe pas ou a été déplacée. Vérifiez l'adresse,
+                ou repartez de l'accueil.
+              </template>
+              <template v-else>
+                Quelque chose s'est mal passé de notre côté. Réessayez dans un
+                instant, ou repartez de l'accueil.
+              </template>
+            </p>
 
-          <h1 class="mt-4 text-2xl font-semibold tracking-tight text-[var(--ui-text)]">
-            {{ is404 ? 'Page introuvable' : 'Une erreur est survenue' }}
-          </h1>
-          <p class="mt-3 text-sm text-[var(--ui-text-muted)]">
-            <template v-if="is404">
-              Cette page n'existe pas ou a été déplacée. Vérifiez l'adresse,
-              ou repartez de l'accueil.
-            </template>
-            <template v-else>
-              Quelque chose s'est mal passé de notre côté. Réessayez dans un
-              instant, ou repartez de l'accueil.
-            </template>
-          </p>
-
-          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <UButton color="neutral" icon="i-lucide-house" @click="goHome">
-              Retour à l'accueil
-            </UButton>
-            <UButton color="neutral" variant="ghost" icon="i-lucide-arrow-left" @click="goBack">
-              Page précédente
-            </UButton>
+            <div class="mt-2 flex flex-wrap items-center gap-3">
+              <UButton color="primary" size="lg" icon="i-lucide-house" @click="goHome">
+                Retour à l'accueil
+              </UButton>
+              <UButton color="neutral" variant="ghost" size="lg" icon="i-lucide-arrow-left" @click="goBack">
+                Page précédente
+              </UButton>
+            </div>
           </div>
         </div>
       </main>
 
-      <footer class="mt-auto border-t border-[var(--ui-border)]">
-        <div class="w-full px-6 h-14 flex items-center text-xs text-[var(--ui-text-dimmed)]">
-          <span>© 2026 Alternup</span>
+      <footer class="gsec">
+        <div class="gcol px-[var(--px-pad)] py-5">
+          <span class="px-label">© 2026 Alternup</span>
         </div>
       </footer>
     </div>

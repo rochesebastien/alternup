@@ -2,27 +2,23 @@
   <!-- Shell de l'espace tuteur (/tuteur/*) : la nav n'affiche que les modules
        tuteur, la route porte le rôle (plus de v-if isTutor). -->
   <AppShell dock>
-    <template #links="{ navLinkClass }">
-      <NuxtLink to="/tuteur/dashboard" :class="navLinkClass('/tuteur/dashboard')">
+    <template #links>
+      <AppNavLink to="/tuteur/dashboard">
         Tableau de bord
-      </NuxtLink>
-      <NuxtLink to="/tuteur/alternants" :class="navLinkClass('/tuteur/alternants')">
+      </AppNavLink>
+      <AppNavLink to="/tuteur/alternants">
         Alternants
-      </NuxtLink>
-      <NuxtLink to="/tuteur/projects" :class="navLinkClass('/tuteur/projects')">
+      </AppNavLink>
+      <AppNavLink to="/tuteur/projects">
         Projets
-      </NuxtLink>
-      <NuxtLink to="/tuteur/calendar" :class="navLinkClass('/tuteur/calendar')">
+      </AppNavLink>
+      <AppNavLink to="/tuteur/calendar">
         Calendrier
-      </NuxtLink>
-      <NuxtLink
-        to="/tuteur/offres"
-        :class="navLinkClass('/tuteur/offres')"
-        class="inline-flex items-center gap-1.5"
-      >
+      </AppNavLink>
+      <AppNavLink to="/tuteur/offres">
         <UIcon name="i-lucide-briefcase" class="size-4" aria-hidden="true" />
         Offres
-      </NuxtLink>
+      </AppNavLink>
       <!-- Les pages de Suivi et le choix de l'apprenant vivent
            dans le dock apprenant (coin bas-droit). -->
     </template>

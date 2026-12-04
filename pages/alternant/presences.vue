@@ -246,7 +246,7 @@ const learnerRate = computed<string>(() => {
     >
       <div class="flex items-start justify-between gap-4 flex-wrap">
         <div class="min-w-0">
-          <p class="text-xs uppercase tracking-wide text-[var(--ui-text-dimmed)]">
+          <p class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">
             Pointage du jour
           </p>
           <p class="text-lg font-semibold text-[var(--ui-text)] mt-1 first-letter:uppercase">

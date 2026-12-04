@@ -7,9 +7,9 @@ export default defineNuxtConfig({
     '@nuxt/image',
     'nuxt-auth-utils'
   ],
-  // Police self-hostée (woff2 locaux via @fontsource-variable, aucun fetch réseau)
-  css: ['@fontsource-variable/mona-sans/wght.css', '~/assets/css/main.css'],
-  // Désactive l'intégration @nuxt/fonts de Nuxt UI : on gère la police nous-mêmes
+  // Polices self-hostées : woff2 dans public/fonts/, déclarées dans main.css (aucun fetch réseau)
+  css: ['~/assets/css/main.css'],
+  // Désactive l'intégration @nuxt/fonts de Nuxt UI : on gère les polices nous-mêmes
   // (sinon @nuxt/fonts tente de générer des fallbacks depuis le woff2 variable → crash).
   ui: {
     fonts: false
@@ -47,7 +47,12 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#F1DE02' }
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        // Polices du premier écran (texte courant, titres) : réclamées par la
+        // feuille de style seulement, elles arriveraient après elle et le texte
+        // changerait de police à l'affichage.
+        { rel: 'preload', href: '/fonts/StackSansText-Variable.woff2', as: 'font', type: 'font/woff2', crossorigin: '' },
+        { rel: 'preload', href: '/fonts/StackSansHeadline-Variable.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }
       ]
     }
   },

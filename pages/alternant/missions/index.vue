@@ -47,7 +47,7 @@
       </div>
 
       <div v-if="mission.tutorComment" class="rounded-md bg-[var(--ui-bg-muted)] p-3">
-        <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-1">Commentaire tuteur</p>
+        <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-1">Commentaire tuteur</p>
         <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">
           {{ mission.tutorComment }}
         </p>
@@ -94,7 +94,7 @@
 
       <!-- Journal des retours -->
       <div v-if="mission.updates.length" class="pt-1">
-        <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-3">
+        <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-3">
           Journal ({{ mission.updates.length }})
         </p>
         <UpdateTimeline :items="mission.updates" />

@@ -3,12 +3,12 @@
     <!-- Écran de fin -->
     <div v-if="done && user" class="mt-10">
       <div
-        class="size-12 rounded-full bg-[var(--ui-primary)] text-black flex items-center justify-center"
+        class="size-12 bg-[var(--ui-primary)] text-[var(--px-ink)] flex items-center justify-center"
         aria-hidden="true"
       >
         <UIcon name="i-lucide-check" class="size-6" />
       </div>
-      <h1 class="mt-6 text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--ui-text)]">
+      <h1 class="mt-6 text-3xl sm:text-[40px] font-medium tracking-[-0.035em] leading-[1.1] text-[var(--ui-text)]">
         C'est tout bon, {{ user.firstName }} !
       </h1>
       <p class="mt-3 text-base text-[var(--ui-text-muted)]">

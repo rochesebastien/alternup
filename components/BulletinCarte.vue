@@ -138,7 +138,7 @@ function readErrorMessage(err: unknown): string | null {
       <!-- En-tête imprimé (masqué à l'écran) -->
       <div class="print-only border-b border-[var(--ui-border)] pb-3 mb-6">
         <p class="text-lg font-extrabold tracking-tight">alternup</p>
-        <p class="text-xs uppercase tracking-wide text-[var(--ui-text-muted)]">
+        <p class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-muted)]">
           Bulletin périodique
         </p>
       </div>
@@ -162,25 +162,25 @@ function readErrorMessage(err: unknown): string | null {
         class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 text-sm print-avoid-break"
       >
         <div>
-          <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
             Alternant
           </dt>
           <dd class="text-[var(--ui-text-toned)] mt-0.5">{{ studentName }}</dd>
         </div>
         <div>
-          <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
             Tuteur
           </dt>
           <dd class="text-[var(--ui-text-toned)] mt-0.5">{{ tutorName }}</dd>
         </div>
         <div>
-          <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
             Période
           </dt>
           <dd class="text-[var(--ui-text-toned)] mt-0.5">{{ periodRange }}</dd>
         </div>
         <div>
-          <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
             Publié le
           </dt>
           <dd class="text-[var(--ui-text-toned)] mt-0.5">

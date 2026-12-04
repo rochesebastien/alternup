@@ -10,7 +10,7 @@
       <div class="flex items-start justify-between gap-4">
         <div class="flex items-center gap-3 min-w-0 flex-1">
           <span
-            class="size-11 shrink-0 rounded-full bg-[var(--ui-bg-accented)] text-[var(--ui-text)] text-sm font-semibold flex items-center justify-center"
+            class="size-11 shrink-0 bg-[var(--ui-bg-accented)] text-[var(--ui-text)] text-sm font-semibold flex items-center justify-center"
           >
             {{ initials }}
           </span>
@@ -36,19 +36,19 @@
       <!-- Lecture -->
       <dl v-if="!editing" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
         <div>
-          <dt class="text-xs uppercase tracking-wide text-[var(--ui-text-dimmed)]">Prénom</dt>
+          <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">Prénom</dt>
           <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ user.firstName }}</dd>
         </div>
         <div>
-          <dt class="text-xs uppercase tracking-wide text-[var(--ui-text-dimmed)]">Nom</dt>
+          <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">Nom</dt>
           <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ user.lastName }}</dd>
         </div>
         <div>
-          <dt class="text-xs uppercase tracking-wide text-[var(--ui-text-dimmed)]">Email</dt>
+          <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">Email</dt>
           <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ user.email }}</dd>
         </div>
         <div>
-          <dt class="text-xs uppercase tracking-wide text-[var(--ui-text-dimmed)]">Rôle</dt>
+          <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">Rôle</dt>
           <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ roleLabel }}</dd>
         </div>
       </dl>
@@ -126,7 +126,7 @@
 
       <dl v-if="parcours.length" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
         <div v-for="row in parcours" :key="row.label">
-          <dt class="text-xs uppercase tracking-wide text-[var(--ui-text-dimmed)]">{{ row.label }}</dt>
+          <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">{{ row.label }}</dt>
           <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ row.value }}</dd>
         </div>
       </dl>

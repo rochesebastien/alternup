@@ -7,13 +7,13 @@
   <div v-if="current" class="questionnaire">
     <div class="flex items-center gap-4">
       <p
-        class="min-w-[14ch] text-xs font-medium tabular-nums text-[var(--ui-text-muted)]"
+        class="px-label min-w-[16ch] tabular-nums"
         aria-live="polite"
       >
         {{ progressLabel }}
       </p>
       <div
-        class="h-1 max-w-xs flex-1 overflow-hidden rounded-full bg-[var(--ui-bg-accented)]"
+        class="h-1 max-w-xs flex-1 overflow-hidden bg-[var(--ui-bg-accented)]"
         role="progressbar"
         aria-label="Progression du questionnaire"
         :aria-valuemin="0"
@@ -21,7 +21,7 @@
         :aria-valuenow="progress.index"
       >
         <div
-          class="h-full rounded-full bg-[var(--ui-primary)] transition-[width] duration-300 ease-out"
+          class="h-full bg-[var(--ui-primary)] transition-[width] duration-300 ease-out"
           :style="{ width: `${progressPercent}%` }"
         />
       </div>
@@ -40,7 +40,7 @@
           <h2
             :id="`q-title-${current.id}`"
             tabindex="-1"
-            class="text-2xl font-semibold tracking-tight text-[var(--ui-text)] outline-none sm:text-3xl"
+            class="text-3xl font-medium tracking-[-0.035em] leading-[1.1] text-[var(--ui-text)] outline-none sm:text-[40px]"
           >
             {{ current.title }}
           </h2>

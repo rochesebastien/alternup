@@ -10,9 +10,9 @@ defineProps<Props>()
 </script>
 
 <template>
-  <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5">
+  <div class="border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5">
     <div class="flex items-center justify-between">
-      <span class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+      <span class="px-label">
         {{ label }}
       </span>
       <UIcon
@@ -21,7 +21,7 @@ defineProps<Props>()
         class="size-4 text-[var(--ui-text-dimmed)]"
       />
     </div>
-    <p class="text-2xl font-semibold tracking-tight text-[var(--ui-text)] mt-2">
+    <p class="font-display text-3xl font-medium tracking-[-0.03em] text-[var(--ui-text)] mt-3">
       {{ value }}
     </p>
     <p

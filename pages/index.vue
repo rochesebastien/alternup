@@ -1,71 +1,39 @@
 <template>
-  <div class="overflow-x-hidden">
+  <div class="landing overflow-x-clip">
     <!-- ============== HERO ============== -->
-    <header class="hero relative pt-14 sm:pt-24 pb-20 sm:pb-28">
-      <!-- Grille pointillée + halo jaune en arrière-plan -->
-      <div class="hero-bg absolute inset-0 pointer-events-none" aria-hidden="true" />
-
-      <!-- Pastilles décoratives : flottent autour du hero, attrapables à la souris -->
-      <div ref="pastillesLayer" class="pastilles absolute inset-0 select-none" aria-hidden="true">
-        <div
-          v-for="(pastille, i) in pastilles"
-          :key="i"
-          class="pastille absolute"
-          :class="pastille.show"
-          :style="pastille.pos"
-        >
+    <!-- Première section sous la nav : pas de trait haut ni de croix, la nav
+         porte déjà les siennes. Fond quadrillé avec quelques cases teintées. -->
+    <header class="gsec border-t-0">
+      <div class="gcol gcol--plain px-cells relative overflow-hidden">
+        <div class="hidden md:block absolute inset-0 pointer-events-none" aria-hidden="true">
           <span
-            class="pastille-inner bg-[var(--ui-bg-elevated)] border border-[var(--ui-border)] rounded-full shadow-lg inline-flex items-center gap-2 whitespace-nowrap"
-            :class="pastille.style"
-            :style="{ rotate: pastille.rot + 'deg' }"
-          >
-            <span
-              v-if="pastille.dot"
-              class="w-2 h-2 rounded-full bg-brand-500 shrink-0"
-            />
-            <UIcon
-              v-else-if="pastille.icon"
-              :name="pastille.icon"
-              class="size-3.5 shrink-0 text-[var(--ui-text-dimmed)]"
-            />
-            {{ pastille.label }}
-          </span>
+            v-for="(cell, i) in tintedCells"
+            :key="i"
+            class="hero-cell"
+            :style="{ left: cell.x * 106 + 'px', top: cell.y * 106 + 'px', '--d': i * 0.06 + 's' }"
+          />
         </div>
-      </div>
 
-      <div class="relative max-w-[1200px] mx-auto px-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-8 items-center">
+        <div
+          class="relative grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-8 items-center px-[var(--px-pad)] pt-[clamp(56px,9vw,128px)] pb-[clamp(56px,7vw,104px)]"
+        >
           <!-- Colonne texte -->
-          <div class="lg:col-span-7 text-center lg:text-left">
-            <div
-              data-reveal
-              class="inline-flex items-center gap-2.5 rounded-full border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)]/80 backdrop-blur px-4 py-1.5 text-[13px] font-semibold shadow-sm mb-8"
-            >
-              <span class="relative flex w-2 h-2" aria-hidden="true">
-                <span class="absolute inline-flex h-full w-full rounded-full bg-brand-500 opacity-75 animate-ping" />
-                <span class="relative inline-flex rounded-full w-2 h-2 bg-brand-500" />
-              </span>
+          <div class="lg:col-span-7">
+            <div data-reveal class="px-chip mb-8 max-w-full !whitespace-normal">
+              <span class="px-dot" aria-hidden="true" />
               Fait par un alternant, pour les alternants et leurs tuteurs
             </div>
 
-            <h1
-              data-reveal
-              style="--d:.05s"
-              class="text-[44px] leading-[1.02] sm:text-6xl xl:text-[76px] font-extrabold tracking-[-0.04em] mb-7 text-balance"
-            >
+            <h1 data-reveal style="--d:.05s" class="hero-title mb-8">
               Le suivi d'alternance mérite
-              <span class="hl">mieux</span>
-              qu'<span class="strike">un&nbsp;Excel
-                <svg class="strike-svg" viewBox="0 0 140 28" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M4 17 Q 40 9, 72 14 T 136 11" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" />
-                </svg>
-              </span>
+              <span class="px-mark">mieux</span>
+              qu'<span class="strike">un&nbsp;Excel</span>
             </h1>
 
             <p
               data-reveal
               style="--d:.1s"
-              class="text-lg leading-[1.6] text-[var(--ui-text-muted)] max-w-[560px] mx-auto lg:mx-0 mb-6"
+              class="text-lg leading-[1.6] text-[var(--ui-text-muted)] max-w-[560px] mb-8"
             >
               Alternup réunit le tuteur et son apprenant au même endroit. D'un côté le
               suivi : visites, rapports, bulletins, compétences, présences. De l'autre
@@ -73,17 +41,8 @@
               actualisée chaque nuit.
             </p>
 
-            <div
-              data-reveal
-              style="--d:.15s"
-              class="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start mb-4"
-            >
-              <UButton
-                :to="ctaTarget"
-                color="primary"
-                size="xl"
-                class="rounded-full font-semibold px-8 shadow-[0_8px_24px_rgba(241,222,2,0.35)] hover:shadow-[0_10px_28px_rgba(241,222,2,0.45)] transition-shadow"
-              >
+            <div data-reveal style="--d:.15s" class="flex flex-col sm:flex-row gap-3 mb-5">
+              <UButton :to="ctaTarget" color="primary" size="xl" class="justify-center">
                 Créer mon compte
               </UButton>
               <UButton
@@ -91,17 +50,13 @@
                 variant="outline"
                 size="xl"
                 to="/features"
-                class="rounded-full font-semibold px-8"
+                class="justify-center"
               >
                 Voir ce que fait Alternup
               </UButton>
             </div>
 
-            <p
-              data-reveal
-              style="--d:.18s"
-              class="text-[13px] text-[var(--ui-text-muted)]"
-            >
+            <p data-reveal style="--d:.18s" class="px-label max-w-[560px]">
               Gratuit. Tuteur, alternant ou stagiaire : tu choisis ton rôle à
               l'inscription, sans attendre d'invitation.
             </p>
@@ -109,66 +64,44 @@
 
           <!-- Colonne visuelle : carte du roster tuteur -->
           <div class="lg:col-span-5" data-reveal style="--d:.2s">
-            <div class="relative max-w-[400px] mx-auto lg:ml-auto lg:mr-0 px-4 py-8">
+            <div class="relative max-w-[400px] mx-auto lg:ml-auto lg:mr-0 pr-3 pb-3">
               <!-- Aplat jaune décalé derrière la carte -->
-              <div
-                class="absolute inset-6 translate-x-4 translate-y-4 rotate-3 rounded-[28px] bg-brand-500"
-                aria-hidden="true"
-              />
+              <div class="absolute inset-0 translate-x-3 translate-y-3 mr-3 mb-3 bg-brand-500" aria-hidden="true" />
 
               <!-- Carte apprenant, calquée sur pages/tuteur/alternants/index.vue -->
-              <div
-                class="relative bg-[var(--ui-bg-elevated)] border border-[var(--ui-border)] rounded-[24px] p-6 -rotate-2 shadow-[0_12px_32px_rgba(31,31,30,.10),0_32px_64px_rgba(31,31,30,.10)]"
-              >
+              <div class="relative bg-[var(--ui-bg-elevated)] border border-[var(--ui-text)] p-6">
+                <div class="flex items-center justify-between mb-5">
+                  <span class="px-label">Fiche apprenant</span>
+                  <span class="px-chip px-chip--on">
+                    <span class="px-dot" aria-hidden="true" />
+                    À jour
+                  </span>
+                </div>
                 <div class="flex items-center gap-4">
-                  <div
-                    class="rounded-full flex items-center justify-center text-[17px] font-bold shrink-0"
-                    style="width:56px;height:56px;background:linear-gradient(135deg,#F1DE02 0%,#FFF9B0 100%);color:#1F1F1E;"
-                  >
+                  <div class="avatar-sq" style="width:56px;height:56px;font-size:15px;">
                     LM
                   </div>
                   <div class="min-w-0">
-                    <strong class="block text-[16px] font-bold">Léa Martin</strong>
+                    <strong class="block font-display text-[20px] font-medium tracking-[-0.02em] leading-tight">Léa Martin</strong>
                     <div class="text-[13px] text-[var(--ui-text-muted)] truncate">
                       lea.martin@exemple.fr
                     </div>
                   </div>
                 </div>
-                <div class="h-px bg-[var(--ui-border)] my-4" />
+                <div class="h-px bg-[var(--ui-border)] my-5" />
                 <div class="flex flex-wrap gap-1.5">
-                  <span class="inline-block bg-[var(--ui-bg-muted)] text-[var(--ui-text-toned)] text-xs font-medium px-2.5 py-1 rounded-full">
-                    Alternant
-                  </span>
-                  <span class="inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-medium px-2.5 py-1 rounded-full">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+                  <span class="px-chip">Alternant</span>
+                  <span class="px-chip">
+                    <span class="w-1.5 h-1.5 bg-emerald-500 shrink-0" aria-hidden="true" />
                     Suivi régulier
                   </span>
+                  <span class="px-chip">
+                    <UIcon name="i-lucide-calendar" class="size-3 shrink-0" />
+                    Visite le 14/03
+                  </span>
                 </div>
-                <div class="mt-4 text-[12px] text-[var(--ui-text-dimmed)]">
+                <div class="mt-5 px-label">
                   Ajoutée le 12/09
-                </div>
-              </div>
-
-              <!-- Pastilles flottantes de la carte, draggables comme celles du hero :
-                   le conteneur porte la position (et le drag GSAP, qui écrit
-                   `transform`), l'intérieur garde le flottement CSS (`translate`)
-                   et la rotation (`rotate`) — les trois propriétés se composent. -->
-              <div class="float-chip-drag absolute -top-1 -right-2">
-                <div
-                  class="float-chip bg-[var(--ui-bg-elevated)] border border-[var(--ui-border)] rounded-full pl-2.5 pr-3.5 py-1.5 text-[13px] font-semibold shadow-lg flex items-center gap-2"
-                  style="rotate: 6deg"
-                >
-                  <span class="w-2 h-2 rounded-full bg-brand-500" aria-hidden="true" />
-                  À jour
-                </div>
-              </div>
-              <div class="float-chip-drag absolute -bottom-2 -left-1">
-                <div
-                  class="float-chip float-chip--slow bg-[var(--ui-bg-elevated)] border border-[var(--ui-border)] rounded-full pl-2.5 pr-3.5 py-1.5 text-[13px] font-semibold shadow-lg flex items-center gap-2 text-[var(--ui-text-toned)]"
-                  style="rotate: -3deg"
-                >
-                  <UIcon name="i-lucide-calendar" class="size-3.5 shrink-0" />
-                  Visite le 14/03
                 </div>
               </div>
             </div>
@@ -177,50 +110,48 @@
       </div>
     </header>
 
+    <!-- Bandeau des modules : une cellule par module réel de l'application. -->
+    <section class="gsec" aria-label="Modules">
+      <ul class="gcol grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8">
+        <li v-for="mod in modules" :key="mod.label" class="module-cell">
+          <UIcon :name="mod.icon" class="size-4 shrink-0 text-[var(--ui-text-dimmed)]" aria-hidden="true" />
+          <span class="px-label !text-[var(--ui-text)]">{{ mod.label }}</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="gsec" aria-hidden="true">
+      <div class="gcol px-gap" />
+    </section>
+
     <!-- ============== PROBLEM ============== -->
-    <section class="py-20 sm:py-28">
-      <div class="max-w-[1200px] mx-auto px-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-12 sm:mb-16">
+    <section class="gsec">
+      <div class="gcol">
+        <div class="sec-head">
           <div class="lg:col-span-7">
             <span data-reveal class="eyebrow">Le problème</span>
-            <h2
-              id="product_anchor"
-              data-reveal
-              style="--d:.05s"
-              class="text-4xl sm:text-5xl lg:text-[56px] leading-[1.04] font-extrabold tracking-[-0.03em] text-balance"
-            >
+            <h2 id="product_anchor" data-reveal style="--d:.05s" class="sec-title">
               Le suivi tient sur trois outils, et aucun ne se parle
             </h2>
           </div>
-          <p
-            data-reveal
-            style="--d:.1s"
-            class="lg:col-span-5 text-[17px] leading-[1.6] text-[var(--ui-text-muted)] lg:pb-2"
-          >
+          <p data-reveal style="--d:.1s" class="sec-lead lg:col-span-5">
             Mail, Excel, Teams : tant qu'un alternant va bien, ça passe. Le jour où ça
             coince, personne ne l'a vu venir.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <!-- Sans : panneau clair, volontairement « bancal » -->
-          <div
-            data-reveal
-            class="rounded-[24px] border border-dashed border-[var(--ui-border-accented)] bg-[var(--ui-bg-muted)] p-8 sm:p-10"
-          >
-            <h3 class="flex items-center gap-3 text-lg font-bold mb-8">
-              <span class="w-2.5 h-2.5 rounded-full bg-red-500" aria-hidden="true" />
-              Sans <span class="font-extrabold -ml-1">Alternup</span>
+        <div class="grid grid-cols-1 md:grid-cols-2 border-t border-[var(--ui-border)]">
+          <!-- Sans : colonne claire -->
+          <div data-reveal class="md:border-r border-[var(--ui-border)]">
+            <h3 class="panel-head">
+              <span class="w-2.5 h-2.5 bg-red-500 shrink-0" aria-hidden="true" />
+              <span>Sans <span class="font-semibold">Alternup</span></span>
             </h3>
-            <ul class="space-y-4">
-              <li
-                v-for="(item, i) in problems"
-                :key="i"
-                class="flex items-start gap-3.5 text-[15.5px] leading-[1.5]"
-              >
-                <span class="rounded-full bg-red-500/10 text-red-500 shrink-0 flex items-center justify-center mt-0.5" style="width:22px;height:22px;">
+            <ul>
+              <li v-for="(item, i) in problems" :key="i" class="line-row">
+                <span class="tick tick--no" aria-hidden="true">
                   <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                    <path d="M2 2L8 8M8 2L2 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    <path d="M2 2L8 8M8 2L2 8" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
                   </svg>
                 </span>
                 <span class="text-[var(--ui-text-muted)]">{{ item }}</span>
@@ -228,30 +159,21 @@
             </ul>
           </div>
 
-          <!-- Avec : panneau sombre, net -->
-          <div
-            data-reveal
-            style="--d:.1s"
-            class="dark-panel rounded-[24px] p-8 sm:p-10 relative overflow-hidden"
-          >
-            <div class="dark-panel-glow" aria-hidden="true" />
-            <h3 class="relative flex items-center gap-3 text-lg font-bold mb-8 text-white">
-              <span class="w-2.5 h-2.5 rounded-full bg-brand-500" aria-hidden="true" />
-              Avec <span class="font-extrabold -ml-1">Alternup</span>
+          <!-- Avec : colonne sombre, nette -->
+          <div data-reveal style="--d:.1s" class="dark-panel border-t md:border-t-0 border-[var(--ui-border)]">
+            <h3 class="panel-head text-white">
+              <span class="px-dot !w-2.5 !h-2.5" aria-hidden="true" />
+              <span>Avec <span class="font-semibold">Alternup</span></span>
             </h3>
-            <ul class="relative space-y-4">
-              <li
-                v-for="(item, i) in benefitsList"
-                :key="i"
-                class="flex items-start gap-3.5 text-[15.5px] leading-[1.5]"
-              >
-                <span class="rounded-full bg-brand-500 text-black shrink-0 flex items-center justify-center mt-0.5" style="width:22px;height:22px;">
+            <ul>
+              <li v-for="(item, i) in benefitsList" :key="i" class="line-row">
+                <span class="tick tick--yes" aria-hidden="true">
                   <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                    <path d="M2 5L4 7L8 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M2 5L4 7L8 3" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
                   </svg>
                 </span>
                 <span class="text-[#A8A8A6]">
-                  <strong class="text-white font-bold mr-1">{{ item.title }}</strong>
+                  <strong class="text-white font-medium mr-1">{{ item.title }}</strong>
                   — {{ item.text }}
                 </span>
               </li>
@@ -261,53 +183,42 @@
       </div>
     </section>
 
+    <section class="gsec" aria-hidden="true">
+      <div class="gcol px-gap" />
+    </section>
+
     <!-- ============== DEUX ESPACES, UN MÊME DOSSIER ============== -->
-    <section class="py-20 sm:py-28">
-      <div class="max-w-[1200px] mx-auto px-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-12 sm:mb-16">
+    <section class="gsec">
+      <div class="gcol">
+        <div class="sec-head">
           <div class="lg:col-span-7">
             <span data-reveal class="eyebrow">Pour qui</span>
-            <h2
-              data-reveal
-              style="--d:.05s"
-              class="text-4xl sm:text-5xl lg:text-[56px] leading-[1.04] font-extrabold tracking-[-0.03em] text-balance"
-            >
+            <h2 data-reveal style="--d:.05s" class="sec-title">
               Deux espaces, un même dossier
             </h2>
           </div>
-          <p
-            data-reveal
-            style="--d:.1s"
-            class="lg:col-span-5 text-[17px] leading-[1.6] text-[var(--ui-text-muted)] lg:pb-2"
-          >
+          <p data-reveal style="--d:.1s" class="sec-lead lg:col-span-5">
             Chacun entre par sa porte : le tuteur pilote, l'apprenant avance. Les deux
             lisent les mêmes visites, les mêmes rapports, les mêmes compétences.
             Personne ne réclame un export à l'autre.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 border-t border-[var(--ui-border)]">
           <!-- Colonne tuteur -->
-          <div
-            data-reveal
-            class="rounded-[24px] border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-8 sm:p-10"
-          >
-            <h3 class="flex items-center gap-3 text-lg font-bold mb-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-brand-500" aria-hidden="true" />
-              Pour les tuteurs
-            </h3>
-            <p class="text-[15px] leading-[1.5] text-[var(--ui-text-muted)] mb-7">
-              Tout ce qu'un tuteur ouvre dans une semaine normale, sans changer d'outil.
-            </p>
-            <ul class="space-y-3.5">
-              <li
-                v-for="(item, i) in tutorFeatures"
-                :key="i"
-                class="flex items-start gap-3 text-[14.5px] leading-[1.5]"
-              >
-                <span class="mt-[7px] w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0" aria-hidden="true" />
+          <div data-reveal class="md:border-r border-[var(--ui-border)]">
+            <div class="space-head">
+              <span class="px-label">Espace 01</span>
+              <h3 class="space-title">Pour les tuteurs</h3>
+              <p class="text-[15px] leading-[1.5] text-[var(--ui-text-muted)]">
+                Tout ce qu'un tuteur ouvre dans une semaine normale, sans changer d'outil.
+              </p>
+            </div>
+            <ul>
+              <li v-for="(item, i) in tutorFeatures" :key="i" class="line-row px-row">
+                <span class="px-label w-6 shrink-0 pt-0.5">{{ String(i + 1).padStart(2, '0') }}</span>
                 <span class="text-[var(--ui-text-muted)]">
-                  <strong class="text-[var(--ui-text)] font-bold">{{ item.title }}</strong>
+                  <strong class="text-[var(--ui-text)] font-medium">{{ item.title }}</strong>
                   — {{ item.text }}
                 </span>
               </li>
@@ -315,27 +226,19 @@
           </div>
 
           <!-- Colonne alternants et stagiaires -->
-          <div
-            data-reveal
-            style="--d:.1s"
-            class="rounded-[24px] border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-8 sm:p-10"
-          >
-            <h3 class="flex items-center gap-3 text-lg font-bold mb-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-brand-500" aria-hidden="true" />
-              Pour les alternants et les stagiaires
-            </h3>
-            <p class="text-[15px] leading-[1.5] text-[var(--ui-text-muted)] mb-7">
-              L'espace de celui qui vit l'alternance, pas seulement de celui qui la suit.
-            </p>
-            <ul class="space-y-3.5">
-              <li
-                v-for="(item, i) in learnerFeatures"
-                :key="i"
-                class="flex items-start gap-3 text-[14.5px] leading-[1.5]"
-              >
-                <span class="mt-[7px] w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0" aria-hidden="true" />
+          <div data-reveal style="--d:.1s" class="border-t md:border-t-0 border-[var(--ui-border)]">
+            <div class="space-head">
+              <span class="px-label">Espace 02</span>
+              <h3 class="space-title">Pour les alternants et les stagiaires</h3>
+              <p class="text-[15px] leading-[1.5] text-[var(--ui-text-muted)]">
+                L'espace de celui qui vit l'alternance, pas seulement de celui qui la suit.
+              </p>
+            </div>
+            <ul>
+              <li v-for="(item, i) in learnerFeatures" :key="i" class="line-row px-row">
+                <span class="px-label w-6 shrink-0 pt-0.5">{{ String(i + 1).padStart(2, '0') }}</span>
                 <span class="text-[var(--ui-text-muted)]">
-                  <strong class="text-[var(--ui-text)] font-bold">{{ item.title }}</strong>
+                  <strong class="text-[var(--ui-text)] font-medium">{{ item.title }}</strong>
                   — {{ item.text }}
                 </span>
               </li>
@@ -345,75 +248,65 @@
       </div>
     </section>
 
+    <section class="gsec" aria-hidden="true">
+      <div class="gcol px-gap" />
+    </section>
+
     <!-- ============== BENEFITS ============== -->
-    <section class="py-20 sm:py-28">
-      <div class="max-w-[1200px] mx-auto px-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-12 sm:mb-16">
+    <section class="gsec">
+      <div class="gcol">
+        <div class="sec-head">
           <div class="lg:col-span-7">
             <span data-reveal class="eyebrow">Bénéfices</span>
-            <h2
-              data-reveal
-              style="--d:.05s"
-              class="text-4xl sm:text-5xl lg:text-[56px] leading-[1.04] font-extrabold tracking-[-0.03em] text-balance"
-            >
+            <h2 data-reveal style="--d:.05s" class="sec-title">
               Ce que ça change, des deux côtés
             </h2>
           </div>
-          <p
-            data-reveal
-            style="--d:.1s"
-            class="lg:col-span-5 text-[17px] leading-[1.6] text-[var(--ui-text-muted)] lg:pb-2"
-          >
+          <p data-reveal style="--d:.1s" class="sec-lead lg:col-span-5">
             Deux cartes pour le tuteur, deux pour l'apprenant. Le même dossier derrière.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 border-t border-[var(--ui-border)]">
           <!-- Carte 1 : Search (large) — tuteur -->
-          <article data-reveal class="bento lg:col-span-7">
+          <article data-reveal class="bento lg:col-span-7 lg:border-r">
             <div class="bento-head">
               <span class="bento-index">01</span>
-              <h3 class="bento-title">Tous tes alternants en un coup d'œil</h3>
+              <span class="px-label">Tuteur</span>
             </div>
+            <h3 class="bento-title">Tous tes alternants en un coup d'œil</h3>
             <p class="bento-text">
               Alternants et stagiaires dans la même vue, en cartes ou en tableau. Un
               badge de risque sur chaque fiche : tu vois en quelques secondes qui est
               à jour, et pour qui la visite reste à programmer.
             </p>
-            <div class="mt-auto flex-1 flex items-center justify-center min-h-[220px] pt-8">
+            <div class="bento-visual">
               <div class="w-full max-w-[440px]">
-                <div class="bg-[var(--ui-bg-elevated)] border border-[var(--ui-border)] rounded-full px-5 py-3.5 flex items-center gap-2.5 text-sm text-[var(--ui-text-muted)] mb-3.5 shadow-sm">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5" />
-                    <path d="M11 11L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                  </svg>
+                <div class="bg-[var(--ui-bg-elevated)] border border-[var(--ui-border)] px-4 py-3 flex items-center gap-2.5 text-sm text-[var(--ui-text-muted)] mb-3">
+                  <UIcon name="i-lucide-search" class="size-4 shrink-0" aria-hidden="true" />
                   Rechercher un alternant
                 </div>
-                <div class="flex flex-wrap gap-2 mb-4">
-                  <span class="chip">🎓 I2</span>
-                  <span class="chip">🏢 Macron Corporation</span>
-                  <span class="chip">📅 2025-26</span>
+                <div class="flex flex-wrap gap-1.5 mb-3">
+                  <span class="px-chip">I2</span>
+                  <span class="px-chip">Macron Corporation</span>
+                  <span class="px-chip">2025-26</span>
                 </div>
-                <div class="sponsor-row">
-                  <div class="avatar" style="background:#FFD93D;">
-                    🎓
+                <div class="border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)]">
+                  <div class="roster-row">
+                    <div class="avatar-sq">LM</div>
+                    <span class="name">Léa Martin</span>
+                    <span class="px-chip px-chip--on">À jour</span>
                   </div>
-                  <span class="name">Léa Martin</span>
-                  <span class="chip ml-auto">À jour</span>
-                </div>
-                <div class="sponsor-row">
-                  <div class="avatar" style="background:#FFB4B4;">
-                    🎓
+                  <div class="roster-row">
+                    <div class="avatar-sq avatar-sq--muted">KD</div>
+                    <span class="name">Kevin Dubois</span>
+                    <span class="px-chip">Rapport dû</span>
                   </div>
-                  <span class="name">Kevin Dubois</span>
-                  <span class="chip ml-auto">Rapport dû</span>
-                </div>
-                <div class="sponsor-row opacity-40">
-                  <div class="avatar" style="background:#c9c9c5;">
-                    🎓
+                  <div class="roster-row opacity-45">
+                    <div class="avatar-sq avatar-sq--muted">SB</div>
+                    <span class="name">Sofia Bensaïd</span>
+                    <span class="px-chip">Visite à planifier</span>
                   </div>
-                  <span class="name">Sofia Bensaïd</span>
-                  <span class="chip ml-auto">Visite à planifier</span>
                 </div>
               </div>
             </div>
@@ -423,22 +316,23 @@
           <article data-reveal style="--d:.05s" class="bento lg:col-span-5">
             <div class="bento-head">
               <span class="bento-index">02</span>
-              <h3 class="bento-title">Les signaux de décrochage, avant le bilan</h3>
+              <span class="px-label">Tuteur</span>
             </div>
+            <h3 class="bento-title">Les signaux de décrochage, avant le bilan</h3>
             <p class="bento-text">
               Assiduité en baisse, notes en recul, rapport en retard, compte silencieux
               depuis trois semaines : Alternup calcule un score par alternant et
               remonte ceux à voir en priorité, pendant qu'il est encore temps.
             </p>
-            <div class="mt-auto flex-1 flex items-center justify-center min-h-[220px] pt-8">
-              <div class="w-full max-w-[380px] space-y-2.5">
+            <div class="bento-visual">
+              <div class="w-full max-w-[380px] border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)]">
                 <div
                   v-for="reason in riskReasons"
                   :key="reason"
-                  class="bg-[var(--ui-bg-elevated)] border border-[var(--ui-border)] rounded-2xl p-3.5 flex gap-3 items-start shadow-sm"
+                  class="p-3.5 flex gap-3 items-start border-b border-[var(--ui-border)] last:border-b-0"
                 >
-                  <div class="w-8 h-8 bg-brand-500 rounded-[8px] shrink-0 flex items-center justify-center">
-                    <UIcon name="i-lucide-triangle-alert" class="size-4 text-[#1F1F1E]" />
+                  <div class="w-8 h-8 bg-brand-500 shrink-0 flex items-center justify-center">
+                    <UIcon name="i-lucide-triangle-alert" class="size-4 text-[#0c0c0d]" />
                   </div>
                   <p class="text-[13px] leading-[1.45] text-[var(--ui-text-toned)] m-0">
                     {{ reason }}
@@ -449,31 +343,26 @@
           </article>
 
           <!-- Carte 3 : Network — apprenant -->
-          <article data-reveal class="bento lg:col-span-5">
+          <article data-reveal class="bento lg:col-span-5 lg:border-r">
             <div class="bento-head">
               <span class="bento-index">03</span>
-              <h3 class="bento-title">Ton tuteur est à un message</h3>
+              <span class="px-label">Apprenant</span>
             </div>
+            <h3 class="bento-title">Ton tuteur est à un message</h3>
             <p class="bento-text">
               Ton tuteur au centre, ton suivi autour. Une messagerie directe, des
               annonces qui ne se perdent pas dans les mails, un calendrier partagé
               pour caler le prochain point.
             </p>
-            <div class="mt-auto flex-1 flex items-center justify-center min-h-[220px] pt-8">
-              <div class="w-full h-[260px] relative">
+            <div class="bento-visual">
+              <div class="w-full max-w-[400px] h-[260px] relative">
                 <svg
-                  class="absolute inset-0 w-full h-full text-[var(--ui-text-dimmed)]"
+                  class="absolute inset-0 w-full h-full text-[var(--ui-border-accented)]"
                   viewBox="0 0 400 260"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
-                  <g
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-dasharray="4 5"
-                    fill="none"
-                  >
+                  <g stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke">
                     <path d="M200,130 L80,30" />
                     <path d="M200,130 L320,30" />
                     <path d="M200,130 L20,130" />
@@ -482,32 +371,16 @@
                     <path d="M200,130 L310,230" />
                   </g>
                 </svg>
-                <div class="net-node" style="top:8%;left:20%;">
-                  🎓
-                </div>
-                <div class="net-node" style="top:8%;right:20%;">
-                  🎓
-                </div>
-                <div class="net-node" style="top:50%;left:4%;transform:translateY(-50%);">
-                  🎓
-                </div>
-                <div class="net-node" style="top:50%;right:4%;transform:translateY(-50%);">
-                  🎓
-                </div>
-                <div class="net-node" style="bottom:8%;left:22%;">
-                  🎓
-                </div>
-                <div class="net-node" style="bottom:8%;right:22%;">
-                  🎓
-                </div>
                 <div
-                  class="absolute rounded-full bg-[#1F1F1E] flex items-center justify-center z-10 shadow-[0_0_0_6px_rgba(241,222,2,0.25)]"
-                  style="width:70px;height:70px;left:50%;top:50%;transform:translate(-50%,-50%);"
+                  v-for="(node, i) in netNodes"
+                  :key="i"
+                  class="net-node"
+                  :style="{ left: node.x + '%', top: node.y + '%' }"
                 >
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="8" r="4" stroke="#F1DE02" stroke-width="2" />
-                    <path d="M4 20c0-4 4-6 8-6s8 2 8 6" stroke="#F1DE02" stroke-width="2" stroke-linecap="round" />
-                  </svg>
+                  <UIcon :name="node.icon" class="size-4" aria-hidden="true" />
+                </div>
+                <div class="net-node net-node--center" style="left:50%;top:50%;">
+                  <UIcon name="i-lucide-user-round" class="size-7" aria-hidden="true" />
                 </div>
               </div>
             </div>
@@ -517,46 +390,33 @@
           <article data-reveal style="--d:.05s" class="bento lg:col-span-7">
             <div class="bento-head">
               <span class="bento-index">04</span>
-              <h3 class="bento-title">Ta progression, en chiffres et pas en ressenti</h3>
+              <span class="px-label">Apprenant</span>
             </div>
+            <h3 class="bento-title">Ta progression, en chiffres et pas en ressenti</h3>
             <p class="bento-text">
               Moyenne générale, taux de présence, missions terminées, compétences
               acquises, rapports validés : ton évolution se lit sur une page, à tout
               moment du semestre.
             </p>
-            <div class="mt-auto flex-1 flex items-center justify-center min-h-[220px] pt-8">
-              <div class="w-full max-w-[420px] bg-[var(--ui-bg-elevated)] border border-[var(--ui-border)] rounded-2xl p-5 shadow-md">
-                <div class="flex items-center gap-2.5 min-w-0 mb-4">
-                  <span
-                    class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-sm"
-                    style="background:linear-gradient(135deg,#F1DE02 0%,#FFF9B0 100%);"
-                  >
-                    🎓
-                  </span>
+            <div class="bento-visual">
+              <div class="w-full max-w-[420px] bg-[var(--ui-bg-elevated)] border border-[var(--ui-border)] p-5">
+                <div class="flex items-center gap-3 min-w-0 mb-5">
+                  <span class="avatar-sq">LM</span>
                   <div class="min-w-0">
-                    <div class="text-[13px] font-bold leading-tight truncate">Léa Martin</div>
-                    <div class="text-[11px] text-[var(--ui-text-muted)] leading-tight">Mon évolution · S2</div>
+                    <div class="text-[14px] font-medium leading-tight truncate">Léa Martin</div>
+                    <div class="px-label mt-0.5">Mon évolution · S2</div>
                   </div>
                 </div>
 
-                <div
-                  v-for="metric in evolutionMetrics"
-                  :key="metric.label"
-                  class="mb-3 last:mb-0"
-                >
-                  <div class="flex items-center justify-between mb-1">
-                    <span class="text-[12.5px] font-medium text-[var(--ui-text-toned)]">
+                <div v-for="metric in evolutionMetrics" :key="metric.label" class="mb-3.5 last:mb-0">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[13px] text-[var(--ui-text-toned)]">
                       {{ metric.label }}
                     </span>
-                    <span class="text-[11px] font-semibold text-[var(--ui-text-muted)]">
-                      {{ metric.value }} %
-                    </span>
+                    <span class="px-label">{{ metric.value }} %</span>
                   </div>
-                  <div class="h-1.5 rounded-full bg-[var(--ui-bg-muted)] overflow-hidden">
-                    <div
-                      class="h-full bg-brand-500 rounded-full"
-                      :style="{ width: metric.value + '%' }"
-                    />
+                  <div class="meter">
+                    <div class="meter-fill" :style="{ width: metric.value + '%' }" />
                   </div>
                 </div>
               </div>
@@ -566,92 +426,82 @@
       </div>
     </section>
 
-    <!-- ============== FOCUS VEILLE D'OFFRES ============== -->
-    <section class="pb-4 sm:pb-8">
-      <div class="max-w-[1200px] mx-auto px-6">
-        <div
-          data-reveal
-          class="dark-panel rounded-[32px] p-8 sm:p-14 relative overflow-hidden"
-        >
-          <div class="dark-panel-glow" aria-hidden="true" />
-          <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div class="lg:col-span-6">
-              <span class="inline-flex items-center gap-2.5 text-[12px] font-bold tracking-[0.18em] uppercase text-[#D8D8D5] mb-5">
-                <span class="w-[22px] h-1 rounded-full bg-brand-500" aria-hidden="true" />
-                Des offres sur un marché compliqué
-              </span>
-              <h2 class="text-3xl sm:text-4xl lg:text-[44px] leading-[1.08] font-extrabold tracking-[-0.03em] mb-5 text-white text-balance">
-                Les offres d'alternance arrivent chaque jour
-              </h2>
-              <p class="text-[16px] leading-[1.6] text-[#A8A8A6] mb-6">
-                Chaque nuit, Alternup récupère les offres d'alternance publiées sur La
-                Bonne Alternance et les range dans ton espace. Le matin, tu ouvres la
-                page « Offres » : c'est déjà trié, cherchable, filtrable. Tu marques
-                celles où tu as postulé, et tu vois où tu en es.
-              </p>
-              <p class="text-[13px] leading-[1.5] text-[#8F8F8C]">
-                Alternup n'aspire aucun profil ni aucune donnée personnelle : uniquement
-                des offres publiées.
-              </p>
-            </div>
+    <section class="gsec" aria-hidden="true">
+      <div class="gcol px-gap" />
+    </section>
 
-            <div class="lg:col-span-6">
-              <ul class="space-y-4">
-                <li
-                  v-for="point in offresPoints"
-                  :key="point.title"
-                  class="flex items-start gap-3.5 text-[15.5px] leading-[1.5]"
-                >
-                  <span class="rounded-full bg-brand-500 text-black shrink-0 flex items-center justify-center mt-0.5" style="width:22px;height:22px;">
-                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                      <path d="M2 5L4 7L8 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </span>
-                  <span class="text-[#A8A8A6]">
-                    <strong class="text-white font-bold mr-1">{{ point.title }}</strong>
-                    — {{ point.text }}
-                  </span>
-                </li>
-              </ul>
-            </div>
+    <!-- ============== FOCUS VEILLE D'OFFRES ============== -->
+    <section class="gsec">
+      <div class="gcol dark-panel">
+        <div data-reveal class="grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-6 px-[var(--px-pad)] py-[clamp(48px,6vw,88px)] lg:border-r border-white/10">
+            <span class="eyebrow !text-[#D8D8D5]">Des offres sur un marché compliqué</span>
+            <h2 class="sec-title !text-[clamp(30px,3.6vw,48px)] mb-6 text-white">
+              Les offres d'alternance arrivent chaque jour
+            </h2>
+            <p class="text-[16px] leading-[1.6] text-[#A8A8A6] mb-6">
+              Chaque nuit, Alternup récupère les offres d'alternance publiées sur La
+              Bonne Alternance et les range dans ton espace. Le matin, tu ouvres la
+              page « Offres » : c'est déjà trié, cherchable, filtrable. Tu marques
+              celles où tu as postulé, et tu vois où tu en es.
+            </p>
+            <p class="px-label !text-[#8F8F8C]">
+              Alternup n'aspire aucun profil ni aucune donnée personnelle : uniquement
+              des offres publiées.
+            </p>
           </div>
+
+          <ul class="lg:col-span-6 flex flex-col justify-center border-t lg:border-t-0 border-white/10">
+            <li v-for="point in offresPoints" :key="point.title" class="line-row line-row--lg">
+              <span class="tick tick--yes" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <path d="M2 5L4 7L8 3" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
+                </svg>
+              </span>
+              <span class="text-[#A8A8A6]">
+                <strong class="text-white font-medium mr-1">{{ point.title }}</strong>
+                — {{ point.text }}
+              </span>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
 
+    <section class="gsec" aria-hidden="true">
+      <div class="gcol px-gap" />
+    </section>
+
     <!-- ============== CTA ============== -->
-    <section class="pb-20 sm:pb-28 pt-16 sm:pt-20">
-      <div class="max-w-[1200px] mx-auto px-6">
-        <div
-          data-reveal
-          class="dark-panel rounded-[32px] px-6 py-16 sm:py-24 text-center relative overflow-hidden"
-        >
-          <div class="dark-panel-glow dark-panel-glow--center" aria-hidden="true" />
-          <div class="relative max-w-[720px] mx-auto">
-            <h2 class="text-4xl sm:text-5xl lg:text-[56px] leading-[1.05] font-extrabold tracking-[-0.03em] mb-5 text-white text-balance">
-              Un lien, <span class="hl">un avenir</span>, zéro <span class="strike">Excel
-                <svg class="strike-svg" viewBox="0 0 140 28" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M4 17 Q 40 9, 72 14 T 136 11" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" />
-                </svg>
-              </span>
-            </h2>
-            <p class="text-[17px] text-[#A8A8A6] mb-9">
-              Compte gratuit, en moins de 5 minutes. Tuteur, tu invites tes alternants
-              (et stagiaires). Alternant ou stagiaire, tu accèdes tout de suite à ton
-              espace et aux offres du jour. Alternup solidifie alors le lien entre vous
-              deux, et permet aux jeunes de mieux s'intégrer dans le milieu professionnel.
-            </p>
-            <UButton
-              :to="ctaTarget"
-              color="primary"
-              size="xl"
-              class="rounded-full font-semibold px-8 shadow-[0_8px_24px_rgba(241,222,2,0.25)]"
-            >
-              Créer un compte gratuit
-            </UButton>
-          </div>
+    <!-- Aplat jaune pleine colonne (les « scènes orange » du portfolio). Le
+         fond étant jaune dans les deux thèmes, le texte y reste noir. -->
+    <section class="gsec">
+      <div class="gcol cta">
+        <div data-reveal class="px-[var(--px-pad)] py-[clamp(64px,9vw,136px)] max-w-[900px]">
+          <span class="px-label !text-[#0c0c0d] mb-6 block">Alternup · compte gratuit</span>
+          <h2 class="hero-title !text-[clamp(40px,6vw,88px)] mb-7">
+            Un lien, <span class="whitespace-nowrap"><span class="mark-inv">un avenir</span>,</span> zéro <span class="strike strike--ink">Excel</span>
+          </h2>
+          <p class="text-[17px] leading-[1.6] text-[#0c0c0d]/80 max-w-[640px] mb-9">
+            Compte gratuit, en moins de 5 minutes. Tuteur, tu invites tes alternants
+            (et stagiaires). Alternant ou stagiaire, tu accèdes tout de suite à ton
+            espace et aux offres du jour. Alternup solidifie alors le lien entre vous
+            deux, et permet aux jeunes de mieux s'intégrer dans le milieu professionnel.
+          </p>
+          <UButton
+            :to="ctaTarget"
+            size="xl"
+            class="cta-btn btn-relief justify-center"
+          >
+            Créer un compte gratuit
+            <span class="px-ic px-ic--arrow" aria-hidden="true" />
+          </UButton>
         </div>
       </div>
+    </section>
+
+    <section class="gsec" aria-hidden="true">
+      <div class="gcol h-[clamp(40px,5vw,72px)]" />
     </section>
   </div>
 </template>
@@ -669,93 +519,40 @@ const ctaTarget = computed<string>(() =>
   loggedIn.value && user.value ? landingPageFor(user.value.role) : '/register'
 )
 
-// Pastilles décoratives du hero : même langage visuel que les badges « À jour » et
-// « Visite le 14/03 » de la carte (pilule élevée, arrondie, ombre portée, texte
-// court). Chaque pastille cite un module réel de l'application.
-// Tailles et rotations légèrement variables pour un effet naturel ; ancrées vers les
-// bords et réservées aux écrans larges pour ne jamais gêner le titre ni les CTA.
-type HeroPastille = {
-  label: string
-  /** Point jaune de tête, comme le badge « À jour ». */
-  dot?: boolean
-  /** Alternative au point : une petite icône lucide. */
-  icon?: string
-  /** Rotation légère, en degrés (-6 à 6). */
-  rot: number
-  /** Utilitaires Tailwind de taille/couleur propres à la pastille. */
-  style: string
-  pos: Record<string, string>
-  show: string
-}
-
-const pastilles: HeroPastille[] = [
-  {
-    label: 'Visites',
-    dot: true,
-    rot: -5,
-    style: 'pl-2.5 pr-3.5 py-1.5 text-[13px] font-semibold text-[var(--ui-text-toned)]',
-    pos: { top: '20%', left: '9%' },
-    show: 'hidden lg:block'
-  },
-  {
-    label: 'Rapports',
-    icon: 'i-lucide-file-text',
-    rot: 6,
-    style: 'pl-2.5 pr-3.5 py-1.5 text-[13px] font-semibold text-[var(--ui-text-toned)]',
-    pos: { top: '11%', right: '17%' },
-    show: 'hidden lg:block'
-  },
-  {
-    label: 'Présences',
-    icon: 'i-lucide-clipboard-check',
-    rot: -4,
-    style: 'pl-2.5 pr-3 py-1 text-[12.5px] font-semibold text-[var(--ui-text-toned)]',
-    pos: { bottom: '21%', right: '20%' },
-    show: 'hidden lg:block'
-  },
-  {
-    label: 'Bulletins',
-    icon: 'i-lucide-file-check',
-    rot: 4,
-    style: 'pl-2.5 pr-3 py-1 text-[12px] font-semibold text-[var(--ui-text-toned)]',
-    pos: { bottom: '26%', left: '7%' },
-    show: 'hidden lg:block'
-  },
-  {
-    label: 'Compétences',
-    icon: 'i-lucide-target',
-    rot: 3,
-    style: 'pl-2.5 pr-3 py-1 text-[12px] font-semibold text-[var(--ui-text-toned)]',
-    pos: { top: '42%', right: '5%' },
-    show: 'hidden xl:block'
-  },
-  {
-    label: 'Offres',
-    icon: 'i-lucide-search',
-    rot: -6,
-    style: 'pl-2.5 pr-3.5 py-1.5 text-[13px] font-semibold text-[var(--ui-text-toned)]',
-    pos: { top: '48%', left: '6.5%' },
-    show: 'hidden xl:block'
-  },
-  {
-    label: 'Messages',
-    icon: 'i-lucide-message-circle',
-    rot: 5,
-    style: 'pl-2.5 pr-3 py-1 text-[12px] font-semibold text-[var(--ui-text-toned)]',
-    pos: { top: '68%', right: '9%' },
-    show: 'hidden xl:block'
-  },
-  {
-    label: 'Calendrier',
-    icon: 'i-lucide-calendar',
-    rot: -3,
-    style: 'pl-2.5 pr-3 py-1 text-[12px] font-semibold text-[var(--ui-text-toned)]',
-    pos: { top: '72%', left: '11%' },
-    show: 'hidden xl:block'
-  }
+// Bandeau sous le hero : une cellule par module réel de l'application.
+const modules = [
+  { label: 'Visites', icon: 'i-lucide-map-pin' },
+  { label: 'Rapports', icon: 'i-lucide-file-text' },
+  { label: 'Présences', icon: 'i-lucide-clipboard-check' },
+  { label: 'Bulletins', icon: 'i-lucide-file-check' },
+  { label: 'Compétences', icon: 'i-lucide-target' },
+  { label: 'Offres', icon: 'i-lucide-search' },
+  { label: 'Messages', icon: 'i-lucide-message-circle' },
+  { label: 'Calendrier', icon: 'i-lucide-calendar' }
 ]
 
-const pastillesLayer = ref<HTMLElement | null>(null)
+// Cases teintées du quadrillage du hero, en coordonnées de case (pas de 106 px,
+// celui de `.px-cells`). Tirage fixe : même rendu serveur et client.
+const tintedCells = [
+  { x: 2, y: 0 },
+  { x: 6, y: 1 },
+  { x: 10, y: 0 },
+  { x: 0, y: 3 },
+  { x: 5, y: 4 },
+  { x: 9, y: 5 },
+  { x: 11, y: 2 },
+  { x: 3, y: 6 }
+]
+
+// Satellites du schéma « ton tuteur est à un message » (positions en %).
+const netNodes = [
+  { x: 20, y: 11.5, icon: 'i-lucide-message-circle' },
+  { x: 80, y: 11.5, icon: 'i-lucide-megaphone' },
+  { x: 5, y: 50, icon: 'i-lucide-calendar' },
+  { x: 95, y: 50, icon: 'i-lucide-file-text' },
+  { x: 22.5, y: 88.5, icon: 'i-lucide-target' },
+  { x: 77.5, y: 88.5, icon: 'i-lucide-map-pin' }
+]
 
 const problems = [
   "Un fichier de suivi qui n'est jamais à jour au bon moment",
@@ -945,86 +742,21 @@ onMounted(() => {
   targets.forEach(el => io.observe(el))
   onUnmounted(() => io.disconnect())
 })
-
-// Pastilles du hero : flottement continu (désactivé si mouvement réduit) + drag via gsap Draggable.
-let killPastilles: (() => void) | null = null
-
-onMounted(async () => {
-  const layer = pastillesLayer.value
-  if (!layer) return
-
-  const { $gsap: gsap } = useNuxtApp()
-  // Import dynamique : Draggable ne doit être chargé que côté client.
-  const { Draggable } = await import('gsap/Draggable')
-  if (!pastillesLayer.value) return
-  gsap.registerPlugin(Draggable)
-
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const items = Array.from(layer.querySelectorAll<HTMLElement>('.pastille'))
-  const tweens: ReturnType<typeof gsap.to>[] = []
-  const draggables: ReturnType<typeof Draggable.create> = []
-
-  // Drag commun (pastilles du hero et badges de la carte) : le conteneur est
-  // déplacé, l'élément interne sert de poignée et reçoit l'effet de saisie.
-  function makeDraggable(el: HTMLElement) {
-    const inner = el.firstElementChild as HTMLElement
-    draggables.push(...Draggable.create(el, {
-      type: 'x,y',
-      trigger: inner,
-      bounds: layer,
-      cursor: 'grab',
-      activeCursor: 'grabbing',
-      onPress: () => gsap.to(inner, { scale: 1.08, duration: 0.2, ease: 'power2.out' }),
-      onRelease: () => gsap.to(inner, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.65)' })
-    }))
-  }
-
-  items.forEach((el, i) => {
-    const inner = el.firstElementChild as HTMLElement
-
-    // Flottement : appliqué sur la pastille interne pour ne pas écraser le drag (porté par le conteneur).
-    // La rotation reste sur la propriété CSS `rotate`, que gsap ne touche pas (il n'écrit que `transform`).
-    if (!reduced) {
-      tweens.push(gsap.to(inner, {
-        x: gsap.utils.random(-6, 6),
-        y: gsap.utils.random(-12, -6),
-        duration: gsap.utils.random(3.4, 5.6),
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-        delay: i * 0.15
-      }))
-    }
-
-    makeDraggable(el)
-  })
-
-  // Badges de la carte étudiant (« À jour », « Visite le 14/03 ») : leur flottement
-  // reste en CSS (propriété `translate`), le drag s'y compose sans conflit.
-  document
-    .querySelectorAll<HTMLElement>('.float-chip-drag')
-    .forEach((el) => makeDraggable(el))
-
-  killPastilles = () => {
-    draggables.forEach(d => d.kill())
-    tweens.forEach(t => t.kill())
-  }
-})
-
-onUnmounted(() => {
-  killPastilles?.()
-  killPastilles = null
-})
 </script>
 
 <style scoped>
-/* ─── Apparition au scroll ─── */
+/* Page vitrine dans le style « pixel » (docs/design.md) : sections `.gsec >
+   .gcol` sans marge entre elles, tout à angle droit, aplats et traits — ni
+   ombre douce ni halo. Les utilitaires communs (`px-label`, `px-chip`,
+   `px-mark`, `px-row`…) viennent de assets/css/main.css. */
+
+/* ─── Apparition au scroll : montée de 34 px, opacité par paliers ─── */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(34px);
   transition:
-    opacity 0.6s ease var(--d, 0s),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s);
+    opacity 0.4s steps(5, end) var(--d, 0s),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s);
 }
 [data-reveal].is-visible {
   opacity: 1;
@@ -1039,179 +771,226 @@ onUnmounted(() => {
 }
 
 /* ─── Hero ─── */
-.hero-bg {
-  background-image: radial-gradient(var(--ui-border-accented) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 20%, transparent 75%);
-  opacity: 0.55;
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 7.4vw, 108px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
 }
-.hero-bg::after {
-  content: '';
-  position: absolute;
-  top: -20%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 900px;
-  height: 600px;
-  background: radial-gradient(closest-side, rgba(241, 222, 2, 0.18), transparent);
-  filter: blur(20px);
-}
-
-/* Surlignage « marqueur » jaune */
-.hl {
-  position: relative;
-  display: inline-block;
-  padding: 0 0.12em;
-  background: #F1DE02;
-  color: #1F1F1E;
-  border-radius: 0.14em;
-  transform: rotate(-1.2deg);
-  box-decoration-break: clone;
-}
-
-/* Mot barré à la main */
-.strike {
-  position: relative;
-  display: inline-block;
-  white-space: nowrap;
-}
-.strike-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: #ef4444;
-  opacity: 0.9;
-  pointer-events: none;
-}
-
-/* Pastilles flottantes du hero */
-@keyframes float-y {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -8px; }
-}
-.float-chip-drag {
-  will-change: transform;
-}
-.float-chip {
-  animation: float-y 5s ease-in-out infinite;
-  cursor: grab;
-}
-.float-chip:active {
-  cursor: grabbing;
-}
-.float-chip--slow {
-  animation-duration: 7s;
-  animation-delay: 1s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .float-chip {
-    animation: none;
+@media (max-width: 400px) {
+  .hero-title {
+    font-size: 42px;
   }
 }
 
-/* ─── Pastilles décoratives du hero ─── */
-.pastilles {
-  /* Le calque ne bloque jamais le contenu : seules les pastilles captent la souris. */
-  pointer-events: none;
-  /* Garde les pastilles (et les drags) dans le hero, pas de débordement horizontal. */
-  overflow: hidden;
+/* Cases teintées du quadrillage (alignées sur le pas de 106 px de `.px-cells`). */
+.hero-cell {
+  position: absolute;
+  width: 106px;
+  height: 106px;
+  background: var(--ui-bg-muted);
+  /* Laisse voir le trait et le point de la case. */
+  opacity: 0.75;
+  animation: cell-in 0.3s steps(3, end) var(--d, 0s) both;
 }
-.pastille {
-  will-change: transform;
+.dark .hero-cell {
+  background: var(--ui-bg-elevated);
+  opacity: 0.5;
 }
-/* L'apparence (fond élevé, bordure, rounded-full, ombre, tailles) est portée par les
-   utilitaires Tailwind du template, calqués sur les badges « À jour » / « Visite le 14/03 ». */
-.pastille-inner {
-  pointer-events: auto;
-  cursor: grab;
-  letter-spacing: 0.01em;
-  will-change: transform;
-}
-.pastille-inner:active {
-  cursor: grabbing;
+@keyframes cell-in {
+  from {
+    opacity: 0;
+  }
 }
 
-/* ─── Titres de section ─── */
+/* Mot barré : trait rouge droit, épais. */
+.strike {
+  white-space: nowrap;
+  text-decoration: line-through;
+  text-decoration-color: #ef4444;
+  text-decoration-thickness: 0.09em;
+}
+.strike--ink {
+  text-decoration-color: #0c0c0d;
+}
+
+/* ─── Bandeau des modules ─── */
+.module-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 0 18px;
+  border-right: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
+  margin-bottom: -1px;
+}
+.module-cell:nth-child(2n) {
+  border-right: 0;
+}
+@media (min-width: 640px) {
+  .module-cell:nth-child(2n) {
+    border-right: 1px solid var(--ui-border);
+  }
+  .module-cell:nth-child(4n) {
+    border-right: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .module-cell:nth-child(4n) {
+    border-right: 1px solid var(--ui-border);
+  }
+  .module-cell:nth-child(8n) {
+    border-right: 0;
+  }
+}
+
+/* ─── Têtes de section ─── */
+.sec-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: end;
+  padding: clamp(48px, 6vw, 96px) var(--px-pad) clamp(40px, 5vw, 72px);
+}
+@media (min-width: 1024px) {
+  .sec-head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+}
+.sec-title {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.4vw, 60px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.sec-lead {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ui-text-muted);
+}
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+  font-family: var(--font-pixel);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ui-text-muted);
-  margin-bottom: 1.25rem;
 }
 .eyebrow::before {
   content: '';
-  width: 22px;
-  height: 4px;
-  border-radius: 999px;
-  background: #F1DE02;
+  width: 8px;
+  height: 8px;
+  background: var(--ui-primary);
 }
 
-/* ─── Panneau sombre (Avec Alternup + focus offres + CTA) ─── */
+/* ─── Colonnes à lignes (problème, espaces, offres) ─── */
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 28px var(--px-pad);
+  border-bottom: 1px solid var(--ui-border);
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.space-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 32px var(--px-pad);
+  border-bottom: 1px solid var(--ui-border);
+}
+.space-title {
+  font-size: clamp(22px, 2.4vw, 32px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.line-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px var(--px-pad);
+  border-bottom: 1px solid var(--ui-border);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.line-row:last-child {
+  border-bottom: 0;
+}
+.line-row--lg {
+  padding-block: clamp(24px, 3vw, 40px);
+  font-size: 16px;
+}
+
+/* Coche / croix dans un carré de 22 px. */
+.tick {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+}
+.tick--no {
+  background: rgb(239 68 68 / 0.12);
+  color: #ef4444;
+}
+.tick--yes {
+  background: var(--ui-primary);
+  color: #0c0c0d;
+}
+
+/* ─── Panneau sombre (Avec Alternup, veille d'offres) ─── */
 .dark-panel {
-  background: #1F1F1E;
-  border: 1px solid #1F1F1E;
+  background: #0c0c0d;
+}
+.dark-panel .panel-head,
+.dark-panel .line-row {
+  border-color: rgb(255 255 255 / 0.1);
 }
 .dark .dark-panel {
   background: var(--ui-bg-muted);
-  border-color: var(--ui-border);
-}
-.dark-panel-glow {
-  position: absolute;
-  top: -120px;
-  right: -80px;
-  width: 420px;
-  height: 420px;
-  background: radial-gradient(closest-side, rgba(241, 222, 2, 0.14), transparent);
-  pointer-events: none;
-}
-.dark-panel-glow--center {
-  top: auto;
-  right: auto;
-  bottom: -180px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 700px;
-  height: 500px;
 }
 
-/* ─── Cartes bento ─── */
+/* ─── Cartes bento : cellules de la grille, séparées par des traits ─── */
 .bento {
   display: flex;
   flex-direction: column;
   min-height: 440px;
-  padding: 2rem;
-  border-radius: 24px;
-  background: var(--ui-bg-muted);
-  border: 1px solid var(--ui-border);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  padding: clamp(28px, 3.4vw, 44px) var(--px-pad);
+  border-color: var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
+  transition: background-color 0.15s;
 }
-@media (min-width: 640px) {
-  .bento {
-    padding: 2.5rem;
+.bento:nth-last-child(1) {
+  border-bottom: 0;
+}
+@media (min-width: 1024px) {
+  .bento:nth-last-child(2) {
+    border-bottom: 0;
   }
 }
 .bento:hover {
-  transform: translateY(-4px);
-  border-color: var(--ui-border-accented);
-  box-shadow: 0 16px 40px rgba(31, 31, 30, 0.08);
-}
-@media (prefers-reduced-motion: reduce) {
-  .bento,
-  .bento:hover {
-    transform: none;
-  }
+  background: var(--ui-bg-elevated);
 }
 .bento-head {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
-  margin-bottom: 1rem;
+  gap: 12px;
+  margin-bottom: 1.25rem;
 }
 .bento-index {
   display: inline-flex;
@@ -1219,73 +998,123 @@ onUnmounted(() => {
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
-  background: #F1DE02;
-  color: #1F1F1E;
-  font-size: 12px;
-  font-weight: 800;
   flex-shrink: 0;
+  background: var(--ui-primary);
+  color: #0c0c0d;
+  font-family: var(--font-pixel);
+  font-size: 12px;
 }
 .bento-title {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  margin-bottom: 0.75rem;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 .bento-text {
   color: var(--ui-text-muted);
   font-size: 15.5px;
   line-height: 1.55;
-  max-width: 440px;
+  max-width: 460px;
+}
+.bento-visual {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  margin-top: auto;
+  padding-top: 2rem;
 }
 
 /* ─── Éléments de maquette ─── */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  background: var(--ui-bg-accented);
-  color: var(--ui-text-muted);
-  font-size: 13px;
-  padding: 0.375rem 0.75rem;
-  border-radius: 999px;
-}
-.sponsor-row {
-  background: var(--ui-bg-elevated);
-  border: 1px solid var(--ui-border);
-  border-radius: 14px;
-  padding: 0.75rem 0.875rem;
+.avatar-sq {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
-}
-.sponsor-row .avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 9999px;
-  flex-shrink: 0;
-  display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  width: 32px;
+  height: 32px;
+  background: var(--ui-primary);
+  color: #0c0c0d;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  letter-spacing: 0.04em;
 }
-.sponsor-row .name {
-  font-weight: 600;
-  font-size: 14px;
-  flex: 1;
+.avatar-sq--muted {
+  background: var(--ui-bg-accented);
   color: var(--ui-text);
+}
+.roster-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ui-border);
+}
+.roster-row:last-child {
+  border-bottom: 0;
+}
+.roster-row .name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ui-text);
+}
+.meter {
+  height: 6px;
+  background: var(--ui-bg-accented);
+}
+.meter-fill {
+  height: 100%;
+  background: var(--ui-primary);
 }
 .net-node {
   position: absolute;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--ui-bg-elevated);
-  border: 1px solid var(--ui-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  box-shadow: 0 1px 2px rgba(31, 31, 30, 0.04), 0 2px 6px rgba(31, 31, 30, 0.04);
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+  background: var(--ui-bg-elevated);
+  border: 1px solid var(--ui-border-accented);
+  color: var(--ui-text-muted);
+}
+.net-node--center {
+  z-index: 1;
+  width: 68px;
+  height: 68px;
+  background: #0c0c0d;
+  border-color: #0c0c0d;
+  color: var(--ui-primary);
+  outline: 6px solid color-mix(in oklab, var(--ui-primary) 35%, transparent);
+}
+
+/* ─── CTA : aplat jaune ─── */
+.cta {
+  background: var(--ui-primary);
+  color: #0c0c0d;
+}
+/* Mot encadré inversé : sur fond jaune, l'aplat devient noir. */
+.mark-inv {
+  display: inline-block;
+  padding: 0 0.12em;
+  background: #0c0c0d;
+  color: var(--ui-primary);
+  font-family: var(--font-notch);
+}
+.cta-btn {
+  background: #0c0c0d;
+  color: #fff;
+}
+.cta-btn:hover {
+  background: #262626;
+}
+.cta-btn:focus-visible {
+  outline: 2px solid #0c0c0d;
+  outline-offset: 2px;
 }
 </style>

@@ -49,6 +49,15 @@ exposés par `/api/offres*` et la page `/alternant/offres`. Conventions à respe
 - le script vit hors contexte Nuxt : imports **relatifs** vers `shared/utils/`, Prisma
   instancié en direct (pas le singleton Nitro).
 
+### Système visuel « pixel »
+
+Le rendu suit `docs/design.md` (repris du portfolio de l'auteur, aux couleurs Alternup) :
+grille de traits 1 px avec croix (`.gsec > .gcol`), **tout à angle droit** (`--ui-radius: 0`,
+seuls les boutons ont un rayon), titres en `font-display`, petits libellés en `px-label` /
+`font-pixel`, puces `.px-chip`, mot mis en avant en `.px-mark`. Le jaune de marque n'est
+**jamais une couleur de texte** (illisible sur fond clair) : aplat à texte noir ou trait.
+Pas de `rounded-full`, d'ombre douce ni de dégradé radial dans un nouveau composant.
+
 ## Stack technique
 
 | Domaine | Choix |
@@ -58,7 +67,7 @@ exposés par `/api/offres*` et la page `/alternant/offres`. Conventions à respe
 | Runtime | **Node ≥ 22** |
 | UI | **Nuxt UI 4** + **Tailwind CSS 4** (config CSS-first dans `assets/css/main.css`) |
 | Icônes | `@nuxt/icon` + collection locale `@iconify-json/lucide` (aucun fetch runtime) |
-| Police | **Mona Sans** self-hostée via `@fontsource-variable` (`ui: { fonts: false }`) |
+| Polices | **Stack Sans** (Text / Headline / Notch), **Geist Pixel Circle**, **Geist Mono** — woff2 dans `public/fonts/`, déclarées dans `main.css` (`ui: { fonts: false }`) |
 | Images | `@nuxt/image`, provider `ipx` |
 | État | **Pinia** (`@pinia/nuxt`), **VueUse** |
 | Calendrier | Calendrier maison adapté du template Nuxt UI « calendar » (`date-fns`) |

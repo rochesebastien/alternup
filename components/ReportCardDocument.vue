@@ -44,17 +44,17 @@ const rateDisplay = computed<string>(() =>
           <thead>
             <tr class="border-b border-[var(--ui-border)]">
               <th
-                class="text-left font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide text-xs py-2"
+                class="text-left text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] text-xs py-2"
               >
                 Matière
               </th>
               <th
-                class="text-right font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide text-xs py-2 w-24"
+                class="text-right text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] text-xs py-2 w-24"
               >
                 Notes
               </th>
               <th
-                class="text-right font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide text-xs py-2 w-32"
+                class="text-right text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] text-xs py-2 w-32"
               >
                 Moyenne
               </th>
@@ -94,7 +94,7 @@ const rateDisplay = computed<string>(() =>
       <h3 class="text-sm font-semibold text-[var(--ui-text)] mb-3">Assiduité</h3>
       <dl class="grid grid-cols-2 sm:grid-cols-5 gap-4">
         <div>
-          <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
             Sessions
           </dt>
           <dd class="text-xl font-semibold tracking-tight text-[var(--ui-text)] mt-1">
@@ -102,7 +102,7 @@ const rateDisplay = computed<string>(() =>
           </dd>
         </div>
         <div>
-          <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
             Présences
           </dt>
           <dd class="text-xl font-semibold tracking-tight text-[var(--ui-text)] mt-1">
@@ -110,7 +110,7 @@ const rateDisplay = computed<string>(() =>
           </dd>
         </div>
         <div>
-          <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
             Absences
           </dt>
           <dd class="text-xl font-semibold tracking-tight text-[var(--ui-text)] mt-1">
@@ -118,7 +118,7 @@ const rateDisplay = computed<string>(() =>
           </dd>
         </div>
         <div>
-          <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
             Retards
           </dt>
           <dd class="text-xl font-semibold tracking-tight text-[var(--ui-text)] mt-1">
@@ -126,7 +126,7 @@ const rateDisplay = computed<string>(() =>
           </dd>
         </div>
         <div>
-          <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
             Taux
           </dt>
           <dd class="text-xl font-semibold tracking-tight text-[var(--ui-text)] mt-1">

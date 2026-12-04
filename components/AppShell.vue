@@ -1,17 +1,22 @@
 <template>
   <div class="min-h-screen flex flex-col bg-[var(--ui-bg)] text-[var(--ui-text)]">
-    <!-- ============== NAV (Linear-style) ============== -->
+    <!-- ============== NAV (cellules, style « pixel ») ============== -->
     <!-- `scroll-lock-pad` : la nav est `fixed`, donc calée sur le viewport et non
          sur `<body>`. Elle échappe au `padding-right` que Reka pose sur le body
          quand une modale/un menu verrouille le scroll, et sauterait de la largeur
          de la scrollbar à chaque ouverture. Voir assets/css/main.css. -->
     <nav
-      class="scroll-lock-pad fixed top-0 left-0 right-0 z-50 h-14 border-b border-[var(--ui-border)] bg-[var(--ui-bg)]/85 backdrop-blur print:hidden"
+      class="scroll-lock-pad fixed top-0 left-0 right-0 z-50 bg-[var(--ui-bg)] border-b border-[var(--ui-border)] print:hidden"
       aria-label="Principal"
     >
-      <div class="w-full h-full px-6 flex items-center justify-between gap-6">
-        <div class="flex items-center gap-8">
-          <NuxtLink :to="homeLink" class="flex items-center gap-2" aria-label="alternup, accueil">
+      <div class="gsec border-t-0">
+        <!-- Colonne de la grille : traits latéraux, croix jaunes aux coins bas. -->
+        <div class="gcol gcol--plain px-cross-b h-16 flex items-stretch" :style="colStyle">
+          <NuxtLink
+            :to="homeLink"
+            class="flex shrink-0 items-center px-4 sm:px-5 border-r border-[var(--ui-border)]"
+            aria-label="alternup, accueil"
+          >
             <!-- Les deux variantes sont rendues côté serveur et permutées en CSS
                  selon la classe `dark` : le logo est visible dès le premier
                  rendu, sans attendre l'hydratation. -->
@@ -31,124 +36,140 @@
             >
           </NuxtLink>
 
-          <div class="hidden md:flex items-center gap-2 text-sm font-medium">
-            <!-- Liens propres à chaque layout (public / tuteur / alternant). -->
-            <slot name="links" :nav-link-class="navLinkClass" />
+          <div class="hidden md:flex items-stretch min-w-0">
+            <!-- Liens propres à chaque layout (public / tuteur / alternant),
+                 chacun un <AppNavLink>. -->
+            <slot name="links" />
           </div>
-        </div>
 
-        <div class="flex items-center gap-1 sm:gap-2">
-          <ChangelogDialog />
-          <UTooltip :text="themeLabel">
-            <UButton
-              :icon="isDark ? 'i-lucide-sun' : 'i-lucide-moon'"
-              color="neutral"
-              variant="ghost"
-              size="sm"
-              class="rounded-full text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
-              :aria-label="themeLabel"
-              @click="toggleColorMode"
-            />
-          </UTooltip>
+          <div class="flex-1" />
 
-          <template v-if="loggedIn && user">
-            <NotificationBell />
-            <!-- `:modal="false"` : un menu de navigation n'a aucune raison de
-                 verrouiller la page. Par défaut UDropdownMenu est modal, ce qui
-                 masque la scrollbar et pose `pointer-events: none` sur le body —
-                 d'où un reflow au moment même où Floating UI positionne le
-                 panneau (première frame mal calée). En non-modal, aucun verrou,
-                 et l'on s'aligne sur <NotificationBell> (UPopover) qui n'en pose
-                 déjà pas. Contrepartie assumée : pas de piège de focus. -->
-            <UDropdownMenu :items="accountItems" :modal="false" :content="{ align: 'end' }">
+          <div class="nav-tools">
+            <!-- Sous `sm` la barre n'a pas la place : « Nouveautés » disparaît. -->
+            <span class="hidden sm:contents"><ChangelogDialog /></span>
+            <UTooltip text="Changer de thème">
+              <!-- Les deux icônes sont rendues et permutées en CSS (comme le
+                   logo) : le serveur ignore le thème du visiteur, une icône
+                   choisie en JS différerait à l'hydratation. Même raison pour
+                   le libellé fixe. -->
               <UButton
                 color="neutral"
                 variant="ghost"
                 size="sm"
-                icon="i-lucide-circle-user-round"
-                trailing-icon="i-lucide-chevron-down"
-                class="rounded-full text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
-                :loading="loggingOut"
-                aria-label="Menu du compte"
+                class="text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
+                aria-label="Changer de thème"
+                @click="toggleColorMode"
               >
-                <span class="hidden lg:inline">
-                  {{ user.firstName }} {{ user.lastName }}
-                </span>
+                <UIcon name="i-lucide-moon" class="size-4 dark:hidden" />
+                <UIcon name="i-lucide-sun" class="size-4 hidden dark:block" />
               </UButton>
-            </UDropdownMenu>
-          </template>
-          <template v-else>
+            </UTooltip>
+
+            <template v-if="loggedIn && user">
+              <NotificationBell />
+              <!-- `:modal="false"` : un menu de navigation n'a aucune raison de
+                   verrouiller la page. Par défaut UDropdownMenu est modal, ce qui
+                   masque la scrollbar et pose `pointer-events: none` sur le body —
+                   d'où un reflow au moment même où Floating UI positionne le
+                   panneau (première frame mal calée). En non-modal, aucun verrou,
+                   et l'on s'aligne sur <NotificationBell> (UPopover) qui n'en pose
+                   déjà pas. Contrepartie assumée : pas de piège de focus. -->
+              <UDropdownMenu :items="accountItems" :modal="false" :content="{ align: 'end' }">
+                <UButton
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  icon="i-lucide-circle-user-round"
+                  trailing-icon="i-lucide-chevron-down"
+                  class="text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
+                  :loading="loggingOut"
+                  aria-label="Menu du compte"
+                >
+                  <span class="hidden lg:inline">
+                    {{ user.firstName }} {{ user.lastName }}
+                  </span>
+                </UButton>
+              </UDropdownMenu>
+            </template>
+            <template v-else>
+              <UButton
+                color="neutral"
+                variant="ghost"
+                to="/login"
+                size="sm"
+                class="hidden sm:inline-flex text-[15px] font-normal"
+              >
+                Connexion
+              </UButton>
+              <!-- Cellule pleine : même aplat jaune que le lien de la page courante. -->
+              <NuxtLink
+                to="/register"
+                class="hidden sm:inline-flex items-center bg-[var(--ui-primary)] text-[var(--px-ink)] text-[15px] font-medium whitespace-nowrap hover:bg-[color-mix(in_oklab,var(--ui-primary),black_8%)] transition-colors"
+              >
+                Créer un compte
+              </NuxtLink>
+            </template>
+
             <UButton
+              :icon="mobileOpen ? 'i-lucide-x' : 'i-lucide-menu'"
               color="neutral"
               variant="ghost"
-              to="/login"
               size="sm"
-              class="rounded-full px-3 hidden sm:inline-flex"
-            >
-              Connexion
-            </UButton>
-            <UButton
-              color="primary"
-              to="/register"
-              size="sm"
-              class="rounded-full font-semibold px-4"
-            >
-              Créer un compte
-            </UButton>
-          </template>
-
-          <UButton
-            :icon="mobileOpen ? 'i-lucide-x' : 'i-lucide-menu'"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            class="rounded-full md:hidden text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
-            aria-label="Menu"
-            @click="mobileOpen = !mobileOpen"
-          />
+              class="md:hidden text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
+              aria-label="Menu"
+              :aria-expanded="mobileOpen"
+              @click="mobileOpen = !mobileOpen"
+            />
+          </div>
         </div>
       </div>
 
-      <!-- Mobile menu panel -->
-      <Transition
-        enter-active-class="transition duration-150 ease-out"
-        enter-from-class="opacity-0 -translate-y-1"
-        enter-to-class="opacity-100 translate-y-0"
-        leave-active-class="transition duration-100 ease-in"
-        leave-from-class="opacity-100 translate-y-0"
-        leave-to-class="opacity-0 -translate-y-1"
+      <!-- Menu mobile : se déroule par paliers sous la barre. -->
+      <div
+        v-if="mobileOpen"
+        class="px-reveal md:hidden absolute top-full left-0 right-0 max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-[var(--ui-border)] bg-[var(--ui-bg)] shadow-[0_24px_40px_-24px_rgba(0,0,0,0.18)]"
       >
-        <div
-          v-if="mobileOpen"
-          class="md:hidden border-b border-[var(--ui-border)] bg-[var(--ui-bg)]/95 backdrop-blur"
-        >
-          <div class="w-full px-6 py-4 flex flex-col gap-3 text-sm font-medium">
-            <slot name="mobile-links" :close="closeMobile" :link-class="mobileLinkClass" />
-            <!-- Entrée commune à tous les espaces (la page /notifications est
-                 hors espace) : les layouts ne fournissent que leurs modules. -->
-            <NuxtLink
-              v-if="loggedIn"
-              to="/notifications"
-              class="flex items-center gap-2 text-[var(--ui-text-muted)] hover:text-[var(--ui-text)] transition-colors"
-              @click="closeMobile"
-            >
-              Notifications
-              <span
-                v-if="notificationCount > 0"
-                class="min-w-4 h-4 px-1 rounded-full bg-[var(--ui-error)] text-white text-[10px] font-semibold leading-4 text-center"
-              >
-                {{ notificationCount > 99 ? '99+' : notificationCount }}
-              </span>
+        <div class="w-full px-[var(--px-pad)] py-8 flex flex-col gap-1.5">
+          <slot name="mobile-links" :close="closeMobile" :link-class="mobileLinkClass" />
+          <!-- Sous `sm` la barre ne garde que le logo, le thème et le menu :
+               les deux entrées d'authentification passent ici. -->
+          <template v-if="!loggedIn">
+            <NuxtLink to="/login" :class="mobileLinkClass" class="sm:hidden" @click="closeMobile">
+              Connexion
             </NuxtLink>
-          </div>
+            <NuxtLink to="/register" :class="mobileLinkClass" class="sm:hidden" @click="closeMobile">
+              Créer un compte
+            </NuxtLink>
+          </template>
+          <!-- Entrée commune à tous les espaces (la page /notifications est
+               hors espace) : les layouts ne fournissent que leurs modules. -->
+          <NuxtLink
+            v-if="loggedIn"
+            to="/notifications"
+            :class="mobileLinkClass"
+            @click="closeMobile"
+          >
+            Notifications
+            <span
+              v-if="notificationCount > 0"
+              class="min-w-5 h-5 px-1 bg-[var(--ui-error)] text-white font-pixel text-[11px] leading-5 text-center tracking-normal"
+            >
+              {{ notificationCount > 99 ? '99+' : notificationCount }}
+            </span>
+          </NuxtLink>
         </div>
-      </Transition>
+      </div>
     </nav>
 
-    <main class="flex-grow pt-14 print:pt-0">
-      <!-- Les vues applicatives sont centrées avec des marges latérales ;
-           les pages publiques et d'authentification restent pleine largeur. -->
-      <div :class="fullBleed ? '' : 'max-w-7xl mx-auto w-full print:max-w-none'">
+    <!-- Les vues applicatives vivent dans la colonne de la grille (traits
+         latéraux sur toute la hauteur) ; les pages publiques et
+         d'authentification restent pleine largeur et posent leurs propres
+         sections `.gsec > .gcol`. -->
+    <main v-if="fullBleed" class="flex-grow pt-16 print:pt-0">
+      <slot />
+    </main>
+    <main v-else class="flex-grow flex flex-col pt-16 px-4 print:p-0">
+      <div class="gcol gcol--plain flex-1 print:max-w-none print:border-0" :style="colStyle">
         <slot />
       </div>
     </main>
@@ -159,29 +180,18 @@
     <LearnerDock v-if="dock && loggedIn" />
 
     <!-- ============== FOOTER ============== -->
-    <!-- Footer marketing complet uniquement sur les pages publiques -->
-    <footer v-if="marketingFooter" class="mt-auto bg-[#1F1F1E] text-[#cfcfcb] py-16 print:hidden">
-      <div class="max-w-7xl mx-auto px-6 text-center">
-        <NuxtLink to="/" class="inline-flex items-center gap-2" aria-label="alternup, accueil">
-          <img
-            src="/images/logo_nav_dark.png"
-            alt="alternup"
-            width="140"
-            height="32"
-            class="h-8 w-auto"
-          >
-        </NuxtLink>
-        <p class="text-sm text-[#8a8a86] mt-6">
-          © 2026 Alternup. Le suivi des alternants et des stagiaires réinventé.
-        </p>
-      </div>
-    </footer>
-
-    <!-- Footer minimal sur les pages applicatives -->
-    <footer v-else class="mt-auto border-t border-[var(--ui-border)] print:hidden">
-      <div class="w-full px-6 h-14 flex items-center justify-between text-xs text-[var(--ui-text-dimmed)]">
-        <span>© 2026 Alternup</span>
-        <span>v{{ appVersion }}</span>
+    <!-- Une seule ligne en libellé pixel, dans la grille. Les pages vitrines y
+         ajoutent l'accroche ; l'application, son numéro de version. -->
+    <footer class="gsec mt-auto print:hidden">
+      <div
+        class="gcol flex flex-wrap items-center justify-between gap-x-8 gap-y-2 px-[var(--px-pad)] py-5"
+        :style="colStyle"
+      >
+        <span class="px-label">© 2026 Alternup</span>
+        <span v-if="marketingFooter" class="px-label">
+          Le suivi des alternants et des stagiaires réinventé
+        </span>
+        <span v-else class="px-label">v{{ appVersion }}</span>
       </div>
     </footer>
   </div>
@@ -192,10 +202,10 @@ import { landingPageFor } from '~/shared/utils/auth-redirect'
 
 /**
  * Coquille commune des layouts (nav fixe, footer, dock) : chaque layout fournit
- * ses liens via les slots `#links` (desktop) et `#mobile-links` (menu burger)
+ * ses liens via les slots `#links` (desktop, des <AppNavLink>) et `#mobile-links` (menu burger)
  * et règle le rendu via les props.
  */
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** Contenu pleine largeur (pages marketing et d'authentification). */
     fullBleed?: boolean
@@ -217,24 +227,14 @@ const homeLink = computed(() =>
   loggedIn.value && user.value ? landingPageFor(user.value.role) : '/'
 )
 
-// Liens de la nav desktop : hover en carré jaune de marque, page active en
-// fond inversé (noir en clair / blanc en sombre). `paths` accepte plusieurs
-// racines pour une entrée qui couvrirait plusieurs sections.
-function navLinkClass(...paths: string[]) {
-  const active = paths.some(
-    (p) => route.path === p || route.path.startsWith(`${p}/`)
-  )
-  return [
-    'px-2.5 py-1.5 rounded-md transition-colors',
-    active
-      ? 'bg-[var(--ui-bg-inverted)] text-[var(--ui-text-inverted)]'
-      : 'text-[var(--ui-text-muted)] hover:bg-[#F1DE02] hover:text-[#1F1F1E]'
-  ]
-}
+// Largeur de la colonne de grille : 80rem sur les pages vitrines (celle du
+// portfolio), toute la largeur utile dans l'application (`--container-7xl`).
+const colStyle = computed(() =>
+  props.fullBleed ? undefined : { '--gcol-max': 'var(--container-7xl)' }
+)
 
 // Style commun des liens du menu mobile, partagé avec les layouts via le slot.
-const mobileLinkClass
-  = 'text-[var(--ui-text-muted)] hover:text-[var(--ui-text)] transition-colors'
+const mobileLinkClass = 'mnu-link'
 
 // Compteur du centre de notifications, alimenté par <NotificationBell /> (nav
 // desktop) et réutilisé tel quel dans le menu mobile — aucune requête en double.
@@ -271,11 +271,6 @@ const accountItems = computed(() => [
 
 const colorMode = useColorMode()
 const isDark = computed(() => colorMode.value === 'dark')
-// Même libellé pour l'infobulle et l'aria-label : une seule source de vérité.
-const themeLabel = computed(() =>
-  isDark.value ? 'Activer le thème clair' : 'Activer le thème sombre'
-)
-
 function toggleColorMode() {
   colorMode.preference = isDark.value ? 'light' : 'dark'
 }

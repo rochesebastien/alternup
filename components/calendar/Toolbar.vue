@@ -32,7 +32,7 @@
             color="neutral"
             variant="ghost"
             size="sm"
-            class="rounded-full"
+           
             aria-label="Période précédente"
             @click="prev()"
           />
@@ -43,7 +43,7 @@
             color="neutral"
             variant="ghost"
             size="sm"
-            class="rounded-full hidden sm:inline-flex"
+            class="hidden sm:inline-flex"
             @click="today()"
           />
         </UTooltip>
@@ -53,7 +53,7 @@
             color="neutral"
             variant="ghost"
             size="sm"
-            class="rounded-full"
+           
             aria-label="Période suivante"
             @click="next()"
           />
@@ -71,7 +71,7 @@
         :key="category.id"
         class="flex items-center gap-1.5 text-xs text-[var(--ui-text-muted)]"
       >
-        <span class="size-2 rounded-full shrink-0" :class="calendarDotClasses[category.id]" />
+        <span class="size-2 shrink-0" :class="calendarDotClasses[category.id]" />
         {{ category.label }}
       </span>
     </div>

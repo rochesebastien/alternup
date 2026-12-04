@@ -5,7 +5,7 @@
       color="neutral"
       variant="ghost"
       size="sm"
-      class="rounded-full text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
+      class="text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
       aria-label="Nouveautés de l'application"
       @click="open = true"
     />

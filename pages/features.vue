@@ -1,69 +1,94 @@
 <template>
-  <div class="overflow-x-hidden">
-    <!-- ============== HERO ============== -->
-    <section class="pt-16 sm:pt-24 pb-10 sm:pb-14">
-      <div class="max-w-[820px] mx-auto px-6 text-center">
-        <h1 data-reveal class="text-4xl sm:text-5xl lg:text-[64px] leading-[1.05] font-extrabold tracking-[-0.035em] mb-5">
-          Fonctionnalités
-        </h1>
-        <p data-reveal style="--d:.05s" class="text-lg leading-[1.55] text-[var(--ui-text-muted)] max-w-[640px] mx-auto">
-          Tout ce qu'Alternup fait vraiment, côté tuteur comme côté alternant ou
-          stagiaire.
-        </p>
+  <!-- `overflow-x-clip` et non `hidden` : `hidden` ferait de ce bloc un conteneur
+       de défilement et casserait les `sticky` (barre de filtres, titres de rubrique). -->
+  <div class="overflow-x-clip">
+    <!-- ============== TITRE ============== -->
+    <section class="gsec border-t-0">
+      <div class="gcol gcol--plain relative overflow-hidden">
+        <div class="hero-cells px-cells" aria-hidden="true" />
+        <div class="relative flex flex-col gap-6 px-[var(--px-pad)] pt-[clamp(72px,11vw,168px)] pb-[clamp(40px,6vw,88px)]">
+          <p data-reveal class="px-label">
+            {{ featureCount }} fonctionnalités · {{ groups.length }} rubriques
+          </p>
+          <h1 data-reveal style="--d:.05s" class="font-display font-medium text-[clamp(40px,7.4vw,108px)] leading-none tracking-[-0.045em]">
+            Fonctionnalités
+          </h1>
+          <p data-reveal style="--d:.1s" class="text-[clamp(17px,1.5vw,20px)] leading-[1.5] text-[var(--ui-text-muted)] max-w-[620px]">
+            Tout ce qu'Alternup fait vraiment, côté tuteur comme côté alternant ou
+            stagiaire.
+          </p>
+        </div>
       </div>
     </section>
 
     <!-- ============== FILTRES ============== -->
-    <div class="px-6">
-      <div
-        data-reveal
-        style="--d:.1s"
-        class="max-w-[860px] mx-auto flex flex-wrap justify-center gap-2 sm:gap-3 mb-14 sm:mb-20"
-        role="tablist"
-        aria-label="Filtrer les fonctionnalités par profil"
-      >
-        <button
-          v-for="cat in categories"
-          :key="cat.id"
-          type="button"
-          role="tab"
-          :aria-selected="activeCategory === cat.id"
-          class="rounded-full text-[15px] font-semibold px-5 sm:px-6 py-2.5 transition-colors"
-          :class="
-            activeCategory === cat.id
-              ? 'bg-brand-500 text-black'
-              : 'bg-[var(--ui-bg-muted)] text-[var(--ui-text-toned)] hover:bg-[var(--ui-bg-accented)]'
-          "
-          @click="activeCategory = cat.id"
+    <!-- Barre de cellules collée sous la nav : le filtre reste à portée pendant
+         toute la lecture. -->
+    <div class="gsec sticky top-16 z-30 bg-[var(--ui-bg)] border-b border-[var(--ui-border)]">
+      <!-- Le défilement horizontal (mobile) est porté par un bloc interne : sur
+           la colonne elle-même, `overflow` rognerait les croix. -->
+      <div class="gcol">
+        <div
+          class="flex items-stretch h-14 overflow-x-auto"
+          role="tablist"
+          aria-label="Filtrer les fonctionnalités par profil"
         >
-          {{ cat.label }}
-        </button>
+          <span class="px-label hidden sm:flex items-center px-[var(--px-pad)] border-r border-[var(--ui-border)] shrink-0">
+            Profil
+          </span>
+          <button
+            v-for="cat in categories"
+            :key="cat.id"
+            type="button"
+            role="tab"
+            :aria-selected="activeCategory === cat.id"
+            class="flt"
+            :class="{ on: activeCategory === cat.id }"
+            @click="activeCategory = cat.id"
+          >
+            {{ cat.label }}
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- ============== FEATURES ============== -->
-    <section class="pb-12 sm:pb-16">
-      <div class="max-w-[1200px] mx-auto px-6">
-        <template v-for="group in visibleGroups" :key="group.id">
-          <h2 data-reveal class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-[-0.025em] mb-10 sm:mb-12">
-            {{ group.title }}
-          </h2>
+    <!-- ============== RUBRIQUES ============== -->
+    <!-- Disposition « split » : titre de rubrique à gauche (collant), une ligne
+         par fonctionnalité à droite. -->
+    <template v-for="group in visibleGroups" :key="group.id">
+      <section class="gsec border-t-0">
+        <div class="gcol gcol--plain px-gap" />
+      </section>
 
-          <div class="space-y-20 sm:space-y-28 mb-24 sm:mb-32">
+      <section class="gsec">
+        <div class="gcol flex flex-col lg:flex-row">
+          <header class="lg:w-[300px] xl:w-[340px] shrink-0 px-[var(--px-pad)] py-[clamp(32px,4vw,56px)]">
+            <div data-reveal class="lg:sticky lg:top-[calc(7.5rem+clamp(32px,4vw,56px))] flex flex-col gap-3.5">
+              <span class="px-label">{{ group.index }} · {{ audienceLabel(group.audiences) }}</span>
+              <h2 class="font-display font-medium text-[clamp(28px,3.2vw,44px)] leading-[1.1] tracking-[-0.03em] text-balance">
+                {{ group.title }}
+              </h2>
+              <span class="px-label">
+                {{ group.features.length }} {{ group.features.length > 1 ? 'fonctionnalités' : 'fonctionnalité' }}
+              </span>
+            </div>
+          </header>
+
+          <div class="flex-1 min-w-0 border-t lg:border-t-0 lg:border-l border-[var(--ui-border)] -mb-px">
             <article
               v-for="feature in group.features"
               :key="feature.id"
               data-reveal
-              class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center"
+              class="px-row grid grid-cols-1 xl:grid-cols-2 gap-8 xl:gap-10 items-start px-[var(--px-pad)] py-[clamp(32px,4vw,56px)] border-b border-[var(--ui-border)]"
             >
-              <!-- Mockup à gauche -->
-              <div class="lg:col-span-7">
-                <component :is="feature.mockup" />
-              </div>
-
-              <!-- Texte à droite -->
-              <div class="lg:col-span-5">
-                <h3 class="text-xl sm:text-2xl font-extrabold tracking-[-0.02em] mb-3">
+              <!-- Texte -->
+              <div class="min-w-0">
+                <ul class="flex flex-wrap gap-1.5 mb-4" aria-label="Profils concernés">
+                  <li v-for="a in feature.audiences" :key="a" class="px-chip">
+                    {{ audienceNames[a] }}
+                  </li>
+                </ul>
+                <h3 class="font-display font-medium text-[clamp(20px,2.2vw,28px)] leading-[1.2] tracking-[-0.025em] text-balance mb-2.5">
                   {{ feature.title }}
                 </h3>
                 <p class="text-[15.5px] leading-[1.6] text-[var(--ui-text-muted)]">
@@ -75,69 +100,74 @@
                     :key="i"
                     class="flex items-start gap-2.5 text-[14.5px] leading-[1.5] text-[var(--ui-text-toned)]"
                   >
-                    <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0" />
+                    <span class="mt-[7px] w-1.5 h-1.5 bg-brand-500 shrink-0" aria-hidden="true" />
                     {{ b }}
                   </li>
                 </ul>
               </div>
+
+              <!-- Maquette -->
+              <div class="mock min-w-0" aria-hidden="true">
+                <component :is="feature.mockup" />
+              </div>
             </article>
           </div>
-        </template>
+        </div>
+      </section>
+    </template>
 
-        <div
-          v-if="visibleGroups.length === 0"
-          class="text-center text-[var(--ui-text-muted)] py-16"
-        >
-          Aucune fonctionnalité pour ce filtre.
+    <section v-if="visibleGroups.length === 0" class="gsec">
+      <div class="gcol px-[var(--px-pad)] py-16 text-[var(--ui-text-muted)]">
+        Aucune fonctionnalité pour ce filtre.
+      </div>
+    </section>
+
+    <section class="gsec border-t-0">
+      <div class="gcol gcol--plain px-gap" />
+    </section>
+
+    <!-- ============== DEUX ESPACES, DEUX PORTES ============== -->
+    <section class="gsec">
+      <div data-reveal class="gcol flex flex-col lg:flex-row">
+        <div class="lg:w-[300px] xl:w-[340px] shrink-0 flex flex-col gap-3.5 px-[var(--px-pad)] py-[clamp(32px,4vw,56px)]">
+          <span class="px-label">Accès</span>
+          <h2 class="font-display font-medium text-[clamp(28px,3.2vw,44px)] leading-[1.1] tracking-[-0.03em] text-balance">
+            Deux espaces, deux portes
+          </h2>
+        </div>
+        <div class="flex-1 min-w-0 border-t lg:border-t-0 lg:border-l border-[var(--ui-border)] px-[var(--px-pad)] py-[clamp(32px,4vw,56px)]">
+          <p class="text-[clamp(17px,1.5vw,20px)] leading-[1.6] text-[var(--ui-text-muted)] max-w-[680px]">
+            Les tuteurs entrent par <code class="mock-code">/tuteur</code>, les
+            alternants et les stagiaires par <code class="mock-code">/alternant</code>.
+            Chacun voit son espace et rien d'autre : l'accès est vérifié à l'entrée de
+            chaque route, pas laissé au hasard d'un menu.
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- ============== DEUX ESPACES, DEUX PORTES ============== -->
-    <section class="pb-20 sm:pb-28">
-      <div data-reveal class="max-w-[760px] mx-auto px-6 text-center">
-        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] mb-4">
-          Deux espaces, deux portes
-        </h2>
-        <p class="text-[15.5px] leading-[1.6] text-[var(--ui-text-muted)]">
-          Les tuteurs entrent par <code class="mock-code">/tuteur</code>, les
-          alternants et les stagiaires par <code class="mock-code">/alternant</code>.
-          Chacun voit son espace et rien d'autre : l'accès est vérifié à l'entrée de
-          chaque route, pas laissé au hasard d'un menu.
-        </p>
-      </div>
+    <section class="gsec border-t-0">
+      <div class="gcol gcol--plain px-gap border-t border-[var(--ui-border)]" />
     </section>
 
     <!-- ============== CTA ============== -->
-    <section class="pb-20 sm:pb-28">
-      <div class="max-w-[1200px] mx-auto px-6">
+    <section class="gsec">
+      <div class="gcol">
         <div
           data-reveal
-          class="dark-panel rounded-[32px] px-6 py-16 sm:py-24 text-center relative overflow-hidden"
+          class="dark-panel px-cells relative flex flex-col items-start gap-6 px-[var(--px-pad)] py-[clamp(56px,8vw,120px)]"
         >
-          <div class="dark-panel-glow dark-panel-glow--center" aria-hidden="true" />
-          <div class="relative max-w-[720px] mx-auto">
-            <h2 class="text-4xl sm:text-5xl lg:text-[56px] leading-[1.05] font-extrabold tracking-[-0.03em] mb-5 text-white text-balance">
-              Un compte, <span class="hl">deux espaces</span>, zéro <span class="strike">Excel
-                <svg class="strike-svg" viewBox="0 0 140 28" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M4 17 Q 40 9, 72 14 T 136 11" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" />
-                </svg>
-              </span>
-            </h2>
-            <p class="text-[17px] text-[#A8A8A6] mb-9">
-              Compte gratuit, en moins de 5 minutes. Tuteur, tu invites tes alternants
-              dans la foulée. Alternant ou stagiaire, tu accèdes tout de suite à ton
-              espace et aux offres du jour.
-            </p>
-            <UButton
-              :to="ctaTarget"
-              color="primary"
-              size="xl"
-              class="rounded-full font-semibold px-8 shadow-[0_8px_24px_rgba(241,222,2,0.25)]"
-            >
-              Créer un compte gratuit
-            </UButton>
-          </div>
+          <h2 class="font-display font-medium text-[clamp(34px,5.4vw,76px)] leading-[1.08] tracking-[-0.04em] text-white text-balance max-w-[900px]">
+            Un compte, <span class="whitespace-nowrap"><span class="px-mark">deux espaces</span>,</span> zéro <span class="strike">Excel</span>
+          </h2>
+          <p class="text-[17px] leading-[1.55] text-[#A8A8A6] max-w-[600px]">
+            Compte gratuit, en moins de 5 minutes. Tuteur, tu invites tes alternants
+            dans la foulée. Alternant ou stagiaire, tu accèdes tout de suite à ton
+            espace et aux offres du jour.
+          </p>
+          <UButton :to="ctaTarget" color="primary" size="xl">
+            Créer un compte gratuit
+          </UButton>
         </div>
       </div>
     </section>
@@ -170,9 +200,18 @@ const categories = [
 type CatId = (typeof categories)[number]['id']
 const activeCategory = ref<CatId>('all')
 
+const audienceNames: Record<Audience, string> = {
+  tutor: 'Tuteurs',
+  learner: 'Alternants & stagiaires'
+}
+
+function audienceLabel(audiences: Audience[]): string {
+  return audiences.map(a => audienceNames[a]).join(' + ')
+}
+
 // ============== MOCKUPS ==============
 // Petites maquettes statiques (h()) : même vocabulaire visuel dans tout le
-// fichier (mockup-frame, mock-chip, badges pilule). Aucune ne lit de données
+// fichier (mockup-frame, mock-chip, badges en police pixel), tout à angle droit. Aucune ne lit de données
 // réelles ; le contenu illustre des écrans qui existent réellement dans l'app.
 
 type RiskKind = 'ok' | 'vigilance' | 'alerte'
@@ -191,15 +230,15 @@ const riskLabels: Record<RiskKind, string> = {
 
 const MockDashboard = () => h('div', { class: 'mockup-frame' }, [
   h('div', { class: 'mockup-toolbar' }, [
-    h('span', { class: 'mockup-dot bg-[#FF5F57]' }),
-    h('span', { class: 'mockup-dot bg-[#FEBC2E]' }),
-    h('span', { class: 'mockup-dot bg-[#28C840]' }),
-    h('span', { class: 'ml-3 text-xs text-[var(--ui-text-muted)]' }, 'alternup.app/tuteur/alternants')
+    h('span', { class: 'mockup-dot' }),
+    h('span', { class: 'mockup-dot' }),
+    h('span', { class: 'mockup-dot bg-brand-500' }),
+    h('span', { class: 'ml-3 font-mono text-[11px] text-[var(--ui-text-muted)]' }, 'alternup.app/tuteur/alternants')
   ]),
   h('div', { class: 'p-5 sm:p-7 space-y-4' }, [
     h('div', { class: 'flex items-center gap-3 mb-4' }, [
-      h('div', { class: 'flex-1 rounded-full bg-[var(--ui-bg-muted)] h-9 flex items-center px-4 text-[13px] text-[var(--ui-text-muted)]' }, '🔍  Rechercher un alternant'),
-      h('div', { class: 'rounded-full bg-brand-500 text-black h-9 px-4 flex items-center text-[13px] font-semibold' }, '+ Ajouter')
+      h('div', { class: 'flex-1 bg-[var(--ui-bg-muted)] h-9 flex items-center px-4 text-[13px] text-[var(--ui-text-muted)]' }, '🔍  Rechercher un alternant'),
+      h('div', { class: ' bg-brand-500 text-black h-9 px-4 flex items-center text-[13px] font-semibold' }, '+ Ajouter')
     ]),
     h('div', { class: 'flex flex-wrap gap-2 mb-2' }, [
       h('span', { class: 'mock-chip mock-chip-active' }, 'Cartes'),
@@ -215,16 +254,16 @@ const MockDashboard = () => h('div', { class: 'mockup-frame' }, [
 ])
 
 function mockRow(initials: string, name: string, role: string, kind: RiskKind, avatarBg: string) {
-  return h('div', { class: 'flex items-center gap-3 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-3.5 py-2.5' }, [
+  return h('div', { class: 'flex items-center gap-3 border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-3.5 py-2.5' }, [
     h('div', {
-      class: 'w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0',
+      class: 'w-8 h-8 flex items-center justify-center text-[11px] font-bold shrink-0',
       style: `background:${avatarBg};color:#1F1F1E;`
     }, initials),
     h('div', { class: 'flex-1 min-w-0 flex items-center gap-1.5' }, [
       h('span', { class: 'text-[13.5px] font-semibold truncate text-[var(--ui-text)]' }, name),
-      h('span', { class: 'text-[10.5px] font-medium px-1.5 py-0.5 rounded-full bg-[var(--ui-bg-muted)] text-[var(--ui-text-toned)] shrink-0' }, role)
+      h('span', { class: 'font-pixel text-[10.5px] uppercase tracking-[0.04em] px-1.5 py-0.5 bg-[var(--ui-bg-muted)] text-[var(--ui-text-toned)] shrink-0 hidden sm:inline' }, role)
     ]),
-    h('span', { class: `text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${riskBadgeClass(kind)}` }, riskLabels[kind])
+    h('span', { class: `font-pixel text-[11px] uppercase tracking-[0.04em] px-2.5 py-1 whitespace-nowrap ${riskBadgeClass(kind)}` }, riskLabels[kind])
   ])
 }
 
@@ -239,8 +278,8 @@ const MockAlerts = () => h('div', { class: 'mockup-frame p-5 sm:p-7 space-y-3' }
 ])
 
 function mockAlert(title: string, desc: string, time: string, emoji: string) {
-  return h('div', { class: 'rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-4 flex gap-3.5' }, [
-    h('div', { class: 'w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center text-lg shrink-0' }, emoji),
+  return h('div', { class: ' border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-4 flex gap-3.5' }, [
+    h('div', { class: 'w-10 h-10 bg-brand-500 flex items-center justify-center text-lg shrink-0' }, emoji),
     h('div', { class: 'flex-1 min-w-0' }, [
       h('div', { class: 'flex items-baseline justify-between gap-2' }, [
         h('strong', { class: 'text-[14px] font-bold truncate' }, title),
@@ -277,7 +316,7 @@ const MockLivret = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
 ])
 
 function statTile(label: string, value: string, cls: string) {
-  return h('div', { class: `rounded-xl p-3 ${cls}` }, [
+  return h('div', { class: ` p-3 ${cls}` }, [
     h('div', { class: 'text-[10.5px] font-semibold opacity-70' }, label),
     h('div', { class: 'text-lg font-extrabold' }, value)
   ])
@@ -294,7 +333,7 @@ const MockAnnonce = () => h('div', { class: 'mockup-frame p-5 sm:p-7 space-y-2.5
 ])
 
 function mockAnnonceRow(title: string, pinned: boolean, readStat: string) {
-  return h('div', { class: 'rounded-xl border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-3.5 py-2.5 flex items-center gap-2.5' }, [
+  return h('div', { class: ' border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-3.5 py-2.5 flex items-center gap-2.5' }, [
     h('span', { class: 'text-sm shrink-0' }, pinned ? '📌' : '📣'),
     h('span', { class: 'flex-1 min-w-0 text-[13.5px] font-medium truncate' }, title),
     h('span', { class: 'text-[11px] text-[var(--ui-text-muted)] whitespace-nowrap' }, readStat)
@@ -307,19 +346,19 @@ const MockInvitation = () => h('div', { class: 'mockup-frame p-5 sm:p-7 space-y-
     h('span', { class: 'mock-chip mock-chip-active' }, 'Alternant'),
     h('span', { class: 'mock-chip' }, 'Stagiaire')
   ]),
-  h('div', { class: 'flex items-center gap-2 rounded-full bg-[var(--ui-bg-muted)] pl-4 pr-1.5 py-1.5' }, [
+  h('div', { class: 'flex items-center gap-2 bg-[var(--ui-bg-muted)] pl-4 pr-1.5 py-1.5' }, [
     h('span', { class: 'flex-1 min-w-0 text-[12.5px] text-[var(--ui-text-muted)] truncate' }, 'alternup.app/invite/8f3d2a1c…'),
-    h('span', { class: 'rounded-full bg-brand-500 text-black text-[12px] font-semibold px-3.5 py-1.5 shrink-0' }, 'Copier')
+    h('span', { class: ' bg-brand-500 text-black text-[12px] font-semibold px-3.5 py-1.5 shrink-0' }, 'Copier')
   ]),
   h('div', { class: 'space-y-2 pt-1' }, [
-    h('div', { class: 'text-[11px] font-semibold text-[var(--ui-text-muted)] uppercase tracking-wide' }, 'En attente'),
+    h('div', { class: 'px-label' }, 'En attente'),
     mockPendingRow('kevin.dubois@mail.fr', 'expire dans 6 jours'),
     mockPendingRow('sofia.bensaid@mail.fr', 'expire dans 2 jours')
   ])
 ])
 
 function mockPendingRow(email: string, expiry: string) {
-  return h('div', { class: 'flex items-center justify-between gap-2 rounded-lg bg-[var(--ui-bg-muted)] px-3 py-2' }, [
+  return h('div', { class: 'flex items-center justify-between gap-2 bg-[var(--ui-bg-muted)] px-3 py-2' }, [
     h('span', { class: 'text-[12.5px] font-medium truncate' }, email),
     h('span', { class: 'text-[11px] text-[var(--ui-text-muted)] whitespace-nowrap' }, expiry)
   ])
@@ -328,27 +367,27 @@ function mockPendingRow(email: string, expiry: string) {
 const MockVisit = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
   h('div', { class: 'flex items-center justify-between mb-4' }, [
     h('span', { class: 'text-sm font-bold' }, 'Visite tuteur : Léa Martin'),
-    h('span', { class: 'text-[11px] font-semibold bg-brand-500 text-black px-2 py-0.5 rounded-full' }, 'Réalisée')
+    h('span', { class: 'font-pixel text-[11px] uppercase tracking-[0.04em] bg-brand-500 text-black px-2 py-0.5' }, 'Réalisée')
   ]),
   h('div', { class: 'grid grid-cols-2 gap-3 mb-4 text-[13px]' }, [
-    h('div', { class: 'rounded-lg bg-[var(--ui-bg-muted)] p-3' }, [
+    h('div', { class: ' bg-[var(--ui-bg-muted)] p-3' }, [
       h('div', { class: 'text-[11px] text-[var(--ui-text-muted)] mb-0.5' }, 'Date'),
       h('div', { class: 'font-semibold' }, 'Jeu. 12 juin · 14h')
     ]),
-    h('div', { class: 'rounded-lg bg-[var(--ui-bg-muted)] p-3' }, [
+    h('div', { class: ' bg-[var(--ui-bg-muted)] p-3' }, [
       h('div', { class: 'text-[11px] text-[var(--ui-text-muted)] mb-0.5' }, 'Mode'),
       h('div', { class: 'font-semibold' }, 'Visioconférence')
     ])
   ]),
   h('div', { class: 'space-y-3' }, [
-    h('div', { class: 'rounded-lg bg-[var(--ui-bg-muted)] p-3.5' }, [
+    h('div', { class: ' bg-[var(--ui-bg-muted)] p-3.5' }, [
       h('div', { class: 'text-[11px] text-[var(--ui-text-muted)] mb-1' }, 'Compte rendu'),
-      h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-accented)] mb-1.5' }),
-      h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-accented)] w-[70%]' })
+      h('div', { class: 'h-2 bg-[var(--ui-bg-accented)] mb-1.5' }),
+      h('div', { class: 'h-2 bg-[var(--ui-bg-accented)] w-[70%]' })
     ]),
-    h('div', { class: 'rounded-lg bg-[var(--ui-bg-muted)] p-3.5' }, [
+    h('div', { class: ' bg-[var(--ui-bg-muted)] p-3.5' }, [
       h('div', { class: 'text-[11px] text-[var(--ui-text-muted)] mb-1' }, 'Prochaines étapes'),
-      h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-accented)] w-[55%]' })
+      h('div', { class: 'h-2 bg-[var(--ui-bg-accented)] w-[55%]' })
     ])
   ])
 ])
@@ -372,8 +411,8 @@ function mockSkillBar(label: string, percent: number) {
       h('span', { class: 'text-[13px] font-medium text-[var(--ui-text-toned)]' }, label),
       h('span', { class: 'text-[11.5px] font-semibold text-[var(--ui-text-muted)]' }, `${percent} %`)
     ]),
-    h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-muted)] overflow-hidden' }, [
-      h('div', { class: 'h-full bg-brand-500 rounded-full', style: `width:${percent}%;` })
+    h('div', { class: 'h-2 bg-[var(--ui-bg-muted)] overflow-hidden' }, [
+      h('div', { class: 'h-full bg-brand-500', style: `width:${percent}%;` })
     ])
   ])
 }
@@ -397,23 +436,23 @@ const MockEvolution = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
 const MockReport = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
   h('div', { class: 'flex items-center justify-between mb-4' }, [
     h('span', { class: 'text-sm font-bold' }, 'Rapport d\'étape S1'),
-    h('span', { class: 'text-[11px] font-semibold bg-[#FFD93D] text-black px-2 py-0.5 rounded-full' }, 'Brouillon')
+    h('span', { class: 'font-pixel text-[11px] uppercase tracking-[0.04em] bg-[#FFD93D] text-black px-2 py-0.5' }, 'Brouillon')
   ]),
   h('div', { class: 'space-y-3' }, [
-    h('div', { class: 'rounded-lg bg-[var(--ui-bg-muted)] p-3.5' }, [
+    h('div', { class: ' bg-[var(--ui-bg-muted)] p-3.5' }, [
       h('div', { class: 'text-[11px] text-[var(--ui-text-muted)] mb-1' }, 'Missions réalisées'),
-      h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-accented)] mb-1.5' }),
-      h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-accented)] mb-1.5 w-[85%]' }),
-      h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-accented)] w-[60%]' })
+      h('div', { class: 'h-2 bg-[var(--ui-bg-accented)] mb-1.5' }),
+      h('div', { class: 'h-2 bg-[var(--ui-bg-accented)] mb-1.5 w-[85%]' }),
+      h('div', { class: 'h-2 bg-[var(--ui-bg-accented)] w-[60%]' })
     ]),
-    h('div', { class: 'rounded-lg bg-[var(--ui-bg-muted)] p-3.5' }, [
+    h('div', { class: ' bg-[var(--ui-bg-muted)] p-3.5' }, [
       h('div', { class: 'text-[11px] text-[var(--ui-text-muted)] mb-1' }, 'Difficultés rencontrées'),
-      h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-accented)] mb-1.5 w-[70%]' }),
-      h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-accented)] w-[40%]' })
+      h('div', { class: 'h-2 bg-[var(--ui-bg-accented)] mb-1.5 w-[70%]' }),
+      h('div', { class: 'h-2 bg-[var(--ui-bg-accented)] w-[40%]' })
     ]),
     h('div', { class: 'flex gap-2 pt-1' }, [
-      h('span', { class: 'rounded-full bg-brand-500 text-black text-[12px] font-semibold px-3.5 py-1.5' }, 'Soumettre'),
-      h('span', { class: 'rounded-full border border-[var(--ui-border)] text-[12px] font-medium px-3.5 py-1.5' }, 'Aperçu')
+      h('span', { class: ' bg-brand-500 text-black text-[12px] font-semibold px-3.5 py-1.5' }, 'Soumettre'),
+      h('span', { class: ' border border-[var(--ui-border)] text-[12px] font-medium px-3.5 py-1.5' }, 'Aperçu')
     ])
   ])
 ])
@@ -421,12 +460,12 @@ const MockReport = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
 const MockBulletin = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
   h('div', { class: 'flex items-center justify-between mb-4' }, [
     h('span', { class: 'text-sm font-bold' }, 'Bulletin S1 · Léa Martin'),
-    h('span', { class: 'text-[11px] font-semibold bg-brand-500 text-black px-2 py-0.5 rounded-full' }, 'Publié')
+    h('span', { class: 'font-pixel text-[11px] uppercase tracking-[0.04em] bg-brand-500 text-black px-2 py-0.5' }, 'Publié')
   ]),
-  h('div', { class: 'rounded-lg bg-[var(--ui-bg-muted)] p-3.5 mb-3' }, [
+  h('div', { class: ' bg-[var(--ui-bg-muted)] p-3.5 mb-3' }, [
     h('div', { class: 'text-[11px] text-[var(--ui-text-muted)] mb-1' }, 'Commentaire général'),
-    h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-accented)] mb-1.5' }),
-    h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-accented)] w-[65%]' })
+    h('div', { class: 'h-2 bg-[var(--ui-bg-accented)] mb-1.5' }),
+    h('div', { class: 'h-2 bg-[var(--ui-bg-accented)] w-[65%]' })
   ]),
   h('div', { class: 'space-y-2' }, [
     mockChecklistRow('Consultable dans l\'espace alternant', true),
@@ -438,8 +477,8 @@ function mockChecklistRow(label: string, done: boolean) {
   return h('div', { class: 'flex items-center gap-2.5 text-[13.5px]' }, [
     h('span', {
       class: done
-        ? 'w-5 h-5 rounded-full bg-brand-500 text-black flex items-center justify-center shrink-0'
-        : 'w-5 h-5 rounded-full border-2 border-[var(--ui-border-accented)] shrink-0'
+        ? 'w-5 h-5 bg-brand-500 text-black flex items-center justify-center shrink-0'
+        : 'w-5 h-5 border-2 border-[var(--ui-border-accented)] shrink-0'
     }, done ? '✓' : ''),
     h('span', { class: done ? 'text-[var(--ui-text)]' : 'text-[var(--ui-text-muted)]' }, label)
   ])
@@ -465,26 +504,26 @@ const MockCalendar = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
 ])
 
 function mockCalendarDay(label: string, events: { label: string, cls: string }[]) {
-  return h('div', { class: 'rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-2 min-h-[104px]' }, [
+  return h('div', { class: ' border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-2 min-h-[104px]' }, [
     h('div', { class: 'text-[10.5px] font-semibold text-[var(--ui-text-muted)] mb-1.5' }, label),
-    ...events.map(ev => h('div', { class: `rounded-md px-1.5 py-1 mb-1 text-[10px] font-medium leading-tight ${ev.cls}` }, ev.label))
+    ...events.map(ev => h('div', { class: ` px-1.5 py-1 mb-1 text-[10px] font-medium leading-tight ${ev.cls}` }, ev.label))
   ])
 }
 
 const MockMessaging = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
   h('div', { class: 'flex items-center gap-2.5 mb-4' }, [
-    h('span', { class: 'w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold', style: 'background:#FFD93D;color:#1F1F1E;' }, 'LM'),
+    h('span', { class: 'w-8 h-8 flex items-center justify-center text-[11px] font-bold', style: 'background:#FFD93D;color:#1F1F1E;' }, 'LM'),
     h('span', { class: 'text-sm font-bold' }, 'Léa Martin'),
-    h('span', { class: 'w-1.5 h-1.5 rounded-full bg-emerald-500' })
+    h('span', { class: 'w-1.5 h-1.5 bg-emerald-500' })
   ]),
   h('div', { class: 'space-y-2.5 mb-4' }, [
-    h('div', { class: 'max-w-[75%] rounded-2xl rounded-bl-sm bg-[var(--ui-bg-muted)] px-3.5 py-2 text-[13px]' }, 'Bonjour, je peux vous poser une question sur mon rapport ?'),
-    h('div', { class: 'max-w-[75%] ml-auto rounded-2xl rounded-br-sm bg-brand-500 text-black px-3.5 py-2 text-[13px]' }, 'Bien sûr, dites-moi.'),
-    h('div', { class: 'max-w-[75%] rounded-2xl rounded-bl-sm bg-[var(--ui-bg-muted)] px-3.5 py-2 text-[13px]' }, 'Le brouillon est prêt, je peux le soumettre ?')
+    h('div', { class: 'max-w-[75%] bg-[var(--ui-bg-muted)] px-3.5 py-2 text-[13px]' }, 'Bonjour, je peux vous poser une question sur mon rapport ?'),
+    h('div', { class: 'max-w-[75%] ml-auto bg-brand-500 text-black px-3.5 py-2 text-[13px]' }, 'Bien sûr, dites-moi.'),
+    h('div', { class: 'max-w-[75%] bg-[var(--ui-bg-muted)] px-3.5 py-2 text-[13px]' }, 'Le brouillon est prêt, je peux le soumettre ?')
   ]),
-  h('div', { class: 'flex items-center gap-2 rounded-full bg-[var(--ui-bg-muted)] pl-4 pr-1.5 py-1.5' }, [
+  h('div', { class: 'flex items-center gap-2 bg-[var(--ui-bg-muted)] pl-4 pr-1.5 py-1.5' }, [
     h('span', { class: 'flex-1 text-[12.5px] text-[var(--ui-text-muted)]' }, 'Écrire un message…'),
-    h('span', { class: 'w-7 h-7 rounded-full bg-brand-500 flex items-center justify-center text-black text-[13px] font-bold shrink-0' }, '➤')
+    h('span', { class: 'w-7 h-7 bg-brand-500 flex items-center justify-center text-black text-[13px] font-bold shrink-0' }, '➤')
   ])
 ])
 
@@ -503,9 +542,9 @@ const MockAttendance = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
 ])
 
 function mockAttendanceRow(date: string, status: string, cls: string) {
-  return h('div', { class: 'flex items-center justify-between rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-3.5 py-2' }, [
+  return h('div', { class: 'flex items-center justify-between border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-3.5 py-2' }, [
     h('span', { class: 'text-[13px] font-medium' }, date),
-    h('span', { class: `text-[11px] font-semibold px-2.5 py-1 rounded-full ${cls}` }, status)
+    h('span', { class: `font-pixel text-[11px] uppercase tracking-[0.04em] px-2.5 py-1 ${cls}` }, status)
   ])
 }
 
@@ -529,16 +568,16 @@ function mockMissionRow(label: string, status: 'todo' | 'doing' | 'done') {
     doing: { icon: '◐', cls: 'text-[var(--ui-text)]', badge: 'En cours', badgeCls: 'bg-[#FFD93D] text-black' },
     done: { icon: '✓', cls: 'text-[var(--ui-text-muted)] line-through', badge: 'Terminée', badgeCls: 'bg-brand-500 text-black' }
   }[status]
-  return h('div', { class: 'flex items-center gap-3 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-3.5 py-2.5' }, [
+  return h('div', { class: 'flex items-center gap-3 border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-3.5 py-2.5' }, [
     h('span', { class: `w-5 h-5 flex items-center justify-center text-base shrink-0 ${status === 'done' ? 'text-brand-500' : 'text-[var(--ui-text-muted)]'}` }, map.icon),
     h('span', { class: `flex-1 text-[13.5px] ${map.cls}` }, label),
-    h('span', { class: `text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${map.badgeCls}` }, map.badge)
+    h('span', { class: `font-pixel text-[11px] uppercase tracking-[0.04em] px-2.5 py-1 whitespace-nowrap ${map.badgeCls}` }, map.badge)
   ])
 }
 
 const MockOffres = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
   h('div', { class: 'flex items-center gap-3 mb-3.5' }, [
-    h('div', { class: 'flex-1 rounded-full bg-[var(--ui-bg-muted)] h-9 flex items-center px-4 text-[13px] text-[var(--ui-text-muted)]' }, '🔍  Développeur, Marketing…')
+    h('div', { class: 'flex-1 bg-[var(--ui-bg-muted)] h-9 flex items-center px-4 text-[13px] text-[var(--ui-text-muted)]' }, '🔍  Développeur, Marketing…')
   ]),
   h('div', { class: 'flex flex-wrap gap-2 mb-4' }, [
     h('span', { class: 'mock-chip mock-chip-active' }, '📍 Paris'),
@@ -560,19 +599,19 @@ const offreStatutMap: Record<'vue' | 'candidate' | 'rejetee', { label: string, c
 
 function mockOffreRow(title: string, sub: string, statut: 'vue' | 'candidate' | 'rejetee') {
   const s = offreStatutMap[statut]
-  return h('div', { class: 'flex items-center gap-3 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-3.5 py-2.5' }, [
+  return h('div', { class: 'flex items-center gap-3 border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-3.5 py-2.5' }, [
     h('div', { class: 'flex-1 min-w-0' }, [
       h('div', { class: 'text-[13.5px] font-semibold truncate text-[var(--ui-text)]' }, title),
       h('div', { class: 'text-[12px] text-[var(--ui-text-muted)] truncate' }, sub)
     ]),
-    h('span', { class: `text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 ${s.cls}` }, s.label)
+    h('span', { class: `font-pixel text-[11px] uppercase tracking-[0.04em] px-2.5 py-1 whitespace-nowrap shrink-0 ${s.cls}` }, s.label)
   ])
 }
 
 const MockTutor = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
   h('div', { class: 'text-sm font-bold mb-4' }, 'Mon tuteur'),
-  h('div', { class: 'flex items-center gap-3.5 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-4 mb-4' }, [
-    h('span', { class: 'w-11 h-11 rounded-full flex items-center justify-center text-[13px] font-bold shrink-0', style: 'background:#B4E1FF;color:#1a4a6e;' }, 'JD'),
+  h('div', { class: 'flex items-center gap-3.5 border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-4 mb-4' }, [
+    h('span', { class: 'w-11 h-11 flex items-center justify-center text-[13px] font-bold shrink-0', style: 'background:#B4E1FF;color:#1a4a6e;' }, 'JD'),
     h('div', { class: 'min-w-0' }, [
       h('div', { class: 'text-[14px] font-bold truncate' }, 'Julien Dupont'),
       h('div', { class: 'text-[12px] text-[var(--ui-text-muted)] truncate' }, 'julien.dupont@exemple.fr'),
@@ -596,15 +635,15 @@ const MockCourses = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
     mockCourseSession('DevOps & CI/CD', 'Lun. 16 juin · 9h'),
     mockCourseSession('Sécurité applicative', 'Mar. 17 juin · 10h')
   ]),
-  h('div', { class: 'rounded-lg bg-[var(--ui-bg-muted)] p-3.5' }, [
+  h('div', { class: ' bg-[var(--ui-bg-muted)] p-3.5' }, [
     h('div', { class: 'text-[11px] text-[var(--ui-text-muted)] mb-1.5' }, 'Mes notes · Architectures Web'),
-    h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-accented)] mb-1.5' }),
-    h('div', { class: 'h-2 rounded-full bg-[var(--ui-bg-accented)] w-[75%]' })
+    h('div', { class: 'h-2 bg-[var(--ui-bg-accented)] mb-1.5' }),
+    h('div', { class: 'h-2 bg-[var(--ui-bg-accented)] w-[75%]' })
   ])
 ])
 
 function mockCourseSession(title: string, when: string) {
-  return h('div', { class: 'rounded-xl border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-3.5' }, [
+  return h('div', { class: ' border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-3.5' }, [
     h('div', { class: 'text-[13.5px] font-semibold mb-0.5 text-[var(--ui-text)]' }, title),
     h('div', { class: 'text-[11.5px] text-[var(--ui-text-muted)]' }, when)
   ])
@@ -868,10 +907,15 @@ const groups: Group[] = [
   }
 ]
 
+const featureCount = groups.reduce((n, g) => n + g.features.length, 0)
+
+// Le numéro de rubrique (« 01 ») suit l'ordre complet, pas l'ordre filtré : il
+// ne change pas quand on bascule de profil.
 const visibleGroups = computed(() =>
   groups
-    .map(g => ({
+    .map((g, i) => ({
       ...g,
+      index: String(i + 1).padStart(2, '0'),
       features: g.features.filter(f =>
         activeCategory.value === 'all' || f.audiences.includes(activeCategory.value as Audience)
       )
@@ -916,126 +960,136 @@ watch(activeCategory, () => nextTick(revealAll))
 </script>
 
 <style scoped>
-/* ─── Apparition au scroll ─── */
+/* ─── Apparition au scroll : par paliers, sans glissement ─── */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 0.6s ease var(--d, 0s),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s);
+  transition: opacity 0.4s steps(4, end) var(--d, 0s);
 }
 [data-reveal].is-visible {
   opacity: 1;
-  transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] {
     opacity: 1;
-    transform: none;
     transition: none;
   }
 }
 
-/* Surlignage « marqueur » jaune (identique à pages/index.vue) */
-.hl {
-  position: relative;
-  display: inline-block;
-  padding: 0 0.12em;
-  background: #F1DE02;
-  color: #1F1F1E;
-  border-radius: 0.14em;
-  transform: rotate(-1.2deg);
-  box-decoration-break: clone;
+/* Quadrillage du bloc titre : s'efface vers le bas et vers la gauche pour
+   laisser le titre lisible. */
+.hero-cells {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to left, #000 20%, transparent 75%);
+  mask-image: linear-gradient(to left, #000 20%, transparent 75%);
 }
 
-/* Mot barré à la main */
+/* ─── Filtres : cellules, comme les liens de la nav ─── */
+.flt {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 100%;
+  padding: 0 20px;
+  border-right: 1px solid var(--ui-border);
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--ui-text);
+  transition: background-color 0.15s;
+}
+.flt:hover {
+  background: var(--ui-bg-elevated);
+}
+.flt:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: -2px;
+}
+.flt.on {
+  background: var(--ui-primary);
+  color: var(--px-ink);
+}
+
+/* Mot barré : un trait droit, épais, rouge. */
 .strike {
   position: relative;
   display: inline-block;
   white-space: nowrap;
 }
-.strike-svg {
+.strike::after {
+  content: '';
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: #ef4444;
-  opacity: 0.9;
-  pointer-events: none;
+  left: -0.06em;
+  right: -0.06em;
+  top: 54%;
+  height: 0.09em;
+  background: var(--ui-error);
 }
 
-/* ─── Panneau sombre (CTA) ─── */
+/* ─── Panneau sombre (CTA) : quadrillage ton sur ton ─── */
 .dark-panel {
-  background: #1F1F1E;
-  border: 1px solid #1F1F1E;
+  --ui-border: #2e2e2c;
+  --ui-border-accented: #4a4a48;
+  background-color: #1f1f1e;
 }
 .dark .dark-panel {
-  background: var(--ui-bg-muted);
-  border-color: var(--ui-border);
+  --ui-border: #262625;
+  --ui-border-accented: #3a3a39;
+  background-color: var(--ui-bg-muted);
 }
-.dark-panel-glow {
-  position: absolute;
-  top: -120px;
-  right: -80px;
-  width: 420px;
-  height: 420px;
-  background: radial-gradient(closest-side, rgba(241, 222, 2, 0.14), transparent);
-  pointer-events: none;
-}
-.dark-panel-glow--center {
-  top: auto;
-  right: auto;
-  bottom: -180px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 700px;
-  height: 500px;
+/* Croix du mot encadré : blanches, le panneau est sombre dans les deux thèmes. */
+.dark-panel .px-mark::before {
+  --c: linear-gradient(#fff, #fff);
 }
 
 .mock-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.9em;
-  background: var(--ui-bg-muted);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--ui-bg-elevated);
   border: 1px solid var(--ui-border);
-  border-radius: 6px;
+  color: var(--ui-text);
   padding: 0.1em 0.4em;
 }
 
-.mockup-frame {
+/* ─── Maquettes ───
+   Rendues par des composants fonctionnels (h()) : leurs nœuds internes ne
+   portent pas l'attribut de portée de cette page, d'où `:deep()`. */
+.mock :deep(.mockup-frame) {
   background: var(--ui-bg-elevated);
   border: 1px solid var(--ui-border);
-  border-radius: 20px;
   overflow: hidden;
-  box-shadow:
-    0 1px 2px rgba(31, 31, 30, 0.04),
-    0 12px 32px rgba(31, 31, 30, 0.06);
 }
-.mockup-toolbar {
+.mock :deep(.mockup-toolbar) {
   display: flex;
   align-items: center;
   padding: 10px 14px;
   border-bottom: 1px solid var(--ui-border);
   background: var(--ui-bg-muted);
 }
-.mockup-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 9999px;
-  margin-right: 6px;
+.mock :deep(.mockup-dot) {
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  background: var(--ui-border-accented);
 }
-.mock-chip {
+.mock :deep(.mockup-dot.bg-brand-500) {
+  background: var(--color-brand-500);
+}
+.mock :deep(.mock-chip) {
   display: inline-flex;
   align-items: center;
+  padding: 4px 8px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-bg);
+  font-family: var(--font-pixel);
   font-size: 12px;
-  font-weight: 500;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  background: var(--ui-bg-muted);
+  line-height: 1.4;
+  white-space: nowrap;
   color: var(--ui-text-toned);
 }
-.mock-chip-active {
+.mock :deep(.mock-chip-active) {
+  border-color: var(--color-brand-500);
   background: var(--color-brand-500);
   color: #000;
-  font-weight: 600;
 }
 </style>

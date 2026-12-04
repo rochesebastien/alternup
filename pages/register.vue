@@ -2,7 +2,7 @@
   <AuthShell>
     <div>
       <div class="mb-8">
-        <h1 class="text-2xl font-semibold tracking-tight text-[var(--ui-text)]">Créer un compte</h1>
+        <h1 class="text-4xl font-medium tracking-[-0.035em] text-[var(--ui-text)]">Créer un compte</h1>
         <p class="text-sm text-[var(--ui-text-muted)] mt-1.5">
           {{ invitation ? 'Finalisez votre inscription pour rejoindre votre tuteur.' : 'Choisissez votre rôle pour commencer.' }}
         </p>

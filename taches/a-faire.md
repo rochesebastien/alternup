@@ -1597,3 +1597,40 @@ production l'heure affichée au premier rendu est fausse de 1 à 2 h. Pré-exist
 - [x] **Correctif au passage** : la page /notifications fixait le compteur de la cloche au
       rendu serveur, après le rendu de la nav → écart d'hydratation du badge ; compteur
       désormais synchronisé au montage.
+
+---
+
+## 2026-12-04 — Refonte visuelle « pixel » (style du portfolio, couleurs Alternup)
+
+> Demande : appliquer à Alternup le style du portfolio (grille fine, pixel, « Mistral ×
+> Firecrawl »), avec ses polices, en gardant les couleurs Alternup. Référence : `docs/design.md`.
+
+- [x] **Socle** : polices du portfolio copiées dans `public/fonts/` (Stack Sans Text / Headline /
+      Notch, Geist Pixel Circle, Geist Mono) et préchargées ; Mona Sans et `@fontsource-variable`
+      retirés. `--ui-radius: 0` (tout carré), classes de grille `.gsec` / `.gcol` + croix,
+      `px-label`, `.px-mark`, `.px-chip`, `.px-row`, `.px-cells`, icônes pixel `public/icons/`.
+- [x] **Thème Nuxt UI** : boutons à rayon 8/10 px et relief interne, badges et en-têtes de
+      tableau en police pixel capitales, cartes sans ombre.
+- [x] **Coquille** : nav en cellules de 64 px (`AppNavLink` + `NavPixelFill`, arc de pixels porté
+      du portfolio dans `shared/utils/nav-cells.ts`), page courante remplie de jaune, colonne
+      bordée sur toute la hauteur, pied de page en libellé pixel, menu mobile par paliers.
+- [x] **Pages applicatives** : `PageHeader` et `StatCard` refaits, 60 libellés capitales passés en
+      police pixel, tous les `rounded-full` retirés (sauf l'indicateur radio du questionnaire).
+- [x] **Pages publiques** : landing et Fonctionnalités refondues sur la grille (sous-agents),
+      authentification, onboarding, 403 et page d'erreur alignés.
+- [x] **Vérification** : eslint, `vue-tsc`, 493 tests, `nuxt build` (aucun `index-browser` Prisma
+      dans le bundle client) ; rendu contrôlé dans Chromium sur le build de production, clair,
+      sombre et 390 px, espaces tuteur et alternant avec deux apprenants créés par l'API réelle.
+
+### Revue
+
+- **Écart assumé avec le portfolio** : son orange sert de couleur de texte ; le jaune est
+  illisible sur fond clair, donc les mots accentués sont encadrés (`.px-mark`) et jamais jaunes.
+- **Pastilles déplaçables du hero supprimées** (et leur GSAP Draggable) : incompatibles avec une
+  grille à angle droit ; remplacées par un bandeau de cellules de modules.
+- **Correctif au passage** : l'icône lune/soleil était choisie en JS et différait à
+  l'hydratation quand le système est en sombre ; les deux sont rendues et permutées en CSS.
+- **Reste ouvert** : croix de grille jaunes peu contrastées en clair (`--px-cross` à passer sur
+  `--ui-text` si on les veut franches) ; émojis des maquettes de `features.vue` à remplacer par
+  des icônes ; Geist Pixel Circle est la version reconstruite du portfolio, à remplacer par le
+  fichier officiel le jour où il l'est là-bas.

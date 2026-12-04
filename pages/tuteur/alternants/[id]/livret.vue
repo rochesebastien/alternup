@@ -71,7 +71,7 @@ function onPrint(): void {
       <!-- En-tête imprimé -->
       <div class="print-only border-b border-[var(--ui-border)] pb-3 mb-6">
         <p class="text-lg font-extrabold tracking-tight">alternup</p>
-        <p class="text-xs uppercase tracking-wide text-[var(--ui-text-muted)]">
+        <p class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-muted)]">
           Livret de l'alternant
         </p>
       </div>
@@ -98,19 +98,19 @@ function onPrint(): void {
         <h2 class="text-sm font-semibold text-[var(--ui-text)] mb-3">Identité</h2>
         <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 text-sm">
           <div>
-            <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+            <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
               Alternant
             </dt>
             <dd class="text-[var(--ui-text-toned)] mt-0.5">{{ studentName }}</dd>
           </div>
           <div>
-            <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+            <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
               Statut
             </dt>
             <dd class="text-[var(--ui-text-toned)] mt-0.5">{{ livret.student.role }}</dd>
           </div>
           <div>
-            <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+            <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
               Courriel
             </dt>
             <dd class="text-[var(--ui-text-toned)] mt-0.5 break-all">
@@ -118,13 +118,13 @@ function onPrint(): void {
             </dd>
           </div>
           <div>
-            <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+            <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
               Tuteur
             </dt>
             <dd class="text-[var(--ui-text-toned)] mt-0.5">{{ tutorName }}</dd>
           </div>
           <div>
-            <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+            <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
               Suivi depuis
             </dt>
             <dd class="text-[var(--ui-text-toned)] mt-0.5">
@@ -132,7 +132,7 @@ function onPrint(): void {
             </dd>
           </div>
           <div>
-            <dt class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+            <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
               Édité le
             </dt>
             <dd class="text-[var(--ui-text-toned)] mt-0.5">
@@ -290,7 +290,7 @@ function onPrint(): void {
 
             <div class="space-y-4 print-avoid-break">
               <div>
-                <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-1">
+                <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-1">
                   Activités réalisées
                 </p>
                 <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">
@@ -298,7 +298,7 @@ function onPrint(): void {
                 </p>
               </div>
               <div v-if="report.difficulties">
-                <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-1">
+                <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-1">
                   Difficultés rencontrées
                 </p>
                 <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">
@@ -306,7 +306,7 @@ function onPrint(): void {
                 </p>
               </div>
               <div v-if="report.learnings">
-                <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-1">
+                <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-1">
                   Apprentissages
                 </p>
                 <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">
@@ -314,7 +314,7 @@ function onPrint(): void {
                 </p>
               </div>
               <div v-if="report.tutorFeedback">
-                <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-1">
+                <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-1">
                   Retour du tuteur
                 </p>
                 <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">

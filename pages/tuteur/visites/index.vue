@@ -241,7 +241,7 @@ async function onEditSubmit(): Promise<void> {
           class="rounded-lg bg-[var(--ui-bg-muted)] p-4 space-y-3"
         >
           <div class="space-y-1">
-            <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+            <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
               Compte-rendu
             </p>
             <p class="text-sm text-[var(--ui-text)] whitespace-pre-line">
@@ -249,7 +249,7 @@ async function onEditSubmit(): Promise<void> {
             </p>
           </div>
           <div v-if="visit.nextSteps" class="space-y-1">
-            <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+            <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
               Prochaines étapes
             </p>
             <p class="text-sm text-[var(--ui-text)] whitespace-pre-line">

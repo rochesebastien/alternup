@@ -294,7 +294,7 @@ async function assess(competencyId: string, level: CompetencyLevel) {
         class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5"
       >
         <p
-          class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide mb-3"
+          class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-3"
         >
           Ajouter un domaine
         </p>

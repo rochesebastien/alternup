@@ -4,7 +4,7 @@
        d'œil ce que l'annonce dit et ce qu'elle tait. -->
   <dl :class="stacked ? 'space-y-3' : 'grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2'">
     <div v-for="row in rows" :key="row.label">
-      <dt class="text-xs uppercase tracking-wide text-[var(--ui-text-dimmed)]">{{ row.label }}</dt>
+      <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">{{ row.label }}</dt>
       <dd class="mt-0.5 text-sm break-words">
         <template v-if="row.value">
           <a

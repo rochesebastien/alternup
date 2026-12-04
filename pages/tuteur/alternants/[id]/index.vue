@@ -60,7 +60,7 @@
         </div>
         <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-4">
           <div v-for="row in overview.parcours" :key="row.label">
-            <dt class="text-xs uppercase tracking-wide text-[var(--ui-text-dimmed)]">{{ row.label }}</dt>
+            <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">{{ row.label }}</dt>
             <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ row.value }}</dd>
           </div>
         </dl>
