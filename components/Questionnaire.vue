@@ -13,7 +13,7 @@
         {{ progressLabel }}
       </p>
       <div
-        class="h-1 max-w-xs flex-1 overflow-hidden bg-[var(--ui-bg-accented)]"
+        class="h-1 max-w-xs flex-1 overflow-hidden rounded-full bg-[var(--ui-bg-accented)]"
         role="progressbar"
         aria-label="Progression du questionnaire"
         :aria-valuemin="0"
@@ -21,7 +21,7 @@
         :aria-valuenow="progress.index"
       >
         <div
-          class="h-full bg-[var(--ui-primary)] transition-[width] duration-300 ease-out"
+          class="h-full rounded-full bg-[var(--ui-primary)] transition-[width] duration-300 ease-out"
           :style="{ width: `${progressPercent}%` }"
         />
       </div>

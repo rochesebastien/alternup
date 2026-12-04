@@ -132,7 +132,7 @@
         <div class="lg:w-[300px] xl:w-[340px] shrink-0 flex flex-col gap-3.5 px-[var(--px-pad)] py-[clamp(32px,4vw,56px)]">
           <span class="px-label">Accès</span>
           <h2 class="font-display font-medium text-[clamp(28px,3.2vw,44px)] leading-[1.1] tracking-[-0.03em] text-balance">
-            Deux espaces, deux portes
+            Deux espaces, <span class="h-mute">deux portes</span>
           </h2>
         </div>
         <div class="flex-1 min-w-0 border-t lg:border-t-0 lg:border-l border-[var(--ui-border)] px-[var(--px-pad)] py-[clamp(32px,4vw,56px)]">
@@ -256,7 +256,7 @@ const MockDashboard = () => h('div', { class: 'mockup-frame' }, [
 function mockRow(initials: string, name: string, role: string, kind: RiskKind, avatarBg: string) {
   return h('div', { class: 'flex items-center gap-3 border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-3.5 py-2.5' }, [
     h('div', {
-      class: 'w-8 h-8 flex items-center justify-center text-[11px] font-bold shrink-0',
+      class: 'w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0',
       style: `background:${avatarBg};color:#1F1F1E;`
     }, initials),
     h('div', { class: 'flex-1 min-w-0 flex items-center gap-1.5' }, [
@@ -512,7 +512,7 @@ function mockCalendarDay(label: string, events: { label: string, cls: string }[]
 
 const MockMessaging = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
   h('div', { class: 'flex items-center gap-2.5 mb-4' }, [
-    h('span', { class: 'w-8 h-8 flex items-center justify-center text-[11px] font-bold', style: 'background:#FFD93D;color:#1F1F1E;' }, 'LM'),
+    h('span', { class: 'w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold', style: 'background:#FFD93D;color:#1F1F1E;' }, 'LM'),
     h('span', { class: 'text-sm font-bold' }, 'Léa Martin'),
     h('span', { class: 'w-1.5 h-1.5 bg-emerald-500' })
   ]),
@@ -523,7 +523,7 @@ const MockMessaging = () => h('div', { class: 'mockup-frame p-5 sm:p-7' }, [
   ]),
   h('div', { class: 'flex items-center gap-2 bg-[var(--ui-bg-muted)] pl-4 pr-1.5 py-1.5' }, [
     h('span', { class: 'flex-1 text-[12.5px] text-[var(--ui-text-muted)]' }, 'Écrire un message…'),
-    h('span', { class: 'w-7 h-7 bg-brand-500 flex items-center justify-center text-black text-[13px] font-bold shrink-0' }, '➤')
+    h('span', { class: 'w-7 h-7 rounded-full bg-brand-500 flex items-center justify-center text-black text-[13px] font-bold shrink-0' }, '➤')
   ])
 ])
 
@@ -1057,6 +1057,7 @@ watch(activeCategory, () => nextTick(revealAll))
 .mock :deep(.mockup-frame) {
   background: var(--ui-bg-elevated);
   border: 1px solid var(--ui-border);
+  border-radius: 10px;
   overflow: hidden;
 }
 .mock :deep(.mockup-toolbar) {
@@ -1070,6 +1071,7 @@ watch(activeCategory, () => nextTick(revealAll))
   width: 8px;
   height: 8px;
   margin-right: 5px;
+  border-radius: 50%;
   background: var(--ui-border-accented);
 }
 .mock :deep(.mockup-dot.bg-brand-500) {
@@ -1078,8 +1080,9 @@ watch(activeCategory, () => nextTick(revealAll))
 .mock :deep(.mock-chip) {
   display: inline-flex;
   align-items: center;
-  padding: 4px 8px;
+  padding: 4px 9px;
   border: 1px solid var(--ui-border);
+  border-radius: 7px;
   background: var(--ui-bg);
   font-family: var(--font-pixel);
   font-size: 12px;

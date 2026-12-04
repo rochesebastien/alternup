@@ -62,7 +62,7 @@ const visible = computed<boolean>(() => isTutor.value && learners.value.length >
     <template #leading>
       <span
         v-if="focus"
-        class="size-5 shrink-0 bg-[var(--ui-bg-inverted)] text-[var(--ui-text-inverted)] text-[10px] font-semibold flex items-center justify-center"
+        class="size-5 shrink-0 rounded-full bg-[var(--ui-bg-inverted)] text-[var(--ui-text-inverted)] text-[10px] font-semibold flex items-center justify-center"
         aria-hidden="true"
       >
         {{ initials }}

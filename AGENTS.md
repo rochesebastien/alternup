@@ -49,14 +49,15 @@ exposés par `/api/offres*` et la page `/alternant/offres`. Conventions à respe
 - le script vit hors contexte Nuxt : imports **relatifs** vers `shared/utils/`, Prisma
   instancié en direct (pas le singleton Nitro).
 
-### Système visuel « pixel »
+### Système visuel
 
-Le rendu suit `docs/design.md` (repris du portfolio de l'auteur, aux couleurs Alternup) :
-grille de traits 1 px avec croix (`.gsec > .gcol`), **tout à angle droit** (`--ui-radius: 0`,
-seuls les boutons ont un rayon), titres en `font-display`, petits libellés en `px-label` /
-`font-pixel`, puces `.px-chip`, mot mis en avant en `.px-mark`. Le jaune de marque n'est
+Le rendu suit `docs/design.md`, hybride de trois références aux couleurs Alternup : la
+**grille** du portfolio de l'auteur (traits 1 px avec croix, `.gsec > .gcol`, nav en
+cellules, libellés `px-label` / `font-pixel`, mot mis en avant en `.px-mark`) et les
+**formes douces** de herdr.dev (boutons en pilule plats, avatars / pastilles / points
+ronds, cartes à ~10 px de rayon, titres en deux tons `.h-mute`). Ne pas rendre carré un
+élément rond, ni encadrer de traits un groupe de boutons-icônes. Le jaune de marque n'est
 **jamais une couleur de texte** (illisible sur fond clair) : aplat à texte noir ou trait.
-Pas de `rounded-full`, d'ombre douce ni de dégradé radial dans un nouveau composant.
 
 ## Stack technique
 

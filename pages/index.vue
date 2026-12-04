@@ -66,10 +66,10 @@
           <div class="lg:col-span-5" data-reveal style="--d:.2s">
             <div class="relative max-w-[400px] mx-auto lg:ml-auto lg:mr-0 pr-3 pb-3">
               <!-- Aplat jaune décalé derrière la carte -->
-              <div class="absolute inset-0 translate-x-3 translate-y-3 mr-3 mb-3 bg-brand-500" aria-hidden="true" />
+              <div class="absolute inset-0 translate-x-3 translate-y-3 mr-3 mb-3 rounded-[10px] bg-brand-500" aria-hidden="true" />
 
               <!-- Carte apprenant, calquée sur pages/tuteur/alternants/index.vue -->
-              <div class="relative bg-[var(--ui-bg-elevated)] border border-[var(--ui-text)] p-6">
+              <div class="relative rounded-[10px] bg-[var(--ui-bg-elevated)] border border-[var(--ui-text)] p-6">
                 <div class="flex items-center justify-between mb-5">
                   <span class="px-label">Fiche apprenant</span>
                   <span class="px-chip px-chip--on">
@@ -131,7 +131,7 @@
           <div class="lg:col-span-7">
             <span data-reveal class="eyebrow">Le problème</span>
             <h2 id="product_anchor" data-reveal style="--d:.05s" class="sec-title">
-              Le suivi tient sur trois outils, et aucun ne se parle
+              Le suivi tient sur trois outils, <span class="h-mute">et aucun ne se parle</span>
             </h2>
           </div>
           <p data-reveal style="--d:.1s" class="sec-lead lg:col-span-5">
@@ -194,7 +194,7 @@
           <div class="lg:col-span-7">
             <span data-reveal class="eyebrow">Pour qui</span>
             <h2 data-reveal style="--d:.05s" class="sec-title">
-              Deux espaces, un même dossier
+              Deux espaces, <span class="h-mute">un même dossier</span>
             </h2>
           </div>
           <p data-reveal style="--d:.1s" class="sec-lead lg:col-span-5">
@@ -259,7 +259,7 @@
           <div class="lg:col-span-7">
             <span data-reveal class="eyebrow">Bénéfices</span>
             <h2 data-reveal style="--d:.05s" class="sec-title">
-              Ce que ça change, des deux côtés
+              Ce que ça change, <span class="h-mute">des deux côtés</span>
             </h2>
           </div>
           <p data-reveal style="--d:.1s" class="sec-lead lg:col-span-5">
@@ -437,7 +437,7 @@
           <div class="lg:col-span-6 px-[var(--px-pad)] py-[clamp(48px,6vw,88px)] lg:border-r border-white/10">
             <span class="eyebrow !text-[#D8D8D5]">Des offres sur un marché compliqué</span>
             <h2 class="sec-title !text-[clamp(30px,3.6vw,48px)] mb-6 text-white">
-              Les offres d'alternance arrivent chaque jour
+              Les offres d'alternance <span class="text-[#8a8a86]">arrivent chaque jour</span>
             </h2>
             <p class="text-[16px] leading-[1.6] text-[#A8A8A6] mb-6">
               Chaque nuit, Alternup récupère les offres d'alternance publiées sur La
@@ -491,7 +491,7 @@
           <UButton
             :to="ctaTarget"
             size="xl"
-            class="cta-btn btn-relief justify-center"
+            class="cta-btn justify-center"
           >
             Créer un compte gratuit
             <span class="px-ic px-ic--arrow" aria-hidden="true" />
@@ -934,7 +934,7 @@ onMounted(() => {
   font-size: 16px;
 }
 
-/* Coche / croix dans un carré de 22 px. */
+/* Coche / croix dans une pastille de 22 px. */
 .tick {
   display: flex;
   flex: none;
@@ -943,6 +943,7 @@ onMounted(() => {
   width: 22px;
   height: 22px;
   margin-top: 1px;
+  border-radius: 50%;
 }
 .tick--no {
   background: rgb(239 68 68 / 0.12);
@@ -999,6 +1000,7 @@ onMounted(() => {
   width: 30px;
   height: 30px;
   flex-shrink: 0;
+  border-radius: 50%;
   background: var(--ui-primary);
   color: #0c0c0d;
   font-family: var(--font-pixel);
@@ -1036,6 +1038,7 @@ onMounted(() => {
   justify-content: center;
   width: 32px;
   height: 32px;
+  border-radius: 50%;
   background: var(--ui-primary);
   color: #0c0c0d;
   font-family: var(--font-pixel);

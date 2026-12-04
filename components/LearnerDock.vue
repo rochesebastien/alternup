@@ -287,7 +287,7 @@ function isCurrent(to: string): boolean {
         <button
           ref="pill"
           type="button"
-          class="flex items-center gap-3 border border-transparent py-1.5 pl-4 pr-1.5 dock-elevation transition-colors"
+          class="flex items-center gap-3 rounded-full border border-transparent py-1.5 pl-4 pr-1.5 dock-elevation transition-colors"
           :class="dockOpen
             ? 'bg-[var(--ui-bg-inverted)] text-[var(--ui-text-inverted)]'
             : 'bg-[var(--color-brand-500)] text-[#1F1F1E]'"
@@ -302,7 +302,7 @@ function isCurrent(to: string): boolean {
           <!-- L'avatar s'inverse à son tour, sinon il disparaîtrait dans le
                fond sombre de la pastille ouverte. -->
           <span
-            class="size-8 shrink-0 grid place-items-center text-xs font-semibold transition-colors"
+            class="size-8 shrink-0 grid place-items-center rounded-full text-xs font-semibold transition-colors"
             :class="dockOpen
               ? 'bg-[var(--ui-bg)] text-[var(--ui-text)]'
               : 'bg-[var(--ui-bg-inverted)] text-[var(--ui-text-inverted)]'"

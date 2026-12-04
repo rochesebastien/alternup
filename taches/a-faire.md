@@ -1634,3 +1634,18 @@ production l'heure affichée au premier rendu est fausse de 1 à 2 h. Pré-exist
   `--ui-text` si on les veut franches) ; émojis des maquettes de `features.vue` à remplacer par
   des icônes ; Geist Pixel Circle est la version reconstruite du portfolio, à remplacer par le
   fichier officiel le jour où il l'est là-bas.
+
+### Révision du même jour — hybride portfolio × herdr.dev
+
+Retour utilisateur : les éléments ronds rendus carrés (dock, avatars, boutons) sont laids, les
+boutons-icônes de la nav n'ont pas besoin de traits, et le bon rendu est un hybride des
+références (portfolio + herdr.dev). Les trois premières cases ci-dessus sont révisées ainsi :
+
+- [x] `--ui-radius: 0.3125rem` (cartes 10 px, champs et badges 7,5 px) au lieu de 0.
+- [x] Boutons en pilule plats (relief `.btn-relief` supprimé) ; `rounded-full` rétablis sur le
+      dock, les avatars, compteurs, points, barres de progression, chips du calendrier.
+- [x] Outils de droite de la nav : boutons ronds sans trait (`.nav-tools` supprimé) ;
+      « Créer un compte » redevient un bouton.
+- [x] Titres en deux tons (`.h-mute`) sur la landing et Fonctionnalités ; maquettes et fiche
+      du hero arrondies.
+- [x] Leçon consignée dans `taches/lecons.md`, `docs/design.md` et `AGENTS.md` réécrits.

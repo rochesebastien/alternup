@@ -15,12 +15,10 @@ export default defineAppConfig({
         viewport: 'scroll-lock-shift'
       }
     },
-    // Style « pixel » (docs/design.md) : tout est carré (`--ui-radius: 0`), seuls
-    // les boutons gardent un rayon — 8 px, 10 px pour les grands — et un relief
-    // interne (`.btn-relief`, assets/css/main.css), comme le `.btn` du portfolio.
+    // Boutons en pilule, plats (herdr.dev) : ni relief ni ombre.
     button: {
       slots: {
-        base: 'rounded-[8px] font-medium tracking-[-0.01em]'
+        base: 'rounded-full font-medium tracking-[-0.01em]'
       },
       variants: {
         // Padding horizontal plus généreux pour matcher la respiration de la home
@@ -28,36 +26,38 @@ export default defineAppConfig({
           xs: { base: 'px-3' },
           sm: { base: 'px-4' },
           md: { base: 'px-5' },
-          lg: { base: 'px-6 rounded-[10px]' },
-          xl: { base: 'px-7 rounded-[10px]' }
+          lg: { base: 'px-6' },
+          xl: { base: 'px-7' }
         }
       },
       compoundVariants: [
+        // Icône seule : un disque, pas une pilule étirée par le padding.
+        { square: true, size: 'xs', class: 'px-1' },
+        { square: true, size: 'sm', class: 'px-1.5' },
+        { square: true, size: 'md', class: 'px-1.5' },
+        { square: true, size: 'lg', class: 'px-2' },
+        { square: true, size: 'xl', class: 'px-2' },
         // Primary jaune → texte noir (pas inverted/blanc) pour la lisibilité
         {
           color: 'primary',
           variant: 'solid',
-          class: 'btn-relief btn-relief--primary text-[var(--px-ink)] bg-[var(--ui-primary)] hover:bg-[color-mix(in_oklab,var(--ui-primary),white_18%)] focus-visible:outline-[var(--ui-primary)]'
+          class: 'text-[var(--px-ink)] bg-[var(--ui-primary)] hover:bg-[color-mix(in_oklab,var(--ui-primary),black_8%)] focus-visible:outline-[var(--ui-primary)]'
         },
-        { color: 'neutral', variant: 'solid', class: 'btn-relief' },
-        { color: 'error', variant: 'solid', class: 'btn-relief' },
-        { color: 'success', variant: 'solid', class: 'btn-relief' },
-        // Outline neutre : fond elevated + bordure ui-border, relief discret
-        // (le `.btn-w` blanc du portfolio).
+        // Outline neutre : fond elevated + bordure ui-border
         {
           color: 'neutral',
           variant: 'outline',
-          class: 'btn-relief btn-relief--flat bg-[var(--ui-bg-elevated)] border border-[var(--ui-border)] text-[var(--ui-text)] hover:bg-[var(--ui-bg-elevated)] hover:border-[var(--ui-border-accented)]'
+          class: 'bg-[var(--ui-bg-elevated)] border border-[var(--ui-border)] text-[var(--ui-text)] hover:bg-[var(--ui-bg-elevated)] hover:border-[var(--ui-border-accented)]'
         }
       ],
       defaultVariants: {
         size: 'md'
       }
     },
-    // Badges = puces du portfolio : carrées, police pixel en capitales.
+    // Badges : police pixel en capitales, coins doux.
     badge: {
       slots: {
-        base: 'rounded-none font-pixel font-normal uppercase tracking-[0.04em]'
+        base: 'font-pixel font-normal uppercase tracking-[0.04em]'
       }
     },
     // En-têtes de tableau en libellé pixel, comme les autres petits libellés.
@@ -69,7 +69,7 @@ export default defineAppConfig({
     // Cartes plates : un trait, jamais d'ombre.
     card: {
       slots: {
-        root: 'rounded-none shadow-none'
+        root: 'shadow-none'
       }
     }
   }

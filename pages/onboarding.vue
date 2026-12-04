@@ -3,7 +3,7 @@
     <!-- Écran de fin -->
     <div v-if="done && user" class="mt-10">
       <div
-        class="size-12 bg-[var(--ui-primary)] text-[var(--px-ink)] flex items-center justify-center"
+        class="size-12 rounded-full bg-[var(--ui-primary)] text-[var(--px-ink)] flex items-center justify-center"
         aria-hidden="true"
       >
         <UIcon name="i-lucide-check" class="size-6" />

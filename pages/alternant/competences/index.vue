@@ -67,7 +67,7 @@ const learnerOverall = computed<string>(() => {
         </span>
       </div>
 
-      <div class="h-2 bg-[var(--ui-bg-muted)] overflow-hidden">
+      <div class="h-2 rounded-full bg-[var(--ui-bg-muted)] overflow-hidden">
         <div
           class="h-full bg-[var(--ui-bg-inverted)]"
           :style="{ width: (domain.progress ?? 0) + '%' }"

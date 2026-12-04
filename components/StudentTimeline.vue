@@ -68,7 +68,7 @@ function iconClass(type: string): string {
       class="relative pl-10 py-2.5"
     >
       <span
-        class="absolute left-0 top-2.5 size-[27px] border border-[var(--ui-border)] bg-[var(--ui-bg)] flex items-center justify-center"
+        class="absolute left-0 top-2.5 size-[27px] rounded-full border border-[var(--ui-border)] bg-[var(--ui-bg)] flex items-center justify-center"
         aria-hidden="true"
       >
         <UIcon

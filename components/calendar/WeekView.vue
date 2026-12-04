@@ -62,7 +62,7 @@ function isToday(day: Date): boolean {
         >
           <span class="text-[var(--ui-text-muted)]">{{ formatWeekday(day) }}</span>
           <span
-            class="flex items-center justify-center size-6"
+            class="flex items-center justify-center size-6 rounded-full"
             :class="isToday(day) ? 'bg-[var(--ui-primary)] text-black font-semibold' : 'text-[var(--ui-text)]'"
           >
             {{ day.getDate() }}

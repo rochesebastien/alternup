@@ -64,11 +64,11 @@
 
 /* Design tokens — Light theme */
 :root {
-  /* Style « pixel » : tout est à angle droit. Nuxt UI dérive ses rayons
-     (`rounded-sm` … `rounded-3xl`) de ce jeton : à 0, cartes, champs, menus et
-     modales deviennent carrés d'un coup. Seuls les boutons gardent un rayon,
-     posé en dur dans app.config.ts. `rounded-full` n'est pas concerné. */
-  --ui-radius: 0;
+  /* Rayons doux, à la herdr.dev : avec ce jeton `rounded-lg` (cartes, panneaux)
+     vaut 10 px et `rounded-md` (champs, badges) 7,5 px. Les boutons, avatars,
+     pastilles et points sont ronds (`rounded-full`). Seule la grille (traits,
+     croix, cellules de nav, encadrés `.px-mark`) reste à angle droit. */
+  --ui-radius: 0.3125rem;
 
   /* Noir des textes posés sur le jaune, identique dans les deux thèmes. */
   --px-ink: #0c0c0d;
@@ -146,8 +146,8 @@ html, body {
 }
 
 /* ═══════════════════════ Système « pixel » (docs/design.md) ═══════════════════════
-   Repris du portfolio : grille de lignes de 1 px avec croix aux intersections,
-   angles droits, titres Stack Sans Headline, petits libellés en police pixel,
+   Hybride de trois références. Du portfolio : grille de lignes de 1 px avec
+   croix aux intersections, titres Stack Sans Headline, petits libellés en police pixel,
    apparitions par paliers (`steps()`). L'accent est le jaune de marque ; comme
    il est illisible en texte sur fond clair, il ne sert jamais de couleur de
    texte : toujours en aplat (texte noir dessus) ou en trait.
@@ -244,6 +244,11 @@ html, body {
     bottom: -6px;
   }
 
+  /* Titre en deux tons (herdr.dev) : la seconde partie s'efface en gris. */
+  .h-mute {
+    color: var(--ui-text-dimmed);
+  }
+
   /* Bande vide entre deux sections. */
   .px-gap {
     height: clamp(56px, 8vw, 128px);
@@ -334,27 +339,6 @@ html, body {
   }
 }
 
-/* Outils de droite (nouveautés, thème, notifications, compte) : mêmes cellules.
-   Règles hors `@layer` exprès : elles doivent l'emporter sur les utilitaires
-   que Nuxt UI pose sur ses boutons (rayon, hauteur, padding). */
-.nav-tools {
-  display: flex;
-  align-items: stretch;
-  height: 100%;
-}
-
-.nav-tools button,
-.nav-tools a {
-  height: 100%;
-  min-width: 52px;
-  justify-content: center;
-  padding-inline: 16px;
-  border-radius: 0;
-  border-left: 1px solid var(--ui-border);
-  box-shadow: none;
-  transform: none;
-}
-
 @layer components {
   /* Menu mobile : liens en grand, survol « encadré jaune ». */
   .mnu-link {
@@ -414,48 +398,15 @@ html, body {
   }
 }
 
-/* ── Boutons ─────────────────────────────────────────────────────────────────
-   Relief du `.btn` du portfolio : liseré clair en haut, ombre interne en bas,
-   halo sous le bouton. Classes posées par app.config.ts sur les variantes
-   pleines ; la couleur de fond reste celle de Nuxt UI. */
 @layer components {
-  .btn-relief {
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.3),
-      inset 0 -2px 0 rgb(0 0 0 / 0.12),
-      0 1px 2px rgb(12 12 13 / 0.2),
-      0 6px 14px -6px var(--btn-halo, rgb(12 12 13 / 0.35));
-    transition: transform 0.15s, background-color 0.15s, box-shadow 0.15s;
-  }
-
-  .btn-relief:hover:not(:disabled) {
-    transform: translateY(-1px);
-  }
-
-  .btn-relief:active:not(:disabled) {
-    transform: none;
-    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.2);
-  }
-
-  .btn-relief--primary {
-    --btn-halo: rgb(241 222 2 / 0.7);
-  }
-
-  .btn-relief--flat {
-    box-shadow:
-      inset 0 -2px 0 rgb(0 0 0 / 0.06),
-      0 1px 2px rgb(12 12 13 / 0.1);
-  }
-}
-
-@layer components {
-  /* ── Puces et lignes ───────────────────────────────────────────────────────── */
+  /* ── Puces et lignes ─────────────────────────────────────────────────────── */
   .px-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 8px;
+    padding: 4px 9px;
     border: 1px solid var(--ui-border);
+    border-radius: calc(var(--ui-radius) * 1.5);
     background: var(--ui-bg-elevated);
     font-family: var(--font-pixel);
     font-size: 12px;
@@ -474,12 +425,13 @@ html, body {
     color: var(--ui-text-inverted);
   }
 
-  /* Point carré clignotant (« en cours », « à jour »). */
+  /* Point clignotant (« en cours », « à jour »). */
   .px-dot {
     display: inline-block;
     flex: none;
     width: 6px;
     height: 6px;
+    border-radius: 50%;
     background: var(--ui-primary);
     animation: px-blink 1.4s steps(2, jump-none) infinite;
   }

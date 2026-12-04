@@ -160,7 +160,7 @@ async function markAllAsRead(): Promise<void> {
           <div class="flex items-center gap-2">
             <span
               v-if="!item.readAt"
-              class="size-1.5 bg-[var(--ui-primary)] shrink-0"
+              class="size-1.5 rounded-full bg-[var(--ui-primary)] shrink-0"
               aria-hidden="true"
             />
             <p

@@ -65,7 +65,7 @@ function statusLabel(status: string): string {
       class="relative pl-6"
     >
       <span
-        class="absolute left-0 top-1.5 size-[9px] bg-[var(--ui-bg-inverted)] ring-2 ring-[var(--ui-bg)]"
+        class="absolute left-0 top-1.5 size-[9px] rounded-full bg-[var(--ui-bg-inverted)] ring-2 ring-[var(--ui-bg)]"
         aria-hidden="true"
       />
 

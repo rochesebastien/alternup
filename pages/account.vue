@@ -10,7 +10,7 @@
       <div class="flex items-start justify-between gap-4">
         <div class="flex items-center gap-3 min-w-0 flex-1">
           <span
-            class="size-11 shrink-0 bg-[var(--ui-bg-accented)] text-[var(--ui-text)] text-sm font-semibold flex items-center justify-center"
+            class="size-11 shrink-0 rounded-full bg-[var(--ui-bg-accented)] text-[var(--ui-text)] text-sm font-semibold flex items-center justify-center"
           >
             {{ initials }}
           </span>

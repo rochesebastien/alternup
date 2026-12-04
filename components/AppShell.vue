@@ -44,7 +44,8 @@
 
           <div class="flex-1" />
 
-          <div class="nav-tools">
+          <!-- Outils : simples boutons ronds, sans trait entre eux. -->
+          <div class="flex items-center gap-1 sm:gap-1.5 pr-3 sm:pr-4">
             <!-- Sous `sm` la barre n'a pas la place : « Nouveautés » disparaît. -->
             <span class="hidden sm:contents"><ChangelogDialog /></span>
             <UTooltip text="Changer de thème">
@@ -56,7 +57,7 @@
                 color="neutral"
                 variant="ghost"
                 size="sm"
-                class="text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
+                class="rounded-full text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
                 aria-label="Changer de thème"
                 @click="toggleColorMode"
               >
@@ -81,7 +82,7 @@
                   size="sm"
                   icon="i-lucide-circle-user-round"
                   trailing-icon="i-lucide-chevron-down"
-                  class="text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
+                  class="rounded-full text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
                   :loading="loggingOut"
                   aria-label="Menu du compte"
                 >
@@ -97,17 +98,13 @@
                 variant="ghost"
                 to="/login"
                 size="sm"
-                class="hidden sm:inline-flex text-[15px] font-normal"
+                class="hidden sm:inline-flex"
               >
                 Connexion
               </UButton>
-              <!-- Cellule pleine : même aplat jaune que le lien de la page courante. -->
-              <NuxtLink
-                to="/register"
-                class="hidden sm:inline-flex items-center bg-[var(--ui-primary)] text-[var(--px-ink)] text-[15px] font-medium whitespace-nowrap hover:bg-[color-mix(in_oklab,var(--ui-primary),black_8%)] transition-colors"
-              >
+              <UButton color="primary" to="/register" size="sm" class="hidden sm:inline-flex">
                 Créer un compte
-              </NuxtLink>
+              </UButton>
             </template>
 
             <UButton
@@ -115,7 +112,7 @@
               color="neutral"
               variant="ghost"
               size="sm"
-              class="md:hidden text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
+              class="rounded-full md:hidden text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
               aria-label="Menu"
               :aria-expanded="mobileOpen"
               @click="mobileOpen = !mobileOpen"
@@ -152,7 +149,7 @@
             Notifications
             <span
               v-if="notificationCount > 0"
-              class="min-w-5 h-5 px-1 bg-[var(--ui-error)] text-white font-pixel text-[11px] leading-5 text-center tracking-normal"
+              class="min-w-5 h-5 px-1.5 rounded-full bg-[var(--ui-error)] text-white font-pixel text-[11px] leading-5 text-center tracking-normal"
             >
               {{ notificationCount > 99 ? '99+' : notificationCount }}
             </span>

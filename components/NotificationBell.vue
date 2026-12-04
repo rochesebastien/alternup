@@ -123,13 +123,13 @@ async function openNotification(item: NotificationItem): Promise<void> {
   >
     <button
       type="button"
-      class="relative inline-flex items-center justify-center size-8 text-[var(--ui-text-muted)] hover:text-[var(--ui-text)] hover:bg-[var(--ui-bg-elevated)] transition-colors"
+      class="relative inline-flex items-center justify-center size-8 rounded-full text-[var(--ui-text-muted)] hover:text-[var(--ui-text)] hover:bg-[var(--ui-bg-elevated)] transition-colors"
       :aria-label="ariaLabel"
     >
       <UIcon name="i-lucide-bell" class="size-4" />
       <span
         v-if="count > 0"
-        class="absolute top-3.5 right-2 min-w-4 h-4 px-1 bg-[var(--ui-error)] text-white font-pixel text-[10px] leading-4 text-center"
+        class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[var(--ui-error)] text-white font-pixel text-[10px] leading-4 text-center"
       >
         {{ badge }}
       </span>
@@ -213,7 +213,7 @@ async function openNotification(item: NotificationItem): Promise<void> {
                 <div class="flex items-center gap-2">
                   <span
                     v-if="!item.readAt"
-                    class="size-1.5 bg-[var(--ui-primary)] shrink-0"
+                    class="size-1.5 rounded-full bg-[var(--ui-primary)] shrink-0"
                     aria-hidden="true"
                   />
                   <p

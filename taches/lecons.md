@@ -119,3 +119,10 @@
 **Erreur :** Empiler des cartes pour du texte long alourdit la lecture.
 **Correction utilisateur :** « Évite les blocs de card, je préfère le simple texte déposé. Tu peux garder les blocs à droite. »
 **Règle à appliquer :** Sur ce projet, le contenu principal à lire (description, texte long) est posé sur la page avec des intertitres ; les cartes sont réservées aux fiches récapitulatives latérales (métadonnées libellé → valeur).
+
+### 2026-12-04 — « Applique le style de X » ne veut pas dire tout aligner sur X
+
+**Contexte :** Refonte visuelle d'Alternup d'après le portfolio (grille fine, pixel). J'ai mis `--ui-radius: 0`, retiré tous les `rounded-full` (dock apprenant, avatars, boutons, pastilles) et encadré de traits les boutons-icônes de la nav pour en faire des cellules.
+**Erreur :** J'ai poussé une seule référence jusqu'au bout. Les éléments qui étaient ronds (pilule du dock, avatars, boutons) sont devenus des blocs carrés, et des boutons-icônes qui n'en avaient pas besoin ont reçu des bordures.
+**Correction utilisateur :** « les boutons et les éléments ronds comme ici c'est moche », « les boutons avec icône en haut, pas besoin de bordure », « le mieux c'est de faire un hybride avec toutes les refs » (portfolio + herdr.dev).
+**Règle à appliquer :** Sur ce projet, la grille (traits, croix, cellules de nav) porte l'angle droit ; les objets posés dessus restent doux : boutons en pilule, avatars / pastilles / points ronds, cartes à rayon. Ne jamais rendre carré un élément rond ni ajouter de traits autour d'un groupe d'icônes. Quand plusieurs références sont en jeu, viser un hybride et montrer une capture tôt plutôt que décliner une seule référence partout. Voir `docs/design.md`.

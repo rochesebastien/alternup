@@ -83,7 +83,7 @@ function onClick() {
     @pointerup="onPointerup"
     @pointercancel="onPointercancel"
   >
-    <span class="absolute inset-y-1 left-1 w-1" :class="calendarDotClasses[event.calendarId]" />
+    <span class="absolute inset-y-1 left-1 w-1 rounded-full" :class="calendarDotClasses[event.calendarId]" />
 
     <span class="w-full pl-2 font-medium truncate">{{ event.title }}</span>
     <span v-if="!compact || dragging" class="w-full pl-2 truncate opacity-80 tabular-nums">
