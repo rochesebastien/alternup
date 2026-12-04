@@ -10,7 +10,7 @@ defineProps<Props>()
 </script>
 
 <template>
-  <div class="border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5">
+  <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5">
     <div class="flex items-center justify-between">
       <span class="px-label">
         {{ label }}
