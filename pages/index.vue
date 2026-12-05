@@ -15,11 +15,11 @@
         </div>
 
         <div
-          class="relative grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-8 items-center px-[var(--px-pad)] pt-[clamp(56px,9vw,128px)] pb-[clamp(56px,7vw,104px)]"
+          class="relative flex flex-col items-center text-center px-[var(--px-pad)] pt-[clamp(72px,11vw,160px)] pb-[clamp(64px,9vw,136px)]"
         >
-          <!-- Colonne texte -->
-          <div class="lg:col-span-7">
-            <div data-reveal class="px-chip mb-8 max-w-full !whitespace-normal">
+          <!-- Texte centré, seul dans le hero -->
+          <div class="flex flex-col items-center max-w-[980px]">
+            <div data-reveal class="px-chip mb-8 max-w-full !whitespace-normal text-balance">
               <span class="px-dot" aria-hidden="true" />
               Fait par un alternant, pour les alternants et leurs tuteurs
             </div>
@@ -33,7 +33,7 @@
             <p
               data-reveal
               style="--d:.1s"
-              class="text-lg leading-[1.6] text-[var(--ui-text-muted)] max-w-[560px] mb-8"
+              class="text-lg leading-[1.6] text-[var(--ui-text-muted)] max-w-[620px] mb-8"
             >
               Alternup réunit le tuteur et son apprenant au même endroit. D'un côté le
               suivi : visites, rapports, bulletins, compétences, présences. De l'autre
@@ -41,7 +41,7 @@
               actualisée chaque nuit.
             </p>
 
-            <div data-reveal style="--d:.15s" class="flex flex-col sm:flex-row gap-3 mb-5">
+            <div data-reveal style="--d:.15s" class="flex flex-col sm:flex-row justify-center gap-3 mb-5 w-full sm:w-auto">
               <UButton :to="ctaTarget" color="primary" size="xl" class="justify-center">
                 Créer mon compte
               </UButton>
@@ -56,57 +56,12 @@
               </UButton>
             </div>
 
-            <p data-reveal style="--d:.18s" class="px-label max-w-[560px]">
+            <p data-reveal style="--d:.18s" class="px-label max-w-[560px] text-balance">
               Gratuit. Tuteur, alternant ou stagiaire : tu choisis ton rôle à
               l'inscription, sans attendre d'invitation.
             </p>
           </div>
-
-          <!-- Colonne visuelle : carte du roster tuteur -->
-          <div class="lg:col-span-5" data-reveal style="--d:.2s">
-            <div class="relative max-w-[400px] mx-auto lg:ml-auto lg:mr-0 pr-3 pb-3">
-              <!-- Aplat jaune décalé derrière la carte -->
-              <div class="absolute inset-0 translate-x-3 translate-y-3 mr-3 mb-3 rounded-[10px] bg-brand-500" aria-hidden="true" />
-
-              <!-- Carte apprenant, calquée sur pages/tuteur/alternants/index.vue -->
-              <div class="relative rounded-[10px] bg-[var(--ui-bg-elevated)] border border-[var(--ui-text)] p-6">
-                <div class="flex items-center justify-between mb-5">
-                  <span class="px-label">Fiche apprenant</span>
-                  <span class="px-chip px-chip--on">
-                    <span class="px-dot" aria-hidden="true" />
-                    À jour
-                  </span>
-                </div>
-                <div class="flex items-center gap-4">
-                  <div class="avatar-sq" style="width:56px;height:56px;font-size:15px;">
-                    LM
-                  </div>
-                  <div class="min-w-0">
-                    <strong class="block font-display text-[20px] font-medium tracking-[-0.02em] leading-tight">Léa Martin</strong>
-                    <div class="text-[13px] text-[var(--ui-text-muted)] truncate">
-                      lea.martin@exemple.fr
-                    </div>
-                  </div>
-                </div>
-                <div class="h-px bg-[var(--ui-border)] my-5" />
-                <div class="flex flex-wrap gap-1.5">
-                  <span class="px-chip">Alternant</span>
-                  <span class="px-chip">
-                    <span class="w-1.5 h-1.5 bg-emerald-500 shrink-0" aria-hidden="true" />
-                    Suivi régulier
-                  </span>
-                  <span class="px-chip">
-                    <UIcon name="i-lucide-calendar" class="size-3 shrink-0" />
-                    Visite le 14/03
-                  </span>
-                </div>
-                <div class="mt-5 px-label">
-                  Ajoutée le 12/09
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+</div>
       </div>
     </header>
 
