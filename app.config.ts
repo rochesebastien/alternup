@@ -1,3 +1,42 @@
+/**
+ * Gabarit des champs de saisie (input, select, menus, textarea), calé sur
+ * shadcn/ui : 38 px en `md` (taille par défaut), 34 / 42 / 46 px pour sm / lg / xl.
+ * Seul le padding change ; les décalages d'icône (`ps-9`, `pe-9`…) de Nuxt UI
+ * restent justes, l'icône étant posée à 12 px du bord comme le texte.
+ */
+const fieldSizes = {
+  sm: { base: 'px-3 py-1.5 gap-1.5', leading: 'ps-3', trailing: 'pe-3' },
+  md: { base: 'px-3 py-2 gap-2', leading: 'ps-3', trailing: 'pe-3' },
+  lg: { base: 'px-3.5 py-2.5 gap-2', leading: 'ps-3.5', trailing: 'pe-3.5' },
+  xl: { base: 'px-4 py-3 gap-2', leading: 'ps-4', trailing: 'pe-4' }
+}
+
+const field = { variants: { size: fieldSizes } }
+
+// Textarea : l'icône est calée en haut (`inset-y-*`), au niveau du padding vertical.
+const textarea = {
+  variants: {
+    size: {
+      sm: { ...fieldSizes.sm, leading: 'ps-3 inset-y-1.5', trailing: 'pe-3 inset-y-1.5' },
+      md: { ...fieldSizes.md, leading: 'ps-3 inset-y-2', trailing: 'pe-3 inset-y-2' },
+      lg: { ...fieldSizes.lg, leading: 'ps-3.5 inset-y-2.5', trailing: 'pe-3.5 inset-y-2.5' },
+      xl: { ...fieldSizes.xl, leading: 'ps-4 inset-y-3', trailing: 'pe-4 inset-y-3' }
+    }
+  }
+}
+
+// InputNumber déclare ses tailles en chaîne simple (slot `base` implicite).
+const inputNumber = {
+  variants: {
+    size: {
+      sm: fieldSizes.sm.base,
+      md: fieldSizes.md.base,
+      lg: fieldSizes.lg.base,
+      xl: fieldSizes.xl.base
+    }
+  }
+}
+
 export default defineAppConfig({
   ui: {
     colors: {
@@ -22,21 +61,23 @@ export default defineAppConfig({
       },
       variants: {
         // Padding horizontal plus généreux pour matcher la respiration de la home
+        // Même hauteur que les champs voisins (shadcn/ui : h-9 / h-10), padding
+        // horizontal généreux de pilule.
         size: {
-          xs: { base: 'px-3' },
-          sm: { base: 'px-4' },
-          md: { base: 'px-5' },
-          lg: { base: 'px-6' },
-          xl: { base: 'px-7' }
+          xs: { base: 'px-3 py-1' },
+          sm: { base: 'px-4 py-1.5' },
+          md: { base: 'px-5 py-2' },
+          lg: { base: 'px-6 py-2.5' },
+          xl: { base: 'px-7 py-3' }
         }
       },
       compoundVariants: [
         // Icône seule : un disque, pas une pilule étirée par le padding.
-        { square: true, size: 'xs', class: 'px-1' },
-        { square: true, size: 'sm', class: 'px-1.5' },
-        { square: true, size: 'md', class: 'px-1.5' },
-        { square: true, size: 'lg', class: 'px-2' },
-        { square: true, size: 'xl', class: 'px-2' },
+        { square: true, size: 'xs', class: 'p-1' },
+        { square: true, size: 'sm', class: 'p-1.5' },
+        { square: true, size: 'md', class: 'p-2' },
+        { square: true, size: 'lg', class: 'p-2.5' },
+        { square: true, size: 'xl', class: 'p-3' },
         // Primary jaune → texte noir (pas inverted/blanc) pour la lisibilité
         {
           color: 'primary',
@@ -52,6 +93,24 @@ export default defineAppConfig({
       ],
       defaultVariants: {
         size: 'md'
+      }
+    },
+    input: field,
+    inputMenu: field,
+    inputNumber,
+    select: field,
+    selectMenu: field,
+    textarea,
+    // Onglets : déclencheurs un peu plus aérés.
+    tabs: {
+      variants: {
+        size: {
+          xs: { trigger: 'px-2.5 py-1' },
+          sm: { trigger: 'px-3 py-1.5' },
+          md: { trigger: 'px-3.5 py-2' },
+          lg: { trigger: 'px-4 py-2.5' },
+          xl: { trigger: 'px-4 py-3' }
+        }
       }
     },
     // Badges : police pixel en capitales, coins doux.

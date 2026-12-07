@@ -11,7 +11,7 @@
           v-model="activeTab"
           :items="viewTabs"
           :content="false"
-          size="xs"
+          size="sm"
           color="neutral"
           aria-label="Toutes les offres ou mes candidatures"
         />
@@ -34,7 +34,7 @@
         icon="i-lucide-search"
         placeholder="Rechercher un titre ou une entreprise…"
         aria-label="Rechercher un titre ou une entreprise"
-        class="w-full sm:w-72"
+        class="w-full sm:w-80"
       />
       <UInputMenu
         v-model="selectedVille"

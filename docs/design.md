@@ -64,3 +64,11 @@ Les Stack Sans n'ont pas de glyphes flèche (`→`, `↗`) : utiliser une icône
 
 Transitions courtes (0,15 s) ou par paliers. Toute animation respecte
 `prefers-reduced-motion` (règle globale dans `main.css`, garde à prévoir côté GSAP).
+
+## Gabarit des contrôles
+
+Calé sur shadcn/ui, réglé une fois dans `app.config.ts` (aucune classe de padding à
+poser page par page) : champs (`UInput`, `USelect`, `USelectMenu`, `UInputMenu`,
+`UTextarea`, `UInputNumber`) et boutons font **38 px en `md`** (taille par défaut),
+34 / 42 / 46 px en `sm` / `lg` / `xl`, texte à 12 px du bord pour les champs. Un bouton
+posé à côté d'un champ de même taille a donc la même hauteur.
