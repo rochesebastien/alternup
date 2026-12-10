@@ -30,14 +30,11 @@
               Transmettez-lui ce lien : il crée son compte et rejoint directement votre réseau.
             </p>
             <div class="mt-3 flex gap-2">
-              <UInput :model-value="result.invitation.inviteUrl" readonly class="w-full font-mono" />
-              <UButton
-                color="neutral"
-                variant="outline"
-                :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
-                :label="copied ? 'Copié' : 'Copier'"
-                @click="copyInviteUrl"
-              />
+              <Input :model-value="result.invitation.inviteUrl" readonly class="font-mono" />
+              <Button variant="outline" @click="copyInviteUrl">
+                <Icon :name="copied ? 'i-lucide-check' : 'i-lucide-copy'" />
+                {{ copied ? 'Copié' : 'Copier' }}
+              </Button>
             </div>
           </template>
           <p v-else class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
@@ -63,45 +60,37 @@
       </div>
 
       <div class="mt-8 flex flex-wrap items-center gap-3">
-        <UButton
-          color="neutral"
-          size="lg"
-          :label="primaryCta.label"
-          :to="primaryCta.to"
-          trailing-icon="i-lucide-arrow-right"
-        />
-        <UButton
+        <Button size="lg" :to="primaryCta.to">
+          {{ primaryCta.label }}
+          <Icon name="i-lucide-arrow-right" />
+        </Button>
+        <Button
           v-if="secondaryCta"
-          color="neutral"
           variant="outline"
           size="lg"
-          :label="secondaryCta.label"
           :to="secondaryCta.to"
-        />
+        >
+          {{ secondaryCta.label }}
+        </Button>
       </div>
     </div>
 
     <template v-else-if="user">
       <div class="flex justify-end mb-6">
-        <UButton
-          color="neutral"
+        <Button
           variant="link"
           size="sm"
-          class="text-[var(--ui-text-muted)]"
-          :label="skipLabel"
           :loading="skipping"
           @click="onSkip"
-        />
+        >
+          {{ skipLabel }}
+        </Button>
       </div>
 
-      <UAlert
-        v-if="serverError"
-        class="mb-6"
-        color="error"
-        variant="soft"
-        icon="i-lucide-triangle-alert"
-        :title="serverError"
-      />
+      <Alert v-if="serverError" variant="destructive" class="mb-6">
+        <Icon name="i-lucide-triangle-alert" />
+        <AlertTitle class="line-clamp-none">{{ serverError }}</AlertTitle>
+      </Alert>
 
       <Questionnaire
         v-model="answers"

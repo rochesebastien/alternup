@@ -191,9 +191,10 @@ async function onEditSubmit(): Promise<void> {
       subtitle="Planifiez et documentez vos visites."
     >
       <template #actions>
-        <UButton color="neutral" icon="i-lucide-plus" @click="openCreate">
+        <Button @click="openCreate">
+          <Icon name="i-lucide-plus" />
           Planifier une visite
-        </UButton>
+        </Button>
       </template>
     </PageHeader>
 
@@ -226,14 +227,10 @@ async function onEditSubmit(): Promise<void> {
               <template v-if="visit.location"> · {{ visit.location }}</template>
             </p>
           </div>
-          <UButton
-            color="neutral"
-            variant="outline"
-            icon="i-lucide-file-text"
-            @click="openEdit(visit)"
-          >
+          <Button variant="outline" @click="openEdit(visit)">
+            <Icon name="i-lucide-file-text" />
             Compte-rendu
-          </UButton>
+          </Button>
         </div>
 
         <div
@@ -261,121 +258,121 @@ async function onEditSubmit(): Promise<void> {
     </div>
 
     <!-- Modal de création -->
-    <UModal v-model:open="createOpen" title="Planifier une visite">
-      <template #body>
-        <UForm
+    <Dialog v-model:open="createOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Planifier une visite</DialogTitle>
+        </DialogHeader>
+        <Form
           :state="createState"
           :schema="visitCreateSchema"
           class="space-y-4"
           @submit="onCreateSubmit"
         >
-          <UFormField label="Alternant" name="studentId" required>
-            <USelectMenu
+          <FormField label="Alternant" name="studentId" required>
+            <SearchSelect
               v-model="createState.studentId"
-              value-key="value"
               :items="learnerItems"
               placeholder="Sélectionner un alternant…"
-              class="w-full"
             />
-          </UFormField>
+          </FormField>
 
-          <UFormField label="Date et heure" name="scheduledAt" required>
-            <UInput
+          <FormField label="Date et heure" name="scheduledAt" required>
+            <Input
               v-model="createState.scheduledAt"
               type="datetime-local"
-              class="w-full"
             />
-          </UFormField>
+          </FormField>
 
-          <UFormField label="Mode" name="mode">
-            <USelect
-              v-model="createState.mode"
-              :items="VISIT_MODE_OPTIONS"
-              placeholder="Sélectionner un mode…"
-              class="w-full"
-            />
-          </UFormField>
+          <FormField label="Mode" name="mode">
+            <Select v-model="createState.mode">
+              <SelectTrigger>
+                <SelectValue placeholder="Sélectionner un mode…" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in VISIT_MODE_OPTIONS"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FormField>
 
-          <UFormField label="Lieu" name="location">
-            <UInput v-model="createState.location" class="w-full" />
-          </UFormField>
+          <FormField label="Lieu" name="location">
+            <Input v-model="createState.location" />
+          </FormField>
 
-          <UAlert
-            v-if="createError"
-            color="error"
-            variant="soft"
-            :title="createError"
-          />
+          <Alert v-if="createError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ createError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              @click="createOpen = false"
-            >
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="createOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" :loading="createPending">
+            </Button>
+            <Button type="submit" :loading="createPending">
               Planifier
-            </UButton>
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
 
     <!-- Modal d'édition (compte-rendu) -->
-    <UModal v-model:open="editOpen" title="Compte-rendu de visite">
-      <template #body>
-        <UForm
+    <Dialog v-model:open="editOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Compte-rendu de visite</DialogTitle>
+        </DialogHeader>
+        <Form
           :state="editState"
           class="space-y-4"
           @submit="onEditSubmit"
         >
-          <UFormField label="Statut" name="status">
-            <USelect
-              v-model="editState.status"
-              :items="VISIT_STATUS_OPTIONS"
-              class="w-full"
-            />
-          </UFormField>
+          <FormField label="Statut" name="status">
+            <Select v-model="editState.status">
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in VISIT_STATUS_OPTIONS"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FormField>
 
-          <UFormField label="Compte-rendu" name="summary">
-            <UTextarea
-              v-model="editState.summary"
-              :rows="5"
-              class="w-full"
-            />
-          </UFormField>
+          <FormField label="Compte-rendu" name="summary">
+            <!-- `:rows` n'agit pas sur ce Textarea (il prend la hauteur de son contenu) :
+                 `min-h-*` conserve la hauteur de départ. -->
+            <Textarea v-model="editState.summary" :rows="5" class="min-h-29" />
+          </FormField>
 
-          <UFormField label="Prochaines étapes" name="nextSteps">
-            <UTextarea
-              v-model="editState.nextSteps"
-              :rows="4"
-              class="w-full"
-            />
-          </UFormField>
+          <FormField label="Prochaines étapes" name="nextSteps">
+            <Textarea v-model="editState.nextSteps" :rows="4" class="min-h-24" />
+          </FormField>
 
-          <UAlert
-            v-if="editError"
-            color="error"
-            variant="soft"
-            :title="editError"
-          />
+          <Alert v-if="editError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ editError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              @click="editOpen = false"
-            >
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="editOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" :loading="editPending">
+            </Button>
+            <Button type="submit" :loading="editPending">
               Enregistrer
-            </UButton>
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

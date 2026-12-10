@@ -1,27 +1,25 @@
 <template>
   <div class="w-full px-6 py-10 space-y-6">
-    <UButton variant="link" color="neutral" icon="i-lucide-arrow-left" to="/tuteur/projects" class="-ml-2 px-2 text-[var(--ui-text-muted)]">
+    <Button variant="link" to="/tuteur/projects">
+      <Icon name="i-lucide-arrow-left" />
       Retour aux projets
-    </UButton>
+    </Button>
 
     <div v-if="status === 'pending'" class="flex justify-center py-12">
       <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
     </div>
 
-    <UAlert
-      v-else-if="error"
-      color="error"
-      variant="soft"
-      title="Erreur"
-      :description="error.message"
-    />
+    <Alert v-else-if="error" variant="destructive">
+      <AlertTitle>Erreur</AlertTitle>
+      <AlertDescription>{{ error.message }}</AlertDescription>
+    </Alert>
 
     <template v-else-if="project">
       <PageHeader :title="project.title">
         <template #actions>
-          <UBadge color="neutral" variant="subtle" class="font-normal">
+          <Badge>
             {{ project.internal ? 'Interne' : 'Externe' }}
-          </UBadge>
+          </Badge>
         </template>
       </PageHeader>
 
@@ -38,9 +36,10 @@
               {{ project.assignments.length }} mission{{ project.assignments.length > 1 ? 's' : '' }}
             </p>
           </div>
-          <UButton color="neutral" icon="i-lucide-plus" @click="openAssign">
+          <Button @click="openAssign">
+            <Icon name="i-lucide-plus" />
             Assigner un alternant
-          </UButton>
+          </Button>
         </div>
 
         <div
@@ -64,33 +63,38 @@
                 <p class="text-sm text-[var(--ui-text-muted)]">{{ assignment.student.email }}</p>
               </div>
               <div class="flex items-center gap-1">
-                <UBadge
-                  :color="projectStatusColor(assignment.status)"
-                  variant="subtle"
-                  class="mr-1 font-normal"
+                <Badge
+                  :variant="STATUS_BADGE_VARIANTS[projectStatusColor(assignment.status)]"
+                  class="mr-1"
                 >
                   {{ projectStatusLabel(assignment.status) }}
-                </UBadge>
-                <UTooltip text="Modifier la mission">
-                  <UButton
-                    variant="ghost"
-                    color="neutral"
-                    icon="i-lucide-pencil"
-                    size="sm"
-                    :aria-label="`Éditer la mission de ${assignment.student.firstName}`"
-                    @click="openEditAssignment(assignment)"
-                  />
-                </UTooltip>
-                <UTooltip text="Retirer la mission">
-                  <UButton
-                    variant="ghost"
-                    color="neutral"
-                    icon="i-lucide-trash-2"
-                    size="sm"
-                    :aria-label="`Retirer ${assignment.student.firstName}`"
-                    @click="openRemoveAssignment(assignment)"
-                  />
-                </UTooltip>
+                </Badge>
+                <Tooltip>
+                  <TooltipTrigger as-child>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      :aria-label="`Éditer la mission de ${assignment.student.firstName}`"
+                      @click="openEditAssignment(assignment)"
+                    >
+                      <Icon name="i-lucide-pencil" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Modifier la mission</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger as-child>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      :aria-label="`Retirer ${assignment.student.firstName}`"
+                      @click="openRemoveAssignment(assignment)"
+                    >
+                      <Icon name="i-lucide-trash-2" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Retirer la mission</TooltipContent>
+                </Tooltip>
               </div>
             </div>
 
@@ -113,131 +117,157 @@
     </template>
 
     <!-- Assigner -->
-    <UModal v-model:open="assignOpen" title="Assigner un alternant">
-      <template #body>
-        <UForm
+    <Dialog v-model:open="assignOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Assigner un alternant</DialogTitle>
+        </DialogHeader>
+        <Form
           :state="assignState"
           :schema="assignSchema"
           class="space-y-4"
           @submit="onAssignSubmit"
         >
-          <UFormField label="Alternant ou stagiaire" name="studentId" required>
-            <USelect
-              v-model="assignState.studentId"
-              :items="learnerItems"
-              value-key="value"
-              placeholder="Sélectionner un alternant…"
-              class="w-full"
-            />
+          <FormField label="Alternant ou stagiaire" name="studentId" required>
+            <Select v-model="assignState.studentId">
+              <SelectTrigger>
+                <SelectValue placeholder="Sélectionner un alternant…" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in learnerItems"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
             <template #help>
               <span v-if="learnerItems.length === 0" class="text-xs text-amber-600">
                 Aucun alternant sous votre responsabilité.
                 <NuxtLink to="/tuteur/alternants" class="underline">Ajouter d'abord un alternant</NuxtLink>.
               </span>
             </template>
-          </UFormField>
+          </FormField>
 
-          <UFormField label="Statut initial" name="status">
-            <USelect
-              v-model="assignState.status"
-              :items="statusItems"
-              value-key="value"
-              class="w-full"
-            />
-          </UFormField>
+          <FormField label="Statut initial" name="status">
+            <Select v-model="assignState.status">
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in statusItems"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FormField>
 
-          <UFormField label="Commentaire tuteur (optionnel)" name="tutorComment">
-            <UTextarea v-model="assignState.tutorComment" :rows="3" class="w-full" />
-          </UFormField>
+          <FormField label="Commentaire tuteur (optionnel)" name="tutorComment">
+            <!-- `:rows` n'agit pas sur ce Textarea (il prend la hauteur de son contenu) :
+                 `min-h-*` conserve la hauteur de départ. -->
+            <Textarea v-model="assignState.tutorComment" :rows="3" class="min-h-19" />
+          </FormField>
 
-          <UAlert
-            v-if="assignError"
-            color="error"
-            variant="soft"
-            :title="assignError"
-          />
+          <Alert v-if="assignError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ assignError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton color="neutral" variant="ghost" @click="assignOpen = false">
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="assignOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" :loading="assignPending">
+            </Button>
+            <Button type="submit" :loading="assignPending">
               Assigner
-            </UButton>
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
 
     <!-- Éditer mission -->
-    <UModal v-model:open="editAssignOpen" title="Mettre à jour la mission">
-      <template #body>
-        <UForm
+    <Dialog v-model:open="editAssignOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Mettre à jour la mission</DialogTitle>
+        </DialogHeader>
+        <Form
           :state="editAssignState"
           :schema="assignmentUpdateSchema"
           class="space-y-4"
           @submit="onEditAssignmentSubmit"
         >
-          <UFormField label="Statut" name="status">
-            <USelect
-              v-model="editAssignState.status"
-              :items="statusItems"
-              value-key="value"
-              class="w-full"
-            />
-          </UFormField>
+          <FormField label="Statut" name="status">
+            <Select v-model="editAssignState.status">
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in statusItems"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FormField>
 
-          <UFormField label="Commentaire tuteur" name="tutorComment">
-            <UTextarea v-model="editAssignState.tutorComment" :rows="3" class="w-full" />
-          </UFormField>
+          <FormField label="Commentaire tuteur" name="tutorComment">
+            <Textarea v-model="editAssignState.tutorComment" :rows="3" class="min-h-19" />
+          </FormField>
 
-          <UAlert
-            v-if="editAssignError"
-            color="error"
-            variant="soft"
-            :title="editAssignError"
-          />
+          <Alert v-if="editAssignError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ editAssignError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton color="neutral" variant="ghost" @click="editAssignOpen = false">
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="editAssignOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" :loading="editAssignPending">
+            </Button>
+            <Button type="submit" :loading="editAssignPending">
               Enregistrer
-            </UButton>
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
 
     <!-- Retirer mission -->
-    <UModal v-model:open="removeAssignOpen" title="Retirer cette mission ?">
-      <template #body>
-        <p class="text-sm text-[var(--ui-text-muted)]">
-          La mission sera retirée. Le compte de l'alternant n'est pas affecté.
-        </p>
-        <UAlert
-          v-if="removeAssignError"
-          class="mt-4"
-          color="error"
-          variant="soft"
-          :title="removeAssignError"
-        />
-        <div class="flex justify-end gap-2 mt-6">
-          <UButton color="neutral" variant="ghost" @click="removeAssignOpen = false">
+    <Dialog v-model:open="removeAssignOpen">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Retirer cette mission ?</DialogTitle>
+          <DialogDescription>
+            La mission sera retirée. Le compte de l'alternant n'est pas affecté.
+          </DialogDescription>
+        </DialogHeader>
+        <Alert v-if="removeAssignError" variant="destructive">
+          <AlertTitle class="line-clamp-none">{{ removeAssignError }}</AlertTitle>
+        </Alert>
+        <DialogFooter class="pt-2">
+          <Button variant="ghost" @click="removeAssignOpen = false">
             Annuler
-          </UButton>
-          <UButton color="error" :loading="removeAssignPending" @click="confirmRemoveAssignment">
+          </Button>
+          <Button variant="destructive" :loading="removeAssignPending" @click="confirmRemoveAssignment">
             Retirer
-          </UButton>
-        </div>
-      </template>
-    </UModal>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { z } from 'zod'
+import { toast } from 'vue-sonner'
+import type { BadgeVariants } from '~/components/ui/badge'
 import { ProjectStatus } from '~/shared/utils/enums'
 import {
   PROJECT_STATUS_OPTIONS,
@@ -278,7 +308,6 @@ interface ProjectDetail {
 }
 
 const route = useRoute()
-const toast = useToast()
 const { user } = useUserSession()
 // Forwarde les cookies de session lors du rendu serveur (sinon 401 sur les $fetch SSR)
 const requestFetch = useRequestFetch()
@@ -315,6 +344,15 @@ const learnerItems = computed(() =>
 )
 
 const statusItems = PROJECT_STATUS_OPTIONS
+
+// Ton du badge de statut : `projectStatusColor` (partagé) parle encore en
+// couleurs sémantiques, le composant `Badge` en variantes.
+const STATUS_BADGE_VARIANTS: Record<ReturnType<typeof projectStatusColor>, BadgeVariants['variant']> = {
+  neutral: 'secondary',
+  primary: 'brand',
+  success: 'success',
+  error: 'destructive'
+}
 
 const assignSchema = z.object({
   studentId: z.string().uuid('Sélection requise'),
@@ -359,7 +397,7 @@ async function onAssignSubmit() {
     })
     assignOpen.value = false
     await refresh()
-    toast.add({ title: 'Mission assignée', color: 'success' })
+    toast.success('Mission assignée')
   } catch (err: unknown) {
     assignError.value = readErrorMessage(err) ?? 'Impossible d\'assigner cet alternant.'
   } finally {
@@ -402,7 +440,7 @@ async function onEditAssignmentSubmit() {
     })
     editAssignOpen.value = false
     await refresh()
-    toast.add({ title: 'Mission mise à jour', color: 'success' })
+    toast.success('Mission mise à jour')
   } catch (err: unknown) {
     editAssignError.value =
       readErrorMessage(err) ?? 'Impossible de mettre à jour cette mission.'
@@ -432,7 +470,7 @@ async function confirmRemoveAssignment() {
     })
     removeAssignOpen.value = false
     await refresh()
-    toast.add({ title: 'Mission retirée', color: 'success' })
+    toast.success('Mission retirée')
   } catch (err: unknown) {
     removeAssignError.value =
       readErrorMessage(err) ?? 'Impossible de retirer cette mission.'

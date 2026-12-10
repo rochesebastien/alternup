@@ -10,54 +10,65 @@
         </span>
       </h2>
 
-      <UTabs
-        :items="viewItems"
-        :content="false"
-        color="neutral"
-        size="sm"
+      <Tabs
         :model-value="view"
         class="w-24 sm:w-48 shrink-0"
         @update:model-value="onViewChange"
       >
-        <template #default="{ item }">
-          <span class="sm:hidden">{{ item.label?.charAt(0) }}</span>
-          <span class="hidden sm:inline">{{ item.label }}</span>
-        </template>
-      </UTabs>
+        <!-- `flex-auto` : largeur selon le libellé (« Semaine » déborderait d'un tiers fixe). -->
+        <TabsList class="h-8 w-full" aria-label="Vue du calendrier">
+          <TabsTrigger
+            v-for="item in viewItems"
+            :key="item.value"
+            :value="item.value"
+            class="flex-auto px-0 sm:px-2.5 text-xs"
+          >
+            <span class="sm:hidden">{{ item.label.charAt(0) }}</span>
+            <span class="hidden sm:inline">{{ item.label }}</span>
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       <div class="flex items-center gap-1 shrink-0">
-        <UTooltip text="Précédent" :kbds="['arrowleft']">
-          <UButton
-            icon="i-lucide-chevron-left"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            class="rounded-full"
-            aria-label="Période précédente"
-            @click="prev()"
-          />
-        </UTooltip>
-        <UTooltip text="Aujourd'hui" :kbds="['t']">
-          <UButton
-            label="Aujourd'hui"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            class="rounded-full hidden sm:inline-flex"
-            @click="today()"
-          />
-        </UTooltip>
-        <UTooltip text="Suivant" :kbds="['arrowright']">
-          <UButton
-            icon="i-lucide-chevron-right"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            class="rounded-full"
-            aria-label="Période suivante"
-            @click="next()"
-          />
-        </UTooltip>
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Période précédente"
+              @click="prev()"
+            >
+              <Icon name="i-lucide-chevron-left" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Précédent <Kbd>←</Kbd></TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <Button
+              variant="ghost"
+              size="sm"
+              class="hidden sm:inline-flex"
+              @click="today()"
+            >
+              Aujourd'hui
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Aujourd'hui <Kbd>T</Kbd></TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger as-child>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Période suivante"
+              @click="next()"
+            >
+              <Icon name="i-lucide-chevron-right" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Suivant <Kbd>→</Kbd></TooltipContent>
+        </Tooltip>
       </div>
 
       <div v-if="$slots.actions" class="shrink-0">
@@ -79,7 +90,6 @@
 </template>
 
 <script setup lang="ts">
-import type { TabsItem } from '@nuxt/ui'
 import type { CalendarCategoryId } from '~/shared/utils/calendar-display'
 import type { CalendarView } from '~/shared/utils/calendar-dates'
 import { CALENDAR_CATEGORY_LABEL, calendarDotClasses } from './category-classes'
@@ -93,7 +103,12 @@ import { CALENDAR_CATEGORY_LABEL, calendarDotClasses } from './category-classes'
 
 const { view, title, setView, prev, next, today } = useCalendarContext()
 
-const viewItems: TabsItem[] = [
+interface ViewItem {
+  label: string
+  value: CalendarView
+}
+
+const viewItems: ViewItem[] = [
   { label: 'Jour', value: 'day' },
   { label: 'Semaine', value: 'week' },
   { label: 'Mois', value: 'month' }

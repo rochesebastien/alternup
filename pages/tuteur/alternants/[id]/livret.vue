@@ -45,27 +45,21 @@ function onPrint(): void {
 
 <template>
   <div class="w-full px-6 py-10 space-y-8 print:px-0 print:py-0">
-    <UButton
-      variant="link"
-      color="neutral"
-      icon="i-lucide-arrow-left"
-      :to="`/tuteur/alternants/${route.params.id}`"
-      class="-ml-2 px-2 text-[var(--ui-text-muted)] print:hidden"
-    >
+    <Button variant="link" :to="`/tuteur/alternants/${route.params.id}`" class="print:hidden">
+      <Icon name="i-lucide-arrow-left" />
       Retour à la fiche
-    </UButton>
+    </Button>
 
     <div v-if="status === 'pending'" class="flex justify-center py-12">
       <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
     </div>
 
-    <UAlert
-      v-else-if="error"
-      color="error"
-      variant="soft"
-      title="Livret indisponible"
-      description="Cette personne n'existe pas ou n'est pas sous votre responsabilité."
-    />
+    <Alert v-else-if="error" variant="destructive">
+      <AlertTitle>Livret indisponible</AlertTitle>
+      <AlertDescription>
+        Cette personne n'existe pas ou n'est pas sous votre responsabilité.
+      </AlertDescription>
+    </Alert>
 
     <template v-else-if="livret">
       <!-- En-tête imprimé -->
@@ -81,15 +75,10 @@ function onPrint(): void {
         subtitle="Bulletins, rapports validés, compétences, visites et assiduité."
       >
         <template #actions>
-          <UButton
-            color="neutral"
-            variant="outline"
-            icon="i-lucide-printer"
-            class="print:hidden"
-            @click="onPrint"
-          >
+          <Button variant="outline" class="print:hidden" @click="onPrint">
+            <Icon name="i-lucide-printer" />
             Exporter en PDF
-          </UButton>
+          </Button>
         </template>
       </PageHeader>
 

@@ -10,13 +10,12 @@
       />
     </div>
 
-    <UAlert
-      v-else-if="error"
-      color="error"
-      variant="soft"
-      :title="error.statusMessage ?? 'Chargement impossible'"
-      description="Votre synthèse d'évolution n'a pas pu être chargée. Réessayez plus tard."
-    />
+    <Alert v-else-if="error" variant="destructive">
+      <AlertTitle>{{ error.statusMessage ?? 'Chargement impossible' }}</AlertTitle>
+      <AlertDescription>
+        Votre synthèse d'évolution n'a pas pu être chargée. Réessayez plus tard.
+      </AlertDescription>
+    </Alert>
 
     <template v-else-if="overview">
       <PageHeader
@@ -141,18 +140,16 @@
             </h2>
 
             <div class="mt-4 flex flex-col gap-1">
-              <UButton
+              <Button
                 v-for="shortcut in shortcuts"
                 :key="shortcut.to"
                 :to="shortcut.to"
-                :icon="shortcut.icon"
-                color="neutral"
                 variant="ghost"
-                class="justify-start"
-                block
+                class="w-full justify-start"
               >
+                <Icon :name="shortcut.icon" />
                 {{ shortcut.label }}
-              </UButton>
+              </Button>
             </div>
           </section>
         </div>

@@ -60,15 +60,10 @@ function onConfirm(): void {
           Signature électronique horodatée des deux parties.
         </p>
       </div>
-      <UBadge
-        v-if="complete"
-        color="success"
-        variant="subtle"
-        icon="i-lucide-badge-check"
-        class="font-normal shrink-0"
-      >
+      <Badge v-if="complete" variant="success">
+        <Icon name="i-lucide-badge-check" />
         Document signé
-      </UBadge>
+      </Badge>
     </div>
 
     <ul class="mt-4 space-y-3">
@@ -102,49 +97,39 @@ function onConfirm(): void {
       {{ signatureIneligibleReason(block.documentType) }}
     </p>
 
-    <UAlert
-      v-if="errorMessage"
-      color="error"
-      variant="soft"
-      class="mt-4 print:hidden"
-      :title="errorMessage"
-    />
+    <Alert v-if="errorMessage" variant="destructive" class="mt-4 print:hidden">
+      <AlertTitle class="line-clamp-none">{{ errorMessage }}</AlertTitle>
+    </Alert>
 
     <div v-if="canSign" class="mt-5 flex justify-end print:hidden">
-      <UButton
-        color="neutral"
-        icon="i-lucide-pen-line"
-        :loading="pending"
-        @click="confirmOpen = true"
-      >
+      <Button :loading="pending" @click="confirmOpen = true">
+        <Icon name="i-lucide-pen-line" />
         Signer
-      </UButton>
+      </Button>
     </div>
 
-    <UModal v-model:open="confirmOpen" title="Confirmer la signature">
-      <template #body>
-        <div class="space-y-4">
-          <p class="text-sm text-[var(--ui-text-toned)]">
-            En signant, vous attestez avoir pris connaissance de ce document et
-            en approuver le contenu. Votre nom et la date sont enregistrés de
-            manière définitive : une signature ne peut pas être retirée.
-          </p>
+    <Dialog v-model:open="confirmOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Confirmer la signature</DialogTitle>
+        </DialogHeader>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton color="neutral" variant="ghost" @click="confirmOpen = false">
-              Annuler
-            </UButton>
-            <UButton
-              color="neutral"
-              icon="i-lucide-pen-line"
-              :loading="pending"
-              @click="onConfirm"
-            >
-              Je signe
-            </UButton>
-          </div>
-        </div>
-      </template>
-    </UModal>
+        <p class="text-sm text-[var(--ui-text-toned)]">
+          En signant, vous attestez avoir pris connaissance de ce document et
+          en approuver le contenu. Votre nom et la date sont enregistrés de
+          manière définitive : une signature ne peut pas être retirée.
+        </p>
+
+        <DialogFooter class="pt-2">
+          <Button variant="ghost" @click="confirmOpen = false">
+            Annuler
+          </Button>
+          <Button :loading="pending" @click="onConfirm">
+            <Icon name="i-lucide-pen-line" />
+            Je signe
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </section>
 </template>

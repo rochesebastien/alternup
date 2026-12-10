@@ -29,17 +29,16 @@ async function record(status: AttendanceStatus): Promise<void> {
 
 <template>
   <div class="flex flex-wrap gap-2">
-    <UButton
+    <Button
       v-for="option in ATTENDANCE_STATUS_OPTIONS"
       :key="option.value"
       size="sm"
-      color="neutral"
-      :variant="props.modelStatus === option.value ? 'solid' : 'outline'"
+      :variant="props.modelStatus === option.value ? 'default' : 'outline'"
       :loading="pending === option.value"
       :disabled="pending !== null && pending !== option.value"
       @click="record(option.value)"
     >
       {{ option.label }}
-    </UButton>
+    </Button>
   </div>
 </template>

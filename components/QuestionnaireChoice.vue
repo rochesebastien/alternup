@@ -12,13 +12,15 @@
     @click="$emit('select')"
     @keydown.enter.prevent="context?.next()"
   >
-    <UKbd
+    <!-- Touche détourée sur fond de page (le Kbd par défaut, en aplat `muted`,
+         se confondrait avec le fond de l'option cochée). -->
+    <Kbd
       v-if="shortcut"
-      :value="shortcut"
-      size="md"
-      class="mt-0.5 shrink-0 group-data-checked:border-[var(--ui-text)] group-data-checked:text-[var(--ui-text)]"
+      class="mt-0.5 shrink-0 bg-background text-[11px] text-foreground ring ring-inset ring-input group-data-checked:border-[var(--ui-text)] group-data-checked:text-[var(--ui-text)]"
       aria-hidden="true"
-    />
+    >
+      {{ shortcut }}
+    </Kbd>
     <Icon
       v-if="icon"
       :name="icon"

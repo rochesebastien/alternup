@@ -62,18 +62,19 @@ watch(open, (value) => {
 </script>
 
 <template>
-  <UModal v-model:open="open" :title="title">
-    <template #body>
+  <Dialog v-model:open="open">
+    <DialogContent :aria-describedby="undefined">
+      <DialogHeader>
+        <DialogTitle>{{ title }}</DialogTitle>
+      </DialogHeader>
+
       <div v-if="pending" class="py-8 text-center text-sm text-[var(--ui-text-muted)]">
         Chargement de l'historique…
       </div>
-      <UAlert
-        v-else-if="error"
-        color="error"
-        variant="soft"
-        icon="i-lucide-triangle-alert"
-        :title="error"
-      />
+      <Alert v-else-if="error" variant="destructive">
+        <Icon name="i-lucide-triangle-alert" />
+        <AlertTitle class="line-clamp-none">{{ error }}</AlertTitle>
+      </Alert>
       <div
         v-else-if="revisions.length === 0"
         class="py-8 text-center text-sm text-[var(--ui-text-muted)]"
@@ -96,6 +97,6 @@ watch(open, (value) => {
           </p>
         </li>
       </ul>
-    </template>
-  </UModal>
+    </DialogContent>
+  </Dialog>
 </template>

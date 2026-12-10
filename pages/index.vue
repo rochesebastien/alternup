@@ -42,18 +42,12 @@
             </p>
 
             <div data-reveal style="--d:.15s" class="flex flex-col sm:flex-row justify-center gap-3 mb-5 w-full sm:w-auto">
-              <UButton :to="ctaTarget" color="primary" size="xl" class="justify-center">
+              <Button :to="ctaTarget" variant="brand" size="xl">
                 Créer mon compte
-              </UButton>
-              <UButton
-                color="neutral"
-                variant="outline"
-                size="xl"
-                to="/features"
-                class="justify-center"
-              >
+              </Button>
+              <Button variant="outline" size="xl" to="/features">
                 Voir ce que fait Alternup
-              </UButton>
+              </Button>
             </div>
 
             <p data-reveal style="--d:.18s" class="px-label max-w-[560px] text-balance">
@@ -443,14 +437,16 @@
             espace et aux offres du jour. Alternup solidifie alors le lien entre vous
             deux, et permet aux jeunes de mieux s'intégrer dans le milieu professionnel.
           </p>
-          <UButton
+          <!-- Couleurs et contour de focus posés par `.cta-btn` (bouton sombre sur
+               l'aplat jaune, dans les deux thèmes) : l'anneau de focus du Button est neutralisé. -->
+          <Button
             :to="ctaTarget"
             size="xl"
-            class="cta-btn justify-center"
+            class="cta-btn focus-visible:ring-0 focus-visible:ring-offset-0"
           >
             Créer un compte gratuit
             <span class="px-ic px-ic--arrow" aria-hidden="true" />
-          </UButton>
+          </Button>
         </div>
       </div>
     </section>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { CompetencyLevel } from '~/shared/utils/enums'
+import { toast } from 'vue-sonner'
 import { COMPETENCY_LEVEL_OPTIONS } from '~/shared/utils/competencies'
 
 const { user } = useUserSession()
-const toast = useToast()
 
 // --- Types ------------------------------------------------------------------
 interface CompetencyCell {
@@ -75,13 +75,10 @@ async function addDomain() {
   try {
     await $fetch('/api/competency-domains', { method: 'POST', body: { label } })
     newDomainLabel.value = ''
-    toast.add({ title: 'Domaine ajouté', color: 'success' })
+    toast.success('Domaine ajouté')
     await refreshFramework()
   } catch (err: unknown) {
-    toast.add({
-      title: readErrorMessage(err) ?? "Impossible d'ajouter le domaine.",
-      color: 'error'
-    })
+    toast.error(readErrorMessage(err) ?? "Impossible d'ajouter le domaine.")
   } finally {
     domainPending.value = false
   }
@@ -90,13 +87,10 @@ async function addDomain() {
 async function removeDomain(id: string) {
   try {
     await $fetch(`/api/competency-domains/${id}`, { method: 'DELETE' })
-    toast.add({ title: 'Domaine supprimé', color: 'success' })
+    toast.success('Domaine supprimé')
     await refreshFramework()
   } catch (err: unknown) {
-    toast.add({
-      title: readErrorMessage(err) ?? 'Impossible de supprimer le domaine.',
-      color: 'error'
-    })
+    toast.error(readErrorMessage(err) ?? 'Impossible de supprimer le domaine.')
   }
 }
 
@@ -110,13 +104,10 @@ async function addCompetency(domainId: string) {
       body: { domainId, label }
     })
     newCompetencyLabel[domainId] = ''
-    toast.add({ title: 'Compétence ajoutée', color: 'success' })
+    toast.success('Compétence ajoutée')
     await refreshFramework()
   } catch (err: unknown) {
-    toast.add({
-      title: readErrorMessage(err) ?? "Impossible d'ajouter la compétence.",
-      color: 'error'
-    })
+    toast.error(readErrorMessage(err) ?? "Impossible d'ajouter la compétence.")
   } finally {
     competencyPending[domainId] = false
   }
@@ -125,13 +116,10 @@ async function addCompetency(domainId: string) {
 async function removeCompetency(id: string) {
   try {
     await $fetch(`/api/competencies/${id}`, { method: 'DELETE' })
-    toast.add({ title: 'Compétence supprimée', color: 'success' })
+    toast.success('Compétence supprimée')
     await refreshFramework()
   } catch (err: unknown) {
-    toast.add({
-      title: readErrorMessage(err) ?? 'Impossible de supprimer la compétence.',
-      color: 'error'
-    })
+    toast.error(readErrorMessage(err) ?? 'Impossible de supprimer la compétence.')
   }
 }
 
@@ -182,7 +170,7 @@ watch(selectedId, (id) => {
 const assessPending = reactive<Record<string, boolean>>({})
 
 /**
- * Niveau d'une cellule au format attendu par `USelect` (`undefined` = non évalué).
+ * Niveau d'une cellule au format attendu par `Select` (`undefined` = non évalué).
  * Extrait du template à dessein : l'union TS `CompetencyLevel | undefined` y était
  * lue par ESLint comme un filtre Vue 2 (`vue/no-deprecated-filter`).
  */
@@ -198,13 +186,10 @@ async function assess(competencyId: string, level: CompetencyLevel) {
       method: 'POST',
       body: { competencyId, studentId: selectedId.value, level }
     })
-    toast.add({ title: 'Évaluation enregistrée', color: 'success' })
+    toast.success('Évaluation enregistrée')
     await refreshEval()
   } catch (err: unknown) {
-    toast.add({
-      title: readErrorMessage(err) ?? "Impossible d'enregistrer l'évaluation.",
-      color: 'error'
-    })
+    toast.error(readErrorMessage(err) ?? "Impossible d'enregistrer l'évaluation.")
   } finally {
     assessPending[competencyId] = false
   }
@@ -235,16 +220,19 @@ async function assess(competencyId: string, level: CompetencyLevel) {
           <h3 class="text-base font-semibold text-[var(--ui-text)]">
             {{ domain.label }}
           </h3>
-          <UTooltip text="Supprimer le domaine">
-            <UButton
-              color="error"
-              variant="ghost"
-              icon="i-lucide-trash-2"
-              size="xs"
-              aria-label="Supprimer le domaine"
-              @click="removeDomain(domain.id)"
-            />
-          </UTooltip>
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <Button
+                variant="destructive-ghost"
+                size="icon-sm"
+                aria-label="Supprimer le domaine"
+                @click="removeDomain(domain.id)"
+              >
+                <Icon name="i-lucide-trash-2" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Supprimer le domaine</TooltipContent>
+          </Tooltip>
         </div>
 
         <ul class="space-y-2">
@@ -254,16 +242,19 @@ async function assess(competencyId: string, level: CompetencyLevel) {
             class="flex items-center justify-between gap-4"
           >
             <span class="text-sm text-[var(--ui-text)]">{{ c.label }}</span>
-            <UTooltip text="Supprimer la compétence">
-              <UButton
-                color="error"
-                variant="ghost"
-                icon="i-lucide-trash-2"
-                size="xs"
-                aria-label="Supprimer la compétence"
-                @click="removeCompetency(c.id)"
-              />
-            </UTooltip>
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <Button
+                  variant="destructive-ghost"
+                  size="icon-sm"
+                  aria-label="Supprimer la compétence"
+                  @click="removeCompetency(c.id)"
+                >
+                  <Icon name="i-lucide-trash-2" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Supprimer la compétence</TooltipContent>
+            </Tooltip>
           </li>
           <li
             v-if="domain.competencies.length === 0"
@@ -274,19 +265,18 @@ async function assess(competencyId: string, level: CompetencyLevel) {
         </ul>
 
         <div class="flex items-center gap-2 pt-1">
-          <UInput
+          <Input
             v-model="newCompetencyLabel[domain.id]"
             placeholder="Nouvelle compétence…"
             class="flex-1"
             @keydown.enter="addCompetency(domain.id)"
           />
-          <UButton
-            color="neutral"
+          <Button
             :loading="competencyPending[domain.id]"
             @click="addCompetency(domain.id)"
           >
             Ajouter
-          </UButton>
+          </Button>
         </div>
       </div>
 
@@ -299,15 +289,15 @@ async function assess(competencyId: string, level: CompetencyLevel) {
           Ajouter un domaine
         </p>
         <div class="flex items-center gap-2">
-          <UInput
+          <Input
             v-model="newDomainLabel"
             placeholder="Nom du domaine…"
             class="flex-1"
             @keydown.enter="addDomain"
           />
-          <UButton color="neutral" :loading="domainPending" @click="addDomain">
+          <Button :loading="domainPending" @click="addDomain">
             Ajouter
-          </UButton>
+          </Button>
         </div>
       </div>
     </section>
@@ -319,15 +309,13 @@ async function assess(competencyId: string, level: CompetencyLevel) {
       <div
         class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-4"
       >
-        <UFormField label="Alternant">
-          <USelectMenu
+        <FormField label="Alternant">
+          <SearchSelect
             v-model="selectedId"
-            value-key="value"
             :items="learnerItems"
             placeholder="Sélectionner un alternant…"
-            class="w-full"
           />
-        </UFormField>
+        </FormField>
 
         <div
           v-if="!selectedId"
@@ -366,15 +354,32 @@ async function assess(competencyId: string, level: CompetencyLevel) {
               class="flex items-center justify-between gap-4"
             >
               <span class="text-sm text-[var(--ui-text)]">{{ c.label }}</span>
-              <USelect
-                :items="COMPETENCY_LEVEL_OPTIONS"
-                value-key="value"
+              <Select
                 :model-value="cellLevel(c.level)"
-                :loading="assessPending[c.id]"
-                placeholder="Niveau…"
-                class="w-44"
-                @update:model-value="(lvl: CompetencyLevel) => assess(c.id, lvl)"
-              />
+                @update:model-value="assess(c.id, $event as CompetencyLevel)"
+              >
+                <!-- Enregistrement en cours : le spinner prend la place du chevron. -->
+                <SelectTrigger
+                  :class="['w-44', assessPending[c.id] && '[&>svg:last-child]:hidden']"
+                  :aria-label="`Niveau : ${c.label}`"
+                >
+                  <SelectValue placeholder="Niveau…" />
+                  <Icon
+                    v-if="assessPending[c.id]"
+                    name="i-lucide-loader-circle"
+                    class="animate-spin opacity-50"
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="option in COMPETENCY_LEVEL_OPTIONS"
+                    :key="option.value"
+                    :value="option.value"
+                  >
+                    {{ option.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </template>

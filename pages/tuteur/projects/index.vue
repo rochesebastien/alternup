@@ -5,149 +5,174 @@
       :subtitle="`${projects.length} projet${projects.length > 1 ? 's' : ''}`"
     >
       <template #actions>
-        <UButton color="neutral" icon="i-lucide-plus" @click="openCreate">
+        <Button @click="openCreate">
+          <Icon name="i-lucide-plus" />
           Nouveau projet
-        </UButton>
+        </Button>
       </template>
     </PageHeader>
 
-    <UAlert
-      v-if="error"
-      color="error"
-      variant="soft"
-      title="Erreur de chargement"
-      :description="error.message"
-    />
+    <Alert v-if="error" variant="destructive">
+      <AlertTitle>Erreur de chargement</AlertTitle>
+      <AlertDescription>{{ error.message }}</AlertDescription>
+    </Alert>
 
     <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] overflow-hidden">
-      <!-- `tbody` : survol de ligne (corps uniquement, pas l'en-tête) pour
-           relier visuellement un projet à ses actions de fin de ligne. -->
-      <UTable
-        :columns="columns"
-        :data="projects"
-        :loading="status === 'pending'"
-        empty="Aucun projet pour le moment. Créez-en un pour commencer."
-        :ui="{ tbody: '[&>tr]:transition-colors [&>tr]:hover:bg-[var(--ui-bg-muted)]' }"
-      >
-        <template #title-cell="{ row }">
-          <NuxtLink
-            :to="`/tuteur/projects/${row.original.id}`"
-            class="font-medium text-[var(--ui-text)] hover:underline underline-offset-4"
+      <Table :aria-busy="status === 'pending'">
+        <!-- Chargement (rafraîchissement après une action) : filet animé sous
+             l'en-tête, les lignes déjà affichées restent en place. -->
+        <TableHeader
+          :class="status === 'pending'
+            ? 'relative after:absolute after:inset-x-0 after:bottom-0 after:z-1 after:h-px after:bg-primary after:animate-pulse'
+            : undefined"
+        >
+          <TableRow class="hover:bg-transparent">
+            <TableHead class="h-11 px-4">Titre</TableHead>
+            <TableHead class="h-11 px-4">Type</TableHead>
+            <TableHead class="h-11 px-4">Créé le</TableHead>
+            <TableHead class="h-11 px-4"><span class="sr-only">Actions</span></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <!-- Survol de ligne (corps uniquement, pas l'en-tête) pour relier
+               visuellement un projet à ses actions de fin de ligne. -->
+          <TableRow
+            v-for="project in projects"
+            :key="project.id"
+            class="hover:bg-[var(--ui-bg-muted)]"
           >
-            {{ row.original.title }}
-          </NuxtLink>
-        </template>
-
-        <template #internal-cell="{ row }">
-          <UBadge color="neutral" variant="subtle" class="font-normal">
-            {{ row.original.internal ? 'Interne' : 'Externe' }}
-          </UBadge>
-        </template>
-
-        <template #createdAt-cell="{ row }">
-          <span class="text-sm text-[var(--ui-text-muted)]">{{ formatDate(row.original.createdAt) }}</span>
-        </template>
-
-        <template #actions-cell="{ row }">
-          <div class="flex justify-end gap-1">
-            <UTooltip text="Modifier le projet">
-              <UButton
-                variant="ghost"
-                color="neutral"
-                icon="i-lucide-pencil"
-                size="sm"
-                :aria-label="`Éditer ${row.original.title}`"
-                @click="openEdit(row.original)"
-              />
-            </UTooltip>
-            <UTooltip text="Supprimer le projet">
-              <UButton
-                variant="ghost"
-                color="neutral"
-                icon="i-lucide-trash-2"
-                size="sm"
-                :aria-label="`Supprimer ${row.original.title}`"
-                @click="openRemove(row.original)"
-              />
-            </UTooltip>
-          </div>
-        </template>
-      </UTable>
+            <TableCell class="p-4">
+              <NuxtLink
+                :to="`/tuteur/projects/${project.id}`"
+                class="font-medium text-[var(--ui-text)] hover:underline underline-offset-4"
+              >
+                {{ project.title }}
+              </NuxtLink>
+            </TableCell>
+            <TableCell class="p-4">
+              <Badge>
+                {{ project.internal ? 'Interne' : 'Externe' }}
+              </Badge>
+            </TableCell>
+            <TableCell class="p-4">
+              <span class="text-sm text-[var(--ui-text-muted)]">{{ formatDate(project.createdAt) }}</span>
+            </TableCell>
+            <TableCell class="p-4">
+              <div class="flex justify-end gap-1">
+                <Tooltip>
+                  <TooltipTrigger as-child>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      :aria-label="`Éditer ${project.title}`"
+                      @click="openEdit(project)"
+                    >
+                      <Icon name="i-lucide-pencil" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Modifier le projet</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger as-child>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      :aria-label="`Supprimer ${project.title}`"
+                      @click="openRemove(project)"
+                    >
+                      <Icon name="i-lucide-trash-2" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Supprimer le projet</TooltipContent>
+                </Tooltip>
+              </div>
+            </TableCell>
+          </TableRow>
+          <TableEmpty
+            v-if="projects.length === 0"
+            :colspan="4"
+            class="text-[var(--ui-text-muted)]"
+          >
+            Aucun projet pour le moment. Créez-en un pour commencer.
+          </TableEmpty>
+        </TableBody>
+      </Table>
     </div>
 
-    <UModal
-      v-model:open="formOpen"
-      :title="editing ? 'Éditer le projet' : 'Nouveau projet'"
-    >
-      <template #body>
-        <UForm
+    <Dialog v-model:open="formOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>{{ editing ? 'Éditer le projet' : 'Nouveau projet' }}</DialogTitle>
+        </DialogHeader>
+        <Form
           :state="formState"
           :schema="projectCreateSchema"
           class="space-y-4"
           @submit="onFormSubmit"
         >
-          <UFormField label="Titre" name="title" required>
-            <UInput v-model="formState.title" class="w-full" />
-          </UFormField>
+          <FormField label="Titre" name="title" required>
+            <Input v-model="formState.title" />
+          </FormField>
 
-          <UFormField label="Description" name="description">
-            <UTextarea v-model="formState.description" :rows="4" class="w-full" />
-          </UFormField>
+          <FormField label="Description" name="description">
+            <!-- `:rows` n'agit pas sur ce Textarea (il prend la hauteur de son contenu) :
+                 `min-h-*` conserve la hauteur de départ. -->
+            <Textarea v-model="formState.description" :rows="4" class="min-h-24" />
+          </FormField>
 
-          <UFormField name="internal">
-            <UCheckbox v-model="formState.internal" label="Projet interne" />
-          </UFormField>
+          <FormField name="internal">
+            <label class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
+              <Checkbox v-model="formState.internal" />
+              Projet interne
+            </label>
+          </FormField>
 
-          <UAlert
-            v-if="formError"
-            color="error"
-            variant="soft"
-            :title="formError"
-          />
+          <Alert v-if="formError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ formError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton color="neutral" variant="ghost" @click="formOpen = false">
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="formOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" :loading="formPending">
+            </Button>
+            <Button type="submit" :loading="formPending">
               {{ editing ? 'Enregistrer' : 'Créer' }}
-            </UButton>
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
 
-    <UModal v-model:open="removeOpen" title="Supprimer ce projet ?">
-      <template #body>
-        <p class="text-sm text-[var(--ui-text-muted)]">
-          Le projet <span class="font-semibold">{{ pendingRemove?.title }}</span> et
-          toutes ses missions associées seront supprimés. Cette action est
-          irréversible.
-        </p>
+    <Dialog v-model:open="removeOpen">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Supprimer ce projet ?</DialogTitle>
+          <DialogDescription>
+            Le projet <span class="font-semibold">{{ pendingRemove?.title }}</span> et
+            toutes ses missions associées seront supprimés. Cette action est
+            irréversible.
+          </DialogDescription>
+        </DialogHeader>
 
-        <UAlert
-          v-if="removeError"
-          class="mt-4"
-          color="error"
-          variant="soft"
-          :title="removeError"
-        />
+        <Alert v-if="removeError" variant="destructive">
+          <AlertTitle class="line-clamp-none">{{ removeError }}</AlertTitle>
+        </Alert>
 
-        <div class="flex justify-end gap-2 mt-6">
-          <UButton color="neutral" variant="ghost" @click="removeOpen = false">
+        <DialogFooter class="pt-2">
+          <Button variant="ghost" @click="removeOpen = false">
             Annuler
-          </UButton>
-          <UButton color="error" :loading="removePending" @click="confirmRemove">
+          </Button>
+          <Button variant="destructive" :loading="removePending" @click="confirmRemove">
             Supprimer
-          </UButton>
-        </div>
-      </template>
-    </UModal>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { TableColumn } from '@nuxt/ui'
+import { toast } from 'vue-sonner'
 import {
   projectCreateSchema,
   type ProjectCreateInput
@@ -162,8 +187,6 @@ interface ProjectListItem {
   createdBy: { id: string; firstName: string; lastName: string; email: string } | null
 }
 
-const toast = useToast()
-
 const {
   data,
   status,
@@ -172,13 +195,6 @@ const {
 } = await useFetch<ProjectListItem[]>('/api/projects', { default: () => [] })
 
 const projects = computed(() => data.value ?? [])
-
-const columns: TableColumn<ProjectListItem>[] = [
-  { accessorKey: 'title', header: 'Titre' },
-  { accessorKey: 'internal', header: 'Type' },
-  { accessorKey: 'createdAt', header: 'Créé le' },
-  { accessorKey: 'actions', header: '' }
-]
 
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
   day: '2-digit',
@@ -229,10 +245,10 @@ async function onFormSubmit() {
   try {
     if (editing.value) {
       await $fetch(`/api/projects/${editing.value.id}`, { method: 'PUT', body })
-      toast.add({ title: 'Projet mis à jour', color: 'success' })
+      toast.success('Projet mis à jour')
     } else {
       await $fetch('/api/projects', { method: 'POST', body })
-      toast.add({ title: 'Projet créé', color: 'success' })
+      toast.success('Projet créé')
     }
     formOpen.value = false
     await refresh()
@@ -262,7 +278,7 @@ async function confirmRemove() {
     await $fetch(`/api/projects/${pendingRemove.value.id}`, { method: 'DELETE' })
     removeOpen.value = false
     await refresh()
-    toast.add({ title: 'Projet supprimé', color: 'success' })
+    toast.success('Projet supprimé')
   } catch (err: unknown) {
     removeError.value = readErrorMessage(err) ?? 'Impossible de supprimer ce projet.'
   } finally {

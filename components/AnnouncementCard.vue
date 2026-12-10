@@ -40,14 +40,9 @@ const authorName = computed<string | null>(() =>
           {{ title }}
         </h3>
       </div>
-      <UBadge
-        v-if="unread"
-        color="info"
-        variant="subtle"
-        class="font-normal shrink-0"
-      >
+      <Badge v-if="unread" variant="info">
         Nouveau
-      </UBadge>
+      </Badge>
     </div>
 
     <p class="mt-3 whitespace-pre-line text-sm text-[var(--ui-text-toned)]">

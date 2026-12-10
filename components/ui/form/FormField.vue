@@ -47,7 +47,6 @@ provide(FORM_FIELD_KEY, {
 
 <template>
   <Field
-    :data-form-field="name"
     :data-invalid="invalid ? true : undefined"
     :class="cn('gap-2', props.class)"
   >

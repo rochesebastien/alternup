@@ -21,16 +21,15 @@
             <p class="text-sm text-[var(--ui-text-muted)] truncate">{{ user.email }}</p>
           </div>
         </div>
-        <UButton
+        <Button
           v-if="!editing"
-          color="neutral"
           variant="outline"
           size="sm"
-          icon="i-lucide-pencil"
-          label="Modifier"
-          class="shrink-0"
           @click="openEdit"
-        />
+        >
+          <Icon name="i-lucide-pencil" />
+          Modifier
+        </Button>
       </div>
 
       <!-- Lecture -->
@@ -54,21 +53,20 @@
       </dl>
 
       <!-- Édition -->
-      <UForm
+      <Form
         v-else
         :state="profileState"
         :schema="accountProfileUpdateSchema"
-        :validate-on="['blur', 'change']"
         class="space-y-4"
         @submit="onProfileSubmit"
       >
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <UFormField label="Prénom" name="firstName" required>
-            <UInput v-model="profileState.firstName" autocomplete="given-name" class="w-full" />
-          </UFormField>
-          <UFormField label="Nom" name="lastName" required>
-            <UInput v-model="profileState.lastName" autocomplete="family-name" class="w-full" />
-          </UFormField>
+          <FormField label="Prénom" name="firstName" required>
+            <Input v-model="profileState.firstName" autocomplete="given-name" />
+          </FormField>
+          <FormField label="Nom" name="lastName" required>
+            <Input v-model="profileState.lastName" autocomplete="family-name" />
+          </FormField>
         </div>
 
         <p class="text-xs text-[var(--ui-text-muted)]">
@@ -76,25 +74,19 @@
           l'un des deux est incorrect.
         </p>
 
-        <UAlert
-          v-if="profileError"
-          color="error"
-          variant="soft"
-          icon="i-lucide-triangle-alert"
-          :title="profileError"
-        />
+        <Alert v-if="profileError" variant="destructive">
+          <Icon name="i-lucide-triangle-alert" />
+          <AlertTitle class="line-clamp-none">{{ profileError }}</AlertTitle>
+        </Alert>
 
         <div class="flex justify-end gap-2">
-          <UButton color="neutral" variant="ghost" label="Annuler" @click="editing = false" />
-          <UButton
-            type="submit"
-            color="neutral"
-            icon="i-lucide-check"
-            label="Enregistrer"
-            :loading="profilePending"
-          />
+          <Button variant="ghost" @click="editing = false">Annuler</Button>
+          <Button type="submit" :loading="profilePending">
+            <Icon name="i-lucide-check" />
+            Enregistrer
+          </Button>
         </div>
-      </UForm>
+      </Form>
     </section>
 
     <!-- Parcours : réponses au questionnaire de bienvenue (/onboarding) -->
@@ -113,15 +105,10 @@
             }}
           </p>
         </div>
-        <UButton
-          color="neutral"
-          variant="outline"
-          size="sm"
-          :icon="parcours.length ? 'i-lucide-pencil' : 'i-lucide-sparkles'"
-          :label="parcours.length ? 'Modifier' : 'Répondre'"
-          to="/onboarding?again=1"
-          class="shrink-0"
-        />
+        <Button variant="outline" size="sm" to="/onboarding?again=1">
+          <Icon :name="parcours.length ? 'i-lucide-pencil' : 'i-lucide-sparkles'" />
+          {{ parcours.length ? 'Modifier' : 'Répondre' }}
+        </Button>
       </div>
 
       <dl v-if="parcours.length" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
@@ -145,83 +132,68 @@
             pour confirmer le changement.
           </p>
         </div>
-        <UButton
+        <Button
           v-if="!changingPassword"
-          color="neutral"
           variant="outline"
           size="sm"
-          icon="i-lucide-key-round"
-          label="Changer"
-          class="shrink-0"
           @click="openPassword"
-        />
+        >
+          <Icon name="i-lucide-key-round" />
+          Changer
+        </Button>
       </div>
 
-      <UForm
+      <Form
         v-if="changingPassword"
         :state="passwordState"
         :schema="accountPasswordUpdateSchema"
-        :validate-on="['blur', 'change']"
         class="space-y-4"
         @submit="onPasswordSubmit"
       >
-        <UFormField label="Mot de passe actuel" name="currentPassword" required>
-          <UInput
+        <FormField label="Mot de passe actuel" name="currentPassword" required>
+          <Input
             v-model="passwordState.currentPassword"
             type="password"
             autocomplete="current-password"
-            class="w-full"
           />
-        </UFormField>
+        </FormField>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <UFormField label="Nouveau mot de passe" name="newPassword" required>
-            <UInput
+          <FormField label="Nouveau mot de passe" name="newPassword" required>
+            <Input
               v-model="passwordState.newPassword"
               type="password"
               autocomplete="new-password"
-              class="w-full"
             />
-          </UFormField>
-          <UFormField label="Confirmer le nouveau mot de passe" name="confirmPassword" required>
-            <UInput
+          </FormField>
+          <FormField label="Confirmer le nouveau mot de passe" name="confirmPassword" required>
+            <Input
               v-model="passwordState.confirmPassword"
               type="password"
               autocomplete="new-password"
-              class="w-full"
             />
-          </UFormField>
+          </FormField>
         </div>
 
-        <UAlert
-          v-if="passwordError"
-          color="error"
-          variant="soft"
-          icon="i-lucide-triangle-alert"
-          :title="passwordError"
-        />
+        <Alert v-if="passwordError" variant="destructive">
+          <Icon name="i-lucide-triangle-alert" />
+          <AlertTitle class="line-clamp-none">{{ passwordError }}</AlertTitle>
+        </Alert>
 
         <div class="flex justify-end gap-2">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            label="Annuler"
-            @click="changingPassword = false"
-          />
-          <UButton
-            type="submit"
-            color="neutral"
-            icon="i-lucide-check"
-            label="Mettre à jour"
-            :loading="passwordPending"
-          />
+          <Button variant="ghost" @click="changingPassword = false">Annuler</Button>
+          <Button type="submit" :loading="passwordPending">
+            <Icon name="i-lucide-check" />
+            Mettre à jour
+          </Button>
         </div>
-      </UForm>
+      </Form>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { Role } from '~/shared/utils/enums'
 import {
   MIN_PASSWORD_LENGTH,
@@ -231,7 +203,6 @@ import {
 import { onboardingSummary, type OnboardingProfileView } from '~/shared/utils/onboarding'
 
 const { user, fetch: refreshSession } = useUserSession()
-const toast = useToast()
 
 const ROLE_LABELS: Record<string, string> = {
   [Role.Tutor]: 'Tuteur',
@@ -278,7 +249,7 @@ async function onProfileSubmit(): Promise<void> {
     // La session porte le nom affiché dans la navigation : la recharger.
     await refreshSession()
     editing.value = false
-    toast.add({ title: 'Profil mis à jour', color: 'success' })
+    toast.success('Profil mis à jour')
   } catch (err: unknown) {
     profileError.value = readErrorMessage(err) ?? 'Impossible de mettre à jour le profil.'
   } finally {
@@ -315,7 +286,7 @@ async function onPasswordSubmit(): Promise<void> {
     await $fetch('/api/account/password', { method: 'PUT', body: { ...passwordState } })
     resetPassword()
     changingPassword.value = false
-    toast.add({ title: 'Mot de passe mis à jour', color: 'success' })
+    toast.success('Mot de passe mis à jour')
   } catch (err: unknown) {
     passwordError.value = readErrorMessage(err) ?? 'Impossible de changer le mot de passe.'
   } finally {

@@ -6,9 +6,10 @@
       <p class="mt-2 text-sm text-[var(--ui-text-muted)]">
         Vous n'avez pas les droits nécessaires pour consulter cette page.
       </p>
-      <UButton class="mt-6" color="neutral" icon="i-lucide-arrow-left" to="/">
+      <Button class="mt-6" to="/">
+        <Icon name="i-lucide-arrow-left" />
         Retour à l'accueil
-      </UButton>
+      </Button>
     </div>
   </div>
 </template>

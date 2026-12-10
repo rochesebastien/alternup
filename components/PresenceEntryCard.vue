@@ -46,16 +46,16 @@ const isRevised = computed(() => props.entry.revisionCount > 1)
         <p class="text-sm font-semibold text-[var(--ui-text)] first-letter:uppercase">
           {{ dayLabel }}
         </p>
-        <UBadge v-if="showStudent && entry.student" color="neutral" variant="soft" class="font-normal">
+        <Badge v-if="showStudent && entry.student">
           {{ entry.student.firstName }} {{ entry.student.lastName }}
-        </UBadge>
-        <UBadge color="neutral" variant="subtle" class="font-normal gap-1">
-          <Icon :name="presenceKindIcon(entry.kind)" class="size-3.5" />
+        </Badge>
+        <Badge>
+          <Icon :name="presenceKindIcon(entry.kind)" />
           {{ presenceKindShortLabel(entry.kind) }}
-        </UBadge>
-        <UBadge v-if="showHistory && isRevised" color="warning" variant="subtle" class="font-normal">
+        </Badge>
+        <Badge v-if="showHistory && isRevised" variant="warning">
           Modifié
-        </UBadge>
+        </Badge>
       </div>
       <p class="text-sm text-[var(--ui-text-muted)] flex items-center gap-1.5">
         <Icon name="i-lucide-clock" class="size-3.5 shrink-0" />
@@ -67,35 +67,35 @@ const isRevised = computed(() => props.entry.revisionCount > 1)
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <UBadge v-if="countsAsWorked(entry.kind)" color="neutral" variant="subtle" class="font-normal">
+      <Badge v-if="countsAsWorked(entry.kind)">
         {{ durationLabel }}
-      </UBadge>
-      <UButton
+      </Badge>
+      <Button
         v-if="showHistory"
-        color="neutral"
         variant="ghost"
-        size="sm"
-        icon="i-lucide-history"
+        size="icon-sm"
         :aria-label="`Voir l'historique du pointage du ${dayLabel}`"
         @click="emit('history', entry)"
-      />
+      >
+        <Icon name="i-lucide-history" />
+      </Button>
       <template v-if="canEdit">
-        <UButton
-          color="neutral"
+        <Button
           variant="ghost"
-          size="sm"
-          icon="i-lucide-pencil"
+          size="icon-sm"
           :aria-label="`Modifier le pointage du ${dayLabel}`"
           @click="emit('edit', entry)"
-        />
-        <UButton
-          color="neutral"
+        >
+          <Icon name="i-lucide-pencil" />
+        </Button>
+        <Button
           variant="ghost"
-          size="sm"
-          icon="i-lucide-trash-2"
+          size="icon-sm"
           :aria-label="`Supprimer le pointage du ${dayLabel}`"
           @click="emit('remove', entry)"
-        />
+        >
+          <Icon name="i-lucide-trash-2" />
+        </Button>
       </template>
     </div>
   </div>

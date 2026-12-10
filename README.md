@@ -41,7 +41,7 @@ Déploiement cible : **Dokploy**.
 | Framework | **Nuxt 4.4** (SSR) + **Vue 3.5** + `vue-router` 5 |
 | Langage | **TypeScript 6** (`strict`), typecheck via `vue-tsc` |
 | Runtime | **Node ≥ 22** |
-| UI | **Nuxt UI 4** + **Tailwind CSS 4** (config CSS-first dans `assets/css/main.css`) |
+| UI | **shadcn-vue** (sources dans `components/ui/`, Reka UI) + **Tailwind CSS 4** (config CSS-first dans `assets/css/main.css`) |
 | Icônes / police | `@nuxt/icon` + `@iconify-json/lucide`, **Stack Sans**, **Geist Pixel Circle** et **Geist Mono** self-hostées (`public/fonts/`) — aucun fetch réseau au runtime |
 | Images | `@nuxt/image` (provider `ipx`) |
 | État | **Pinia**, **VueUse** |
@@ -59,13 +59,15 @@ Déploiement cible : **Dokploy**.
 ```
 alternup/
 ├── app.vue                # Racine minimale : choisit le layout selon le préfixe de route
-├── app.config.ts          # Config Nuxt UI (thème, toasts)
+├── components.json        # Config de la CLI shadcn-vue (ajout de composants dans components/ui/)
 ├── layouts/               # public.vue, tuteur.vue, alternant.vue, default.vue (shells + nav)
 ├── pages/
 │   ├── tuteur/            # Espace tuteur (dashboard, alternants, projects, calendar…)
 │   ├── alternant/         # Espace apprenant (dashboard, missions, courses, offres…)
 │   └── …                  # Pages publiques (index, login…) et communes (account, notifications)
 ├── components/            # Composants Vue (à plat — cf. note ci-dessous)
+│   └── ui/                # Composants shadcn-vue (sources du dépôt : Button, Dialog, Form…)
+├── lib/utils.ts           # `cn`, fusion de classes Tailwind (convention shadcn-vue)
 ├── composables/           # useLearnerFocus, useNotificationCountState
 ├── middleware/            # auth.global.ts, space.global.ts (garde d'espace), legacy-redirect.global.ts
 ├── plugins/               # gsap.client.ts, zod-locale.ts

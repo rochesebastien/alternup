@@ -5,19 +5,17 @@
       subtitle="Vos rapports de période et leur suivi."
     >
       <template #actions>
-        <UButton color="neutral" icon="i-lucide-plus" @click="openCreate">
+        <Button @click="openCreate">
+          <Icon name="i-lucide-plus" />
           Nouveau rapport
-        </UButton>
+        </Button>
       </template>
     </PageHeader>
 
-    <UAlert
-      v-if="error"
-      color="error"
-      variant="soft"
-      title="Erreur de chargement"
-      :description="error.message"
-    />
+    <Alert v-if="error" variant="destructive">
+      <AlertTitle>Erreur de chargement</AlertTitle>
+      <AlertDescription>{{ error.message }}</AlertDescription>
+    </Alert>
 
     <div
       v-if="status === 'pending'"
@@ -54,61 +52,62 @@
       </li>
     </ul>
 
-    <UModal v-model:open="formOpen" title="Nouveau rapport d'étape">
-      <template #body>
-        <UForm
+    <Dialog v-model:open="formOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Nouveau rapport d'étape</DialogTitle>
+        </DialogHeader>
+        <Form
           :state="formState"
           :schema="reportCreateSchema"
           class="space-y-4"
           @submit="onCreateSubmit"
         >
-          <UFormField label="Titre" name="title" required>
-            <UInput v-model="formState.title" class="w-full" />
-          </UFormField>
+          <FormField label="Titre" name="title" required>
+            <Input v-model="formState.title" />
+          </FormField>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <UFormField label="Début de période" name="periodStart" required>
-              <UInput v-model="formState.periodStart" type="date" class="w-full" />
-            </UFormField>
-            <UFormField label="Fin de période" name="periodEnd" required>
-              <UInput v-model="formState.periodEnd" type="date" class="w-full" />
-            </UFormField>
+            <FormField label="Début de période" name="periodStart" required>
+              <Input v-model="formState.periodStart" type="date" />
+            </FormField>
+            <FormField label="Fin de période" name="periodEnd" required>
+              <Input v-model="formState.periodEnd" type="date" />
+            </FormField>
           </div>
 
-          <UFormField label="Activités réalisées" name="body" required>
-            <UTextarea v-model="formState.body" :rows="5" class="w-full" />
-          </UFormField>
+          <FormField label="Activités réalisées" name="body" required>
+            <Textarea v-model="formState.body" :rows="5" />
+          </FormField>
 
-          <UFormField label="Difficultés rencontrées (optionnel)" name="difficulties">
-            <UTextarea v-model="formState.difficulties" :rows="3" class="w-full" />
-          </UFormField>
+          <FormField label="Difficultés rencontrées (optionnel)" name="difficulties">
+            <Textarea v-model="formState.difficulties" :rows="3" />
+          </FormField>
 
-          <UFormField label="Apprentissages (optionnel)" name="learnings">
-            <UTextarea v-model="formState.learnings" :rows="3" class="w-full" />
-          </UFormField>
+          <FormField label="Apprentissages (optionnel)" name="learnings">
+            <Textarea v-model="formState.learnings" :rows="3" />
+          </FormField>
 
-          <UAlert
-            v-if="formError"
-            color="error"
-            variant="soft"
-            :title="formError"
-          />
+          <Alert v-if="formError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ formError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton color="neutral" variant="ghost" @click="formOpen = false">
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="formOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" :loading="formPending">
+            </Button>
+            <Button type="submit" :loading="formPending">
               Créer
-            </UButton>
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import {
   reportCreateSchema,
   type ReportCreateInput
@@ -131,8 +130,6 @@ interface ProgressReportItem {
   createdAt: string
   updatedAt: string
 }
-
-const toast = useToast()
 
 const { data, status, error, refresh } = await useFetch<ProgressReportItem[]>(
   '/api/progress-reports',
@@ -201,7 +198,7 @@ async function onCreateSubmit() {
     await $fetch('/api/progress-reports', { method: 'POST', body })
     formOpen.value = false
     await refresh()
-    toast.add({ title: 'Rapport créé', color: 'success' })
+    toast.success('Rapport créé')
   } catch (err: unknown) {
     formError.value = readErrorMessage(err) ?? 'Impossible de créer le rapport.'
   } finally {

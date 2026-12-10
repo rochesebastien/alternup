@@ -133,9 +133,10 @@ async function onComposeSubmit(): Promise<void> {
       subtitle="Diffusez des consignes à vos alternants."
     >
       <template #actions>
-        <UButton color="neutral" icon="i-lucide-plus" @click="openCompose">
+        <Button @click="openCompose">
+          <Icon name="i-lucide-plus" />
           Nouvelle annonce
-        </UButton>
+        </Button>
       </template>
     </PageHeader>
 
@@ -158,62 +159,54 @@ async function onComposeSubmit(): Promise<void> {
       />
     </div>
 
-    <UModal v-model:open="composeOpen" title="Nouvelle annonce">
-      <template #body>
-        <UForm
+    <Dialog v-model:open="composeOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Nouvelle annonce</DialogTitle>
+        </DialogHeader>
+        <Form
           :state="composeState"
           :schema="announcementCreateSchema"
           class="space-y-4"
           @submit="onComposeSubmit"
         >
-          <UFormField label="Titre" name="title" required>
-            <UInput v-model="composeState.title" class="w-full" />
-          </UFormField>
+          <FormField label="Titre" name="title" required>
+            <Input v-model="composeState.title" />
+          </FormField>
 
-          <UFormField label="Contenu" name="body" required>
-            <UTextarea
-              v-model="composeState.body"
-              :rows="6"
-              class="w-full"
-            />
-          </UFormField>
+          <FormField label="Contenu" name="body" required>
+            <Textarea v-model="composeState.body" :rows="6" />
+          </FormField>
 
-          <UFormField label="Destinataires" name="recipientIds" required>
-            <USelectMenu
+          <FormField label="Destinataires" name="recipientIds" required>
+            <SearchSelect
               v-model="composeState.recipientIds"
               multiple
-              value-key="value"
               :items="learnerItems"
               placeholder="Sélectionner des alternants…"
-              class="w-full"
             />
-          </UFormField>
+          </FormField>
 
-          <UFormField name="pinned">
-            <UCheckbox v-model="composeState.pinned" label="Épingler l'annonce" />
-          </UFormField>
+          <FormField name="pinned">
+            <label class="flex items-center gap-2 text-sm font-medium">
+              <Checkbox v-model="composeState.pinned" /> Épingler l'annonce
+            </label>
+          </FormField>
 
-          <UAlert
-            v-if="composeError"
-            color="error"
-            variant="soft"
-            :title="composeError"
-          />
+          <Alert v-if="composeError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ composeError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              @click="composeOpen = false"
-            >
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="composeOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" :loading="composePending">
+            </Button>
+            <Button type="submit" :loading="composePending">
               Publier
-            </UButton>
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

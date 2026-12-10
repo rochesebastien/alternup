@@ -59,6 +59,11 @@ ronds, cartes à ~10 px de rayon, titres en deux tons `.h-mute`). Ne pas rendre 
 élément rond, ni encadrer de traits un groupe de boutons-icônes. Le jaune de marque n'est
 **jamais une couleur de texte** (illisible sur fond clair) : aplat à texte noir ou trait.
 
+Les composants d'interface sont ceux de **shadcn-vue** : leurs sources vivent dans
+`components/ui/` (importées sans préfixe : `<Button>`, `<Dialog>`, `<FormField>`…) et sont
+accordées à cette charte. Variantes, formulaires, toasts et jetons de couleur : section
+« Composants d'interface » de `docs/design.md`.
+
 ## Stack technique
 
 | Domaine | Choix |
@@ -66,7 +71,7 @@ ronds, cartes à ~10 px de rayon, titres en deux tons `.h-mute`). Ne pas rendre 
 | Framework | **Nuxt 4.4** (SSR) + **Vue 3.5** + `vue-router` 5 |
 | Langage | **TypeScript 6**, `strict: true` (typecheck via `vue-tsc`, pas au build Nuxt) |
 | Runtime | **Node ≥ 22** |
-| UI | **Nuxt UI 4** + **Tailwind CSS 4** (config CSS-first dans `assets/css/main.css`) |
+| UI | **shadcn-vue** (sources dans `components/ui/`, Reka UI) + **Tailwind CSS 4** (config CSS-first dans `assets/css/main.css`) |
 | Icônes | `@nuxt/icon` + collection locale `@iconify-json/lucide` (aucun fetch runtime) |
 | Polices | **Stack Sans** (Text / Headline / Notch), **Geist Pixel Circle**, **Geist Mono** — woff2 dans `public/fonts/`, déclarées dans `main.css` (`ui: { fonts: false }`) |
 | Images | `@nuxt/image`, provider `ipx` |
@@ -96,7 +101,13 @@ Ces règles viennent d'incidents réels — le détail et la cause racine sont d
 - **Jamais de `$fetch` nu** dans un appel qui peut s'exécuter au SSR (setup, `watch`
   immediate) : utiliser `useFetch` ou `useRequestFetch()`, sinon les cookies ne sont pas
   transmis et la route protégée répond 401.
-- **Pas de `UAuthForm`** : `UForm` + `UFormField` + `UInput` avec `v-model` explicite.
+- **Formulaires** : `Form` + `FormField` (`components/ui/form`) avec `v-model` explicite sur
+  chaque champ et un schéma Zod ; jamais de composant qui porte son propre état de formulaire.
+- **Un `<Button>` ne soumet un formulaire que s'il porte `type="submit"`** (défaut :
+  `type="button"`).
+- **`components/ui/` est du code du dépôt** (shadcn-vue) : on l'ajoute avec la CLI
+  (`npx shadcn-vue@latest add <nom>`) puis on l'accorde à `docs/design.md` ; ne pas
+  réintroduire de bibliothèque de composants à thème global.
 - **`z.guid()`** pour valider un ID en entrée d'API, pas `z.uuid()` (strict RFC 9562).
 - **Un seul nom de paramètre par segment d'URL Nitro** dans un même dossier
   (`[id]` partout, ou sous-dossier explicite type `token/[token]`).

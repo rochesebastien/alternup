@@ -89,14 +89,9 @@ function statusLabel(status: string): string {
         {{ item.body }}
       </p>
 
-      <UBadge
-        v-if="item.status"
-        color="neutral"
-        variant="subtle"
-        class="font-normal mt-1"
-      >
+      <Badge v-if="item.status" class="mt-1">
         {{ statusLabel(item.status) }}
-      </UBadge>
+      </Badge>
     </li>
   </ol>
 </template>

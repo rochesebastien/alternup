@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import type { AttendanceStatus } from '~/shared/utils/enums'
 import {
   DEFAULT_PRESENCE_KIND,
@@ -19,7 +20,6 @@ import {
 } from '~/shared/utils/presence-entries'
 
 const { user } = useUserSession()
-const toast = useToast()
 
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' })
 const timeFormatter = new Intl.DateTimeFormat('fr-FR', {
@@ -154,7 +154,7 @@ async function submitDay(): Promise<void> {
     formOpen.value = false
     editingId.value = null
     await refreshEntries()
-    toast.add({ title: 'Journée pointée', color: 'success' })
+    toast.success('Journée pointée')
   } catch (err: unknown) {
     formError.value = readErrorMessage(err) ?? 'Impossible d\'enregistrer ce pointage.'
   } finally {
@@ -180,12 +180,9 @@ async function confirmRemove(): Promise<void> {
     removeOpen.value = false
     removeTarget.value = null
     await refreshEntries()
-    toast.add({ title: 'Pointage supprimé', color: 'success' })
+    toast.success('Pointage supprimé')
   } catch (err: unknown) {
-    toast.add({
-      title: readErrorMessage(err) ?? 'Impossible de supprimer ce pointage.',
-      color: 'error'
-    })
+    toast.error(readErrorMessage(err) ?? 'Impossible de supprimer ce pointage.')
   } finally {
     removePending.value = false
   }
@@ -253,13 +250,12 @@ const learnerRate = computed<string>(() => {
             {{ todayLabel }}
           </p>
         </div>
-        <UBadge
-          :color="todayEntry ? 'success' : 'neutral'"
-          variant="subtle"
+        <Badge
+          :variant="todayEntry ? 'success' : 'secondary'"
           class="font-normal shrink-0"
         >
           {{ todayEntry ? 'Journée pointée' : 'Pas encore pointé' }}
-        </UBadge>
+        </Badge>
       </div>
 
       <!-- État pointé -->
@@ -283,22 +279,22 @@ const learnerRate = computed<string>(() => {
           </p>
         </div>
         <div v-if="!todayEntry.locked" class="flex items-center gap-2 shrink-0">
-          <UButton
-            color="neutral"
+          <Button
             variant="outline"
             size="sm"
-            icon="i-lucide-pencil"
-            label="Modifier"
             @click="openEdit(todayEntry)"
-          />
-          <UButton
-            color="neutral"
+          >
+            <Icon name="i-lucide-pencil" />
+            Modifier
+          </Button>
+          <Button
             variant="ghost"
             size="sm"
-            icon="i-lucide-trash-2"
-            label="Annuler"
             @click="askRemove(todayEntry)"
-          />
+          >
+            <Icon name="i-lucide-trash-2" />
+            Annuler
+          </Button>
         </div>
         <p v-else class="text-xs text-[var(--ui-text-dimmed)] flex items-center gap-1.5 shrink-0">
           <Icon name="i-lucide-lock" class="size-4 shrink-0" />
@@ -314,39 +310,38 @@ const learnerRate = computed<string>(() => {
         <p class="text-sm text-[var(--ui-text-muted)]">
           Déclarez votre présence du jour : heure d'arrivée et heure de départ.
         </p>
-        <UButton
-          color="neutral"
-          icon="i-lucide-clock"
-          label="Je suis là aujourd'hui"
+        <Button
           class="shrink-0"
           @click="openCheckIn"
-        />
+        >
+          <Icon name="i-lucide-clock" />
+          Je suis là aujourd'hui
+        </Button>
       </div>
 
       <!-- Formulaire -->
-      <UForm
+      <Form
         v-else
         :state="dayForm"
         :schema="presenceEntryDaySchema"
-        :validate-on="['blur', 'change']"
         class="space-y-4"
         @submit="submitDay"
       >
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <UFormField label="Jour" name="date" required>
-            <UInput v-model="dayForm.date" type="date" class="w-full" />
-          </UFormField>
-          <UFormField label="Arrivée" name="startTime" required>
-            <UInput v-model="dayForm.startTime" type="time" class="w-full" />
-          </UFormField>
-          <UFormField label="Départ" name="endTime" required>
-            <UInput v-model="dayForm.endTime" type="time" class="w-full" />
-          </UFormField>
+          <FormField label="Jour" name="date" required>
+            <Input v-model="dayForm.date" type="date" />
+          </FormField>
+          <FormField label="Arrivée" name="startTime" required>
+            <Input v-model="dayForm.startTime" type="time" />
+          </FormField>
+          <FormField label="Départ" name="endTime" required>
+            <Input v-model="dayForm.endTime" type="time" />
+          </FormField>
         </div>
 
-        <UFormField label="Type de journée" name="kind" required>
+        <FormField label="Type de journée" name="kind" required>
           <PresenceKindPicker v-model="dayForm.kind" />
-        </UFormField>
+        </FormField>
 
         <div class="flex items-center justify-between gap-4 flex-wrap">
           <p class="text-sm text-[var(--ui-text-muted)]">
@@ -358,25 +353,21 @@ const learnerRate = computed<string>(() => {
             </template>
           </p>
           <div class="flex items-center gap-2">
-            <UButton color="neutral" variant="ghost" label="Annuler" @click="formOpen = false" />
-            <UButton
-              type="submit"
-              color="neutral"
-              icon="i-lucide-check"
-              :label="editingId ? 'Mettre à jour' : 'Pointer'"
-              :loading="formPending"
-            />
+            <Button variant="ghost" @click="formOpen = false">
+              Annuler
+            </Button>
+            <Button type="submit" :loading="formPending">
+              <Icon name="i-lucide-check" />
+              {{ editingId ? 'Mettre à jour' : 'Pointer' }}
+            </Button>
           </div>
         </div>
 
-        <UAlert
-          v-if="formError"
-          color="error"
-          variant="soft"
-          icon="i-lucide-triangle-alert"
-          :title="formError"
-        />
-      </UForm>
+        <Alert v-if="formError" variant="destructive">
+          <Icon name="i-lucide-triangle-alert" />
+          <AlertTitle class="line-clamp-none">{{ formError }}</AlertTitle>
+        </Alert>
+      </Form>
     </section>
 
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -433,24 +424,28 @@ const learnerRate = computed<string>(() => {
     </section>
 
     <!-- Confirmation de suppression -->
-    <UModal v-model:open="removeOpen" title="Supprimer ce pointage ?">
-      <template #body>
-        <p class="text-sm text-[var(--ui-text-muted)]">
-          La journée déclarée sera définitivement retirée du suivi.
-        </p>
-      </template>
-      <template #footer>
-        <div class="flex justify-end gap-2 w-full">
-          <UButton color="neutral" variant="ghost" label="Annuler" @click="removeOpen = false" />
-          <UButton
-            color="error"
-            icon="i-lucide-trash-2"
-            label="Supprimer"
+    <Dialog v-model:open="removeOpen">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Supprimer ce pointage ?</DialogTitle>
+          <DialogDescription>
+            La journée déclarée sera définitivement retirée du suivi.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="ghost" @click="removeOpen = false">
+            Annuler
+          </Button>
+          <Button
+            variant="destructive"
             :loading="removePending"
             @click="confirmRemove"
-          />
-        </div>
-      </template>
-    </UModal>
+          >
+            <Icon name="i-lucide-trash-2" />
+            Supprimer
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

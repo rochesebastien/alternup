@@ -6,31 +6,33 @@
     >
       <template #actions>
         <div class="flex items-center gap-2">
-          <UTabs
-            v-model="viewMode"
-            :items="viewTabs"
-            :content="false"
-            size="xs"
-            color="neutral"
-            aria-label="Mode d'affichage"
-          />
-          <UButton color="neutral" variant="outline" icon="i-lucide-user-plus" @click="openAdd">
-            Attribution
-          </UButton>
-          <UButton color="neutral" icon="i-lucide-plus" @click="openInvite">
-            Ajouter
-          </UButton>
+          <Tabs :model-value="viewMode" @update:model-value="viewMode = $event as ViewMode">
+            <TabsList class="h-8" aria-label="Mode d'affichage">
+              <TabsTrigger
+                v-for="tab in viewTabs"
+                :key="tab.value"
+                :value="tab.value"
+                :aria-label="tab.label"
+                class="px-3 text-xs"
+              >
+                <Icon :name="tab.icon" />
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Button variant="outline" @click="openAdd">
+            <Icon name="i-lucide-user-plus" /> Attribution
+          </Button>
+          <Button @click="openInvite">
+            <Icon name="i-lucide-plus" /> Ajouter
+          </Button>
         </div>
       </template>
     </PageHeader>
 
-    <UAlert
-      v-if="error"
-      color="error"
-      variant="soft"
-      :title="error.statusMessage ?? 'Erreur de chargement'"
-      :description="errorDetail(error)"
-    />
+    <Alert v-if="error" variant="destructive">
+      <AlertTitle class="line-clamp-none">{{ error.statusMessage ?? 'Erreur de chargement' }}</AlertTitle>
+      <AlertDescription v-if="errorDetail(error)">{{ errorDetail(error) }}</AlertDescription>
+    </Alert>
 
     <!-- Vue cards (par défaut) : adaptée aux petits effectifs d'un tuteur. -->
     <div v-if="viewMode === 'cards'">
@@ -64,23 +66,26 @@
                 <p class="text-sm text-[var(--ui-text-muted)] truncate">{{ learner.email }}</p>
               </div>
             </div>
-            <UTooltip text="Retirer de mon suivi">
-              <UButton
-                color="neutral"
-                variant="ghost"
-                icon="i-lucide-trash-2"
-                size="sm"
-                :aria-label="`Retirer ${learner.firstName} ${learner.lastName}`"
-                @click="openRemove(learner)"
-              />
-            </UTooltip>
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  :aria-label="`Retirer ${learner.firstName} ${learner.lastName}`"
+                  @click="openRemove(learner)"
+                >
+                  <Icon name="i-lucide-trash-2" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Retirer de mon suivi</TooltipContent>
+            </Tooltip>
           </div>
 
           <div class="flex items-center justify-between gap-2 mt-auto">
             <div class="flex items-center gap-2">
-              <UBadge color="neutral" variant="subtle" class="font-normal">
+              <Badge>
                 {{ learner.role }}
-              </UBadge>
+              </Badge>
               <RiskBadge
                 v-if="riskOf(learner.id)"
                 :level="riskOf(learner.id)!.level"
@@ -97,56 +102,72 @@
 
     <!-- Vue tableau -->
     <div v-else class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] overflow-hidden">
-      <!-- `tbody` : survol de ligne (corps uniquement, pas l'en-tête) pour
-           relier visuellement une personne à ses actions de fin de ligne. -->
-      <UTable
-        :columns="columns"
-        :data="learners"
-        :loading="status === 'pending'"
-        empty="Aucun alternant sous votre responsabilité pour le moment."
-        :ui="{ tbody: '[&>tr]:transition-colors [&>tr]:hover:bg-[var(--ui-bg-muted)]' }"
-      >
-        <template #fullName-cell="{ row }">
-          <NuxtLink
-            :to="`/tuteur/alternants/${row.original.id}`"
-            class="font-medium text-[var(--ui-text)] hover:underline underline-offset-4"
-          >
-            {{ row.original.firstName }} {{ row.original.lastName }}
-          </NuxtLink>
-        </template>
-
-        <template #role-cell="{ row }">
-          <UBadge color="neutral" variant="subtle" class="font-normal">
-            {{ row.original.role }}
-          </UBadge>
-        </template>
-
-        <template #risk-cell="{ row }">
-          <RiskBadge
-            v-if="riskOf(row.original.id)"
-            :level="riskOf(row.original.id)!.level"
-            :score="riskOf(row.original.id)!.score"
-          />
-          <span v-else class="text-sm text-[var(--ui-text-muted)]">-</span>
-        </template>
-
-        <template #addedAt-cell="{ row }">
-          <span class="text-sm text-[var(--ui-text-muted)]">{{ formatDate(row.original.addedAt) }}</span>
-        </template>
-
-        <template #actions-cell="{ row }">
-          <UTooltip text="Retirer de mon suivi">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              icon="i-lucide-trash-2"
-              size="sm"
-              :aria-label="`Retirer ${row.original.firstName} ${row.original.lastName}`"
-              @click="openRemove(row.original)"
-            />
-          </UTooltip>
-        </template>
-      </UTable>
+      <Table>
+        <!-- Chargement : filet animé sous l'en-tête, la liste reste affichée. -->
+        <TableHeader
+          :class="status === 'pending' && 'relative after:absolute after:inset-x-0 after:bottom-0 after:h-px after:animate-pulse after:bg-[var(--ui-primary)]'"
+        >
+          <TableRow class="border-[var(--ui-border-accented)] hover:bg-transparent">
+            <TableHead class="h-11 px-4">Nom</TableHead>
+            <TableHead class="h-11 px-4">Email</TableHead>
+            <TableHead class="h-11 px-4">Rôle</TableHead>
+            <TableHead class="h-11 px-4">Risque</TableHead>
+            <TableHead class="h-11 px-4">Ajouté le</TableHead>
+            <TableHead class="h-11 px-4" />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <!-- Survol de ligne (celui de `TableRow`, neutralisé sur l'en-tête) pour
+               relier visuellement une personne à ses actions de fin de ligne. -->
+          <TableRow v-for="learner in learners" :key="learner.id">
+            <TableCell class="p-4">
+              <NuxtLink
+                :to="`/tuteur/alternants/${learner.id}`"
+                class="font-medium text-[var(--ui-text)] hover:underline underline-offset-4"
+              >
+                {{ learner.firstName }} {{ learner.lastName }}
+              </NuxtLink>
+            </TableCell>
+            <TableCell class="p-4 text-[var(--ui-text-muted)]">
+              {{ learner.email }}
+            </TableCell>
+            <TableCell class="p-4">
+              <Badge>
+                {{ learner.role }}
+              </Badge>
+            </TableCell>
+            <TableCell class="p-4">
+              <RiskBadge
+                v-if="riskOf(learner.id)"
+                :level="riskOf(learner.id)!.level"
+                :score="riskOf(learner.id)!.score"
+              />
+              <span v-else class="text-sm text-[var(--ui-text-muted)]">-</span>
+            </TableCell>
+            <TableCell class="p-4">
+              <span class="text-sm text-[var(--ui-text-muted)]">{{ formatDate(learner.addedAt) }}</span>
+            </TableCell>
+            <TableCell class="p-4">
+              <Tooltip>
+                <TooltipTrigger as-child>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    :aria-label="`Retirer ${learner.firstName} ${learner.lastName}`"
+                    @click="openRemove(learner)"
+                  >
+                    <Icon name="i-lucide-trash-2" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Retirer de mon suivi</TooltipContent>
+              </Tooltip>
+            </TableCell>
+          </TableRow>
+          <TableEmpty v-if="learners.length === 0" :colspan="6" class="text-muted-foreground">
+            Aucun alternant sous votre responsabilité pour le moment.
+          </TableEmpty>
+        </TableBody>
+      </Table>
     </div>
 
     <!-- Suivi des invitations : qui a accepté, qui est en attente, qui a expiré. -->
@@ -168,173 +189,178 @@
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
-            <UBadge
-              v-if="statusOf(inv) === 'accepted'"
-              color="success"
-              variant="soft"
-              icon="i-lucide-user-check"
-            >
+            <Badge v-if="statusOf(inv) === 'accepted'" variant="success">
+              <Icon name="i-lucide-user-check" />
               Acceptée le {{ formatDate(inv.acceptedAt!) }}
-            </UBadge>
-            <UBadge
-              v-else-if="statusOf(inv) === 'pending'"
-              color="warning"
-              variant="soft"
-              icon="i-lucide-clock"
-            >
+            </Badge>
+            <Badge v-else-if="statusOf(inv) === 'pending'" variant="warning">
+              <Icon name="i-lucide-clock" />
               En attente — expire le {{ formatDate(inv.expiresAt) }}
-            </UBadge>
-            <UBadge v-else color="neutral" variant="soft" icon="i-lucide-clock-alert">
+            </Badge>
+            <Badge v-else>
+              <Icon name="i-lucide-clock-alert" />
               Expirée
-            </UBadge>
+            </Badge>
 
-            <UTooltip v-if="statusOf(inv) === 'pending'" text="Copier le lien">
-              <UButton
-                color="neutral"
-                variant="ghost"
-                icon="i-lucide-copy"
-                size="sm"
-                :aria-label="`Copier le lien d'invitation de ${inv.email}`"
-                @click="copyLink(inv.inviteUrl)"
-              />
-            </UTooltip>
-            <UTooltip :text="statusOf(inv) === 'pending' ? 'Révoquer le lien' : 'Supprimer du suivi'">
-              <UButton
-                color="neutral"
-                variant="ghost"
-                icon="i-lucide-x"
-                size="sm"
-                :aria-label="`Supprimer l'invitation de ${inv.email}`"
-                @click="deleteInvitation(inv)"
-              />
-            </UTooltip>
+            <Tooltip v-if="statusOf(inv) === 'pending'">
+              <TooltipTrigger as-child>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  :aria-label="`Copier le lien d'invitation de ${inv.email}`"
+                  @click="copyLink(inv.inviteUrl)"
+                >
+                  <Icon name="i-lucide-copy" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Copier le lien</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  :aria-label="`Supprimer l'invitation de ${inv.email}`"
+                  @click="deleteInvitation(inv)"
+                >
+                  <Icon name="i-lucide-x" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {{ statusOf(inv) === 'pending' ? 'Révoquer le lien' : 'Supprimer du suivi' }}
+              </TooltipContent>
+            </Tooltip>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Attribution : rattacher un compte apprenant existant à son réseau. -->
-    <UModal v-model:open="addOpen" title="Attribuer un alternant ou stagiaire">
-      <template #body>
-        <UForm
+    <Dialog v-model:open="addOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Attribuer un alternant ou stagiaire</DialogTitle>
+        </DialogHeader>
+        <Form
           :state="addState"
           :schema="addLearnerSchema"
           class="space-y-4"
           @submit="onAddSubmit"
         >
-          <UFormField label="Alternant ou stagiaire" name="userId" required>
-            <USelectMenu
+          <FormField label="Alternant ou stagiaire" name="userId" required>
+            <!-- La recherche porte sur le nom et l'email (libellé + description). -->
+            <SearchSelect
               v-model="addState.userId"
-              value-key="value"
               :items="availableItems"
               :loading="availableStatus === 'pending'"
-              :filter-fields="['label', 'description']"
-              :search-input="{ placeholder: 'Rechercher un nom ou un email…' }"
+              search-placeholder="Rechercher un nom ou un email…"
               placeholder="Sélectionner une personne…"
-              class="w-full"
-            >
-              <template #empty="{ searchTerm }">
-                {{
-                  searchTerm
-                    ? 'Aucun résultat pour cette recherche'
-                    : 'Aucun alternant ou stagiaire disponible'
-                }}
-              </template>
-            </USelectMenu>
-          </UFormField>
+              :empty-text="availableItems.length
+                ? 'Aucun résultat pour cette recherche'
+                : 'Aucun alternant ou stagiaire disponible'"
+            />
+          </FormField>
 
           <p class="text-xs text-[var(--ui-text-muted)]">
             Seuls les comptes existants avec le rôle Alternant ou Stagiaire, pas encore
             sous votre responsabilité, sont proposés.
           </p>
 
-          <UAlert
-            v-if="addError"
-            color="error"
-            variant="soft"
-            :title="addError"
-          />
+          <Alert v-if="addError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ addError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton color="neutral" variant="ghost" @click="addOpen = false">
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="addOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" :loading="addPending">
+            </Button>
+            <Button type="submit" :loading="addPending">
               Attribuer
-            </UButton>
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
 
     <!-- Ajouter : onboarding par invitation — un lien d'inscription est envoyé
          par email, le compte créé est rattaché automatiquement au tuteur. -->
-    <UModal v-model:open="inviteOpen" title="Inviter un alternant ou stagiaire">
-      <template #body>
+    <Dialog v-model:open="inviteOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Inviter un alternant ou stagiaire</DialogTitle>
+        </DialogHeader>
         <div v-if="inviteResult" class="space-y-4">
-          <UAlert
-            color="success"
-            variant="soft"
-            icon="i-lucide-link"
-            :title="`Lien d'invitation généré pour ${inviteResult.email}`"
-            description="Transmettez ce lien à la personne : il est valable 7 jours. La section « Invitations » vous indiquera quand elle l'aura accepté."
-          />
+          <Alert variant="success">
+            <Icon name="i-lucide-link" />
+            <AlertTitle class="line-clamp-none">Lien d'invitation généré pour {{ inviteResult.email }}</AlertTitle>
+            <AlertDescription>
+              Transmettez ce lien à la personne : il est valable 7 jours. La section « Invitations » vous indiquera quand elle l'aura accepté.
+            </AlertDescription>
+          </Alert>
 
-          <UFormField label="Lien d'invitation">
+          <FormField label="Lien d'invitation">
             <div class="flex gap-2">
-              <UInput :model-value="inviteResult.inviteUrl" readonly class="w-full font-mono" />
-              <UTooltip text="Copier le lien">
-                <UButton
-                  color="neutral"
-                  variant="outline"
-                  icon="i-lucide-copy"
-                  aria-label="Copier le lien d'invitation"
-                  @click="copyLink(inviteResult.inviteUrl)"
-                />
-              </UTooltip>
+              <Input :model-value="inviteResult.inviteUrl" readonly class="font-mono" />
+              <Tooltip>
+                <TooltipTrigger as-child>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label="Copier le lien d'invitation"
+                    @click="copyLink(inviteResult.inviteUrl)"
+                  >
+                    <Icon name="i-lucide-copy" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Copier le lien</TooltipContent>
+              </Tooltip>
             </div>
-          </UFormField>
+          </FormField>
 
-          <div class="flex justify-end pt-2">
-            <UButton color="neutral" @click="inviteOpen = false">
+          <DialogFooter class="pt-2">
+            <Button @click="inviteOpen = false">
               Terminer
-            </UButton>
-          </div>
+            </Button>
+          </DialogFooter>
         </div>
 
-        <UForm
+        <Form
           v-else
           :state="inviteState"
           :schema="invitationCreateSchema"
           class="space-y-4"
           @submit="onInviteSubmit"
         >
-          <UFormField label="Email" name="email" required>
-            <UInput
+          <FormField label="Email" name="email" required>
+            <Input
               v-model="inviteState.email"
               type="email"
               placeholder="prenom.nom@exemple.com"
-              class="w-full"
             />
-          </UFormField>
+          </FormField>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <UFormField label="Prénom" name="firstName">
-              <UInput v-model="inviteState.firstName" class="w-full" />
-            </UFormField>
-            <UFormField label="Nom" name="lastName">
-              <UInput v-model="inviteState.lastName" class="w-full" />
-            </UFormField>
+            <FormField label="Prénom" name="firstName">
+              <Input v-model="inviteState.firstName" />
+            </FormField>
+            <FormField label="Nom" name="lastName">
+              <Input v-model="inviteState.lastName" />
+            </FormField>
           </div>
 
-          <UFormField label="Rôle" name="role" required>
-            <USelect
-              v-model="inviteState.role"
-              :items="inviteRoleItems"
-              value-key="value"
-              class="w-full"
-            />
-          </UFormField>
+          <FormField label="Rôle" name="role" required>
+            <Select
+              :model-value="inviteState.role"
+              @update:model-value="inviteState.role = $event as InviteForm['role']"
+            >
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="item in inviteRoleItems" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FormField>
 
           <p class="text-xs text-[var(--ui-text-muted)]">
             Un lien d'inscription pré-rempli, valable 7 jours, sera généré : transmettez-le
@@ -342,27 +368,27 @@
             sous votre responsabilité.
           </p>
 
-          <UAlert
-            v-if="inviteError"
-            color="error"
-            variant="soft"
-            :title="inviteError"
-          />
+          <Alert v-if="inviteError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ inviteError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton color="neutral" variant="ghost" @click="inviteOpen = false">
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="inviteOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" icon="i-lucide-link" :loading="invitePending">
-              Générer le lien
-            </UButton>
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+            </Button>
+            <Button type="submit" :loading="invitePending">
+              <Icon name="i-lucide-link" /> Générer le lien
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
 
-    <UModal v-model:open="removeOpen" title="Retirer cet alternant ou stagiaire ?">
-      <template #body>
+    <Dialog v-model:open="removeOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Retirer cet alternant ou stagiaire ?</DialogTitle>
+        </DialogHeader>
         <p class="text-sm text-[var(--ui-text-muted)]">
           Vous êtes sur le point de retirer
           <span class="font-semibold">
@@ -371,30 +397,26 @@
           de votre suivi. Cette action n'affecte pas le compte de la personne.
         </p>
 
-        <UAlert
-          v-if="removeError"
-          class="mt-4"
-          color="error"
-          variant="soft"
-          :title="removeError"
-        />
+        <Alert v-if="removeError" variant="destructive">
+          <AlertTitle class="line-clamp-none">{{ removeError }}</AlertTitle>
+        </Alert>
 
-        <div class="flex justify-end gap-2 mt-6">
-          <UButton color="neutral" variant="ghost" @click="removeOpen = false">
+        <DialogFooter class="mt-2">
+          <Button variant="ghost" @click="removeOpen = false">
             Annuler
-          </UButton>
-          <UButton color="error" :loading="removePending" @click="confirmRemove">
+          </Button>
+          <Button variant="destructive" :loading="removePending" @click="confirmRemove">
             Retirer
-          </UButton>
-        </div>
-      </template>
-    </UModal>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { z } from 'zod'
-import type { TableColumn, TabsItem } from '@nuxt/ui'
+import { toast } from 'vue-sonner'
 import {
   invitationCreateSchema,
   invitationStatus,
@@ -412,7 +434,6 @@ interface Learner {
 }
 
 const { user } = useUserSession()
-const toast = useToast()
 
 const tutorId = computed(() => user.value?.id)
 
@@ -429,10 +450,12 @@ const {
 const learners = computed(() => data.value ?? [])
 
 // Bascule cards / tableau — cards par défaut : un tuteur suit peu de personnes.
-const viewMode = ref<'cards' | 'table'>('cards')
-const viewTabs: TabsItem[] = [
-  { value: 'cards', icon: 'i-lucide-layout-grid' },
-  { value: 'table', icon: 'i-lucide-table' }
+type ViewMode = 'cards' | 'table'
+
+const viewMode = ref<ViewMode>('cards')
+const viewTabs: { value: ViewMode; icon: string; label: string }[] = [
+  { value: 'cards', icon: 'i-lucide-layout-grid', label: 'Vue cartes' },
+  { value: 'table', icon: 'i-lucide-table', label: 'Vue tableau' }
 ]
 
 function initialsOf(learner: { firstName: string; lastName: string }): string {
@@ -458,15 +481,6 @@ const riskByStudent = computed(
 function riskOf(studentId: string): RiskEntry | undefined {
   return riskByStudent.value.get(studentId)
 }
-
-const columns: TableColumn<Learner>[] = [
-  { accessorKey: 'fullName', header: 'Nom' },
-  { accessorKey: 'email', header: 'Email' },
-  { accessorKey: 'role', header: 'Rôle' },
-  { accessorKey: 'risk', header: 'Risque' },
-  { accessorKey: 'addedAt', header: 'Ajouté le' },
-  { accessorKey: 'actions', header: '' }
-]
 
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
   day: '2-digit',
@@ -539,10 +553,8 @@ async function onAddSubmit() {
     })
     addOpen.value = false
     await Promise.all([refresh(), refreshRisk(), refreshAvailable()])
-    toast.add({
-      title: 'Personne ajoutée',
-      description: `${selected?.label ?? 'Cette personne'} est désormais sous votre responsabilité.`,
-      color: 'success'
+    toast.success('Personne ajoutée', {
+      description: `${selected?.label ?? 'Cette personne'} est désormais sous votre responsabilité.`
     })
   } catch (err: unknown) {
     addError.value = readErrorMessage(err) ?? 'Impossible d\'ajouter cette personne.'
@@ -573,15 +585,9 @@ async function deleteInvitation(inv: TutorInvitation) {
   try {
     await $fetch(`/api/invitations/${inv.id}`, { method: 'DELETE' })
     await refreshInvitations()
-    toast.add({
-      title: statusOf(inv) === 'pending' ? 'Invitation révoquée' : 'Invitation supprimée du suivi',
-      color: 'success'
-    })
+    toast.success(statusOf(inv) === 'pending' ? 'Invitation révoquée' : 'Invitation supprimée du suivi')
   } catch (err: unknown) {
-    toast.add({
-      title: readErrorMessage(err) ?? 'Impossible de supprimer cette invitation.',
-      color: 'error'
-    })
+    toast.error(readErrorMessage(err) ?? 'Impossible de supprimer cette invitation.')
   }
 }
 
@@ -641,7 +647,7 @@ async function onInviteSubmit() {
 
 async function copyLink(url: string) {
   await navigator.clipboard.writeText(url)
-  toast.add({ title: 'Lien copié', color: 'success' })
+  toast.success('Lien copié')
 }
 
 const removeOpen = ref(false)
@@ -667,10 +673,8 @@ async function confirmRemove() {
     )
     removeOpen.value = false
     await Promise.all([refresh(), refreshRisk(), refreshAvailable()])
-    toast.add({
-      title: 'Personne retirée',
-      description: `${target.firstName} ${target.lastName} n'est plus sous votre responsabilité.`,
-      color: 'success'
+    toast.success('Personne retirée', {
+      description: `${target.firstName} ${target.lastName} n'est plus sous votre responsabilité.`
     })
   } catch (err: unknown) {
     removeError.value = readErrorMessage(err) ?? 'Impossible de retirer cette personne.'

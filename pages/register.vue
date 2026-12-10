@@ -8,98 +8,78 @@
         </p>
       </div>
 
-      <UAlert
-        v-if="invitation"
-        class="mb-5"
-        color="success"
-        variant="soft"
-        icon="i-lucide-mail-check"
-        :title="`Invitation de ${invitation.tutor.firstName} ${invitation.tutor.lastName}`"
-        :description="`Vous serez placé sous sa responsabilité en tant ${invitation.role === 'Alternant' ? 'qu\'alternant' : 'que stagiaire'}.`"
-      />
+      <Alert v-if="invitation" variant="success" class="mb-5">
+        <Icon name="i-lucide-mail-check" />
+        <AlertTitle class="line-clamp-none">Invitation de {{ invitation.tutor.firstName }} {{ invitation.tutor.lastName }}</AlertTitle>
+        <AlertDescription>
+          Vous serez placé sous sa responsabilité en tant {{ invitation.role === 'Alternant' ? 'qu\'alternant' : 'que stagiaire' }}.
+        </AlertDescription>
+      </Alert>
 
-      <UAlert
-        v-if="inviteError"
-        class="mb-5"
-        color="warning"
-        variant="soft"
-        icon="i-lucide-mail-x"
-        title="Invitation invalide"
-        :description="inviteError"
-      />
+      <Alert v-if="inviteError" variant="warning" class="mb-5">
+        <Icon name="i-lucide-mail-x" />
+        <AlertTitle>Invitation invalide</AlertTitle>
+        <AlertDescription>{{ inviteError }}</AlertDescription>
+      </Alert>
 
-      <UAlert
-        v-if="serverError"
-        class="mb-5"
-        color="error"
-        variant="soft"
-        :title="serverError"
-      />
+      <Alert v-if="serverError" variant="destructive" class="mb-5">
+        <AlertTitle class="line-clamp-none">{{ serverError }}</AlertTitle>
+      </Alert>
 
-      <UForm
+      <Form
         :state="state"
         :schema="registerInputSchema"
-        :validate-on="['blur', 'change']"
         class="space-y-4"
         @submit="onSubmit"
       >
         <div class="grid grid-cols-2 gap-3">
-          <UFormField label="Prénom" name="firstName" required>
-            <UInput v-model="state.firstName" autocomplete="given-name" size="lg" class="w-full" />
-          </UFormField>
+          <FormField label="Prénom" name="firstName" required>
+            <Input v-model="state.firstName" autocomplete="given-name" size="lg" />
+          </FormField>
 
-          <UFormField label="Nom" name="lastName" required>
-            <UInput v-model="state.lastName" autocomplete="family-name" size="lg" class="w-full" />
-          </UFormField>
+          <FormField label="Nom" name="lastName" required>
+            <Input v-model="state.lastName" autocomplete="family-name" size="lg" />
+          </FormField>
         </div>
 
-        <UFormField
+        <FormField
           label="Email"
           name="email"
           required
           :help="invitation ? 'Imposé par l\'invitation.' : undefined"
         >
-          <UInput
+          <Input
             v-model="state.email"
             type="email"
             placeholder="vous@exemple.com"
             autocomplete="email"
             size="lg"
-            class="w-full"
             :disabled="!!invitation"
           />
-        </UFormField>
+        </FormField>
 
-        <UFormField label="Mot de passe" name="password" help="8 caractères minimum." required>
-          <UInput
+        <FormField label="Mot de passe" name="password" help="8 caractères minimum." required>
+          <Input
             v-model="state.password"
             type="password"
             autocomplete="new-password"
             size="lg"
-            class="w-full"
           />
-        </UFormField>
+        </FormField>
 
-        <UFormField v-if="!invitation" label="Rôle" name="role" required>
-          <USelectMenu
-            v-model="state.role"
-            value-key="value"
-            :items="roleItems"
-            size="lg"
-            class="w-full"
-          />
-        </UFormField>
+        <FormField v-if="!invitation" label="Rôle" name="role" required>
+          <SearchSelect v-model="state.role" :items="roleItems" size="lg" />
+        </FormField>
 
-        <UButton
+        <Button
           type="submit"
-          color="neutral"
-          block
           size="lg"
-          class="mt-2"
+          class="mt-2 w-full"
           :loading="pending"
-          label="Créer mon compte"
-        />
-      </UForm>
+        >
+          Créer mon compte
+        </Button>
+      </Form>
 
       <p class="text-sm text-[var(--ui-text-muted)] mt-6">
         Déjà inscrit ?
@@ -113,7 +93,7 @@
 
 <script setup lang="ts">
 import { Role } from '~/shared/utils/enums'
-import type { FormSubmitEvent } from '@nuxt/ui'
+import type { FormSubmitEvent } from '~/components/ui/form'
 import { registerInputSchema, type RegisterInput } from '~/shared/utils/auth-credentials'
 import type { PublicInvitation } from '~/shared/utils/invitations'
 import { resolvePostLoginPath } from '~/shared/utils/auth-redirect'

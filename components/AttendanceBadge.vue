@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { BadgeVariants } from '~/components/ui/badge'
 import type { AttendanceStatus } from '~/shared/utils/enums'
 import { attendanceStatusColor, attendanceStatusLabel } from '~/shared/utils/attendance'
 
@@ -11,8 +12,18 @@ const statusEnum = computed<AttendanceStatus | null>(
   () => (props.status ? (props.status as AttendanceStatus) : null)
 )
 
-const color = computed<'success' | 'error' | 'warning' | 'neutral'>(() =>
-  statusEnum.value ? attendanceStatusColor(statusEnum.value) : 'neutral'
+type AttendanceColor = ReturnType<typeof attendanceStatusColor>
+
+// Couleur sémantique du statut → variante du Badge.
+const BADGE_VARIANTS: Record<AttendanceColor, BadgeVariants['variant']> = {
+  success: 'success',
+  error: 'destructive',
+  warning: 'warning',
+  neutral: 'secondary'
+}
+
+const variant = computed<BadgeVariants['variant']>(() =>
+  BADGE_VARIANTS[statusEnum.value ? attendanceStatusColor(statusEnum.value) : 'neutral']
 )
 
 const label = computed<string>(() => {
@@ -25,7 +36,7 @@ const label = computed<string>(() => {
 </script>
 
 <template>
-  <UBadge :color="color" variant="subtle" class="font-normal">
+  <Badge :variant="variant">
     {{ label }}
-  </UBadge>
+  </Badge>
 </template>

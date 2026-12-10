@@ -5,13 +5,10 @@
       :subtitle="`${missions.length} mission${missions.length > 1 ? 's' : ''} en cours ou passées`"
     />
 
-    <UAlert
-      v-if="error"
-      color="error"
-      variant="soft"
-      title="Erreur de chargement"
-      :description="error.message"
-    />
+    <Alert v-if="error" variant="destructive">
+      <AlertTitle>Erreur de chargement</AlertTitle>
+      <AlertDescription>{{ error.message }}</AlertDescription>
+    </Alert>
 
     <div v-if="status === 'pending'" class="flex justify-center py-12">
       <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
@@ -37,13 +34,12 @@
             {{ mission.project.internal ? 'Projet interne' : 'Projet externe' }}
           </p>
         </div>
-        <UBadge
-          :color="projectStatusColor(mission.status)"
-          variant="subtle"
+        <Badge
+          :variant="STATUS_BADGE_VARIANTS[projectStatusColor(mission.status)]"
           class="font-normal"
         >
           {{ projectStatusLabel(mission.status) }}
-        </UBadge>
+        </Badge>
       </div>
 
       <div v-if="mission.tutorComment" class="rounded-md bg-[var(--ui-bg-muted)] p-3">
@@ -54,43 +50,48 @@
       </div>
 
       <!-- Publier un nouveau retour -->
-      <UForm
+      <Form
         :state="formStateFor(mission)"
         :schema="updateFormSchema"
         class="space-y-3"
         @submit="onSubmit(mission)"
       >
-        <UFormField label="Avancement" name="status">
-          <USelect
-            v-model="formStateFor(mission).status"
-            :items="statusItems"
-            value-key="value"
-            class="w-full sm:w-64"
-          />
-        </UFormField>
+        <FormField label="Avancement" name="status">
+          <Select v-model="formStateFor(mission).status">
+            <SelectTrigger class="sm:w-64">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem
+                v-for="item in statusItems"
+                :key="item.value"
+                :value="item.value"
+              >
+                {{ item.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FormField>
 
-        <UFormField label="Nouveau retour" name="body">
-          <UTextarea
+        <FormField label="Nouveau retour" name="body">
+          <Textarea
             v-model="formStateFor(mission).body"
             :rows="3"
-            class="w-full"
             placeholder="Où en êtes-vous ? Ce que vous avez fait, ce qui bloque, la suite…"
           />
-        </UFormField>
+        </FormField>
 
-        <UAlert
-          v-if="errors[mission.id]"
-          color="error"
-          variant="soft"
-          :title="errors[mission.id] ?? ''"
-        />
+        <Alert v-if="errors[mission.id]" variant="destructive">
+          <AlertTitle class="line-clamp-none">{{ errors[mission.id] ?? '' }}</AlertTitle>
+        </Alert>
 
         <div class="flex justify-end">
-          <UButton type="submit" color="neutral" icon="i-lucide-send" :loading="pending[mission.id]">
+          <Button type="submit" :loading="pending[mission.id]">
+            <Icon name="i-lucide-send" />
             Publier le retour
-          </UButton>
+          </Button>
         </div>
-      </UForm>
+      </Form>
 
       <!-- Journal des retours -->
       <div v-if="mission.updates.length" class="pt-1">
@@ -104,6 +105,8 @@
 </template>
 
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
+import type { BadgeVariants } from '~/components/ui/badge'
 import { ProjectStatus } from '~/shared/utils/enums'
 import type { Role } from '~/shared/utils/enums'
 import {
@@ -134,7 +137,16 @@ interface Mission {
   updates: MissionUpdate[]
 }
 
-const toast = useToast()
+/** Couleur de statut (`projectStatusColor`) → variante du Badge. */
+const STATUS_BADGE_VARIANTS: Record<
+  ReturnType<typeof projectStatusColor>,
+  BadgeVariants['variant']
+> = {
+  neutral: 'secondary',
+  primary: 'brand',
+  success: 'success',
+  error: 'destructive'
+}
 
 const {
   data,
@@ -176,7 +188,7 @@ async function onSubmit(mission: Mission) {
       body: { body: state.body, status: state.status }
     })
     state.body = ''
-    toast.add({ title: 'Retour publié', color: 'success' })
+    toast.success('Retour publié')
     await refresh()
   } catch (err: unknown) {
     errors[mission.id] = readErrorMessage(err) ?? 'Impossible de publier le retour.'

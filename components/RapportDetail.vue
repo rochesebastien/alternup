@@ -1,26 +1,18 @@
 <template>
   <div class="w-full px-6 py-10 space-y-6">
-    <UButton
-      variant="link"
-      color="neutral"
-      icon="i-lucide-arrow-left"
-      :to="`${space}/rapports`"
-      class="-ml-2 px-2 text-[var(--ui-text-muted)]"
-    >
+    <Button variant="link" :to="`${space}/rapports`">
+      <Icon name="i-lucide-arrow-left" />
       Retour aux rapports
-    </UButton>
+    </Button>
 
     <div v-if="status === 'pending'" class="flex justify-center py-12">
       <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
     </div>
 
-    <UAlert
-      v-else-if="error"
-      color="error"
-      variant="soft"
-      title="Erreur"
-      :description="error.message"
-    />
+    <Alert v-else-if="error" variant="destructive">
+      <AlertTitle>Erreur</AlertTitle>
+      <AlertDescription>{{ error.message }}</AlertDescription>
+    </Alert>
 
     <template v-else-if="report">
       <PageHeader :title="report.title" :subtitle="formatRange(report.periodStart, report.periodEnd)">
@@ -28,12 +20,14 @@
           <div class="flex items-center gap-2">
             <ReportStatusBadge :status="report.status" />
             <template v-if="canAuthorEdit">
-              <UButton variant="outline" color="neutral" icon="i-lucide-pencil" @click="openEdit">
+              <Button variant="outline" @click="openEdit">
+                <Icon name="i-lucide-pencil" />
                 Modifier
-              </UButton>
-              <UButton color="neutral" icon="i-lucide-send" :loading="submitPending" @click="onSubmit">
+              </Button>
+              <Button :loading="submitPending" @click="onSubmit">
+                <Icon name="i-lucide-send" />
                 Soumettre
-              </UButton>
+              </Button>
             </template>
           </div>
         </template>
@@ -85,35 +79,30 @@
         class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-4"
       >
         <p class="text-base font-semibold text-[var(--ui-text)]">Revue du rapport</p>
-        <UFormField label="Commentaire (optionnel)">
-          <UTextarea v-model="feedback" :rows="4" class="w-full" placeholder="Votre retour à l'alternant…" />
-        </UFormField>
+        <FormField label="Commentaire (optionnel)">
+          <Textarea v-model="feedback" :rows="4" class="min-h-24" placeholder="Votre retour à l'alternant…" />
+        </FormField>
 
-        <UAlert
-          v-if="reviewError"
-          color="error"
-          variant="soft"
-          :title="reviewError"
-        />
+        <Alert v-if="reviewError" variant="destructive">
+          <AlertTitle class="line-clamp-none">{{ reviewError }}</AlertTitle>
+        </Alert>
 
         <div class="flex flex-wrap justify-end gap-2">
-          <UButton
+          <Button
             variant="outline"
-            color="neutral"
-            icon="i-lucide-rotate-ccw"
             :loading="reviewPending && pendingDecision === 'a_revoir'"
             @click="onReview('a_revoir')"
           >
+            <Icon name="i-lucide-rotate-ccw" />
             Demander une révision
-          </UButton>
-          <UButton
-            color="neutral"
-            icon="i-lucide-check"
+          </Button>
+          <Button
             :loading="reviewPending && pendingDecision === 'valide'"
             @click="onReview('valide')"
           >
+            <Icon name="i-lucide-check" />
             Valider
-          </UButton>
+          </Button>
         </div>
       </div>
 
@@ -126,62 +115,66 @@
       />
     </template>
 
-    <!-- Modale d'édition (auteur) -->
-    <UModal v-model:open="editOpen" title="Modifier le rapport">
-      <template #body>
-        <UForm
+    <!-- Modale d'édition (auteur). Les `min-h-*` des Textarea reprennent la
+         hauteur que donnait `rows` : le composant se dimensionne sur son contenu
+         (`field-sizing-content`) et ignore donc cet attribut. -->
+    <Dialog v-model:open="editOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Modifier le rapport</DialogTitle>
+        </DialogHeader>
+
+        <Form
           :state="editState"
           :schema="reportCreateSchema"
           class="space-y-4"
           @submit="onEditSubmit"
         >
-          <UFormField label="Titre" name="title" required>
-            <UInput v-model="editState.title" class="w-full" />
-          </UFormField>
+          <FormField label="Titre" name="title" required>
+            <Input v-model="editState.title" />
+          </FormField>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <UFormField label="Début de période" name="periodStart" required>
-              <UInput v-model="editState.periodStart" type="date" class="w-full" />
-            </UFormField>
-            <UFormField label="Fin de période" name="periodEnd" required>
-              <UInput v-model="editState.periodEnd" type="date" class="w-full" />
-            </UFormField>
+            <FormField label="Début de période" name="periodStart" required>
+              <Input v-model="editState.periodStart" type="date" />
+            </FormField>
+            <FormField label="Fin de période" name="periodEnd" required>
+              <Input v-model="editState.periodEnd" type="date" />
+            </FormField>
           </div>
 
-          <UFormField label="Activités réalisées" name="body" required>
-            <UTextarea v-model="editState.body" :rows="5" class="w-full" />
-          </UFormField>
+          <FormField label="Activités réalisées" name="body" required>
+            <Textarea v-model="editState.body" :rows="5" class="min-h-28" />
+          </FormField>
 
-          <UFormField label="Difficultés rencontrées (optionnel)" name="difficulties">
-            <UTextarea v-model="editState.difficulties" :rows="3" class="w-full" />
-          </UFormField>
+          <FormField label="Difficultés rencontrées (optionnel)" name="difficulties">
+            <Textarea v-model="editState.difficulties" :rows="3" class="min-h-20" />
+          </FormField>
 
-          <UFormField label="Apprentissages (optionnel)" name="learnings">
-            <UTextarea v-model="editState.learnings" :rows="3" class="w-full" />
-          </UFormField>
+          <FormField label="Apprentissages (optionnel)" name="learnings">
+            <Textarea v-model="editState.learnings" :rows="3" class="min-h-20" />
+          </FormField>
 
-          <UAlert
-            v-if="editError"
-            color="error"
-            variant="soft"
-            :title="editError"
-          />
+          <Alert v-if="editError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ editError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton color="neutral" variant="ghost" @click="editOpen = false">
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="editOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" :loading="editPending">
+            </Button>
+            <Button type="submit" :loading="editPending">
               Enregistrer
-            </UButton>
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { Role } from '~/shared/utils/enums'
 import { spacePrefixOf } from '~/shared/utils/auth-redirect'
 import {
@@ -227,7 +220,6 @@ interface ProgressReportDetail {
 }
 
 const route = useRoute()
-const toast = useToast()
 const { user } = useUserSession()
 const space = computed<string>(() => spacePrefixOf(route.path) ?? '/alternant')
 
@@ -282,12 +274,9 @@ async function onSubmit() {
       method: 'POST'
     })
     await refresh()
-    toast.add({ title: 'Rapport soumis', color: 'success' })
+    toast.success('Rapport soumis')
   } catch (err: unknown) {
-    toast.add({
-      title: readErrorMessage(err) ?? 'Impossible de soumettre le rapport.',
-      color: 'error'
-    })
+    toast.error(readErrorMessage(err) ?? 'Impossible de soumettre le rapport.')
   } finally {
     submitPending.value = false
   }
@@ -314,10 +303,7 @@ async function onReview(decision: 'valide' | 'a_revoir') {
       body
     })
     await refresh()
-    toast.add({
-      title: decision === 'valide' ? 'Rapport validé' : 'Révision demandée',
-      color: 'success'
-    })
+    toast.success(decision === 'valide' ? 'Rapport validé' : 'Révision demandée')
   } catch (err: unknown) {
     reviewError.value = readErrorMessage(err) ?? 'Impossible d\'enregistrer la revue.'
   } finally {
@@ -337,7 +323,7 @@ async function onSign() {
   try {
     await $fetch(`/api/progress-reports/${report.value.id}/sign`, { method: 'POST' })
     await refresh()
-    toast.add({ title: 'Rapport signé', color: 'success' })
+    toast.success('Rapport signé')
   } catch (err: unknown) {
     signError.value = readErrorMessage(err) ?? 'La signature a échoué.'
   } finally {
@@ -402,7 +388,7 @@ async function onEditSubmit() {
     })
     editOpen.value = false
     await refresh()
-    toast.add({ title: 'Rapport mis à jour', color: 'success' })
+    toast.success('Rapport mis à jour')
   } catch (err: unknown) {
     editError.value = readErrorMessage(err) ?? 'Impossible de mettre à jour le rapport.'
   } finally {

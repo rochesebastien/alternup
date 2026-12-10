@@ -1,19 +1,34 @@
 <template>
   <div class="w-full px-6 py-8 space-y-6">
-    <UBreadcrumb :items="breadcrumb" />
+    <Breadcrumb>
+      <BreadcrumbList class="flex-nowrap">
+        <!-- Jamais tronqué : c'est le titre de l'offre qui cède la place sur mobile. -->
+        <BreadcrumbItem class="shrink-0">
+          <BreadcrumbLink as-child>
+            <NuxtLink :to="listLocation" class="inline-flex items-center gap-1.5">
+              <Icon name="i-lucide-briefcase" class="size-4" />
+              Offres
+            </NuxtLink>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <!-- Élément courant en couleur de texte (`BreadcrumbPage`), jamais en
+             jaune de marque : illisible sur fond clair. -->
+        <BreadcrumbItem class="min-w-0">
+          <BreadcrumbPage class="truncate">{{ offre?.titre ?? 'Offre' }}</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
 
     <div v-if="status === 'pending' && !offre" class="flex justify-center py-16">
       <Icon name="i-lucide-loader-2" class="size-6 animate-spin text-[var(--ui-text-dimmed)]" />
     </div>
 
-    <UAlert
-      v-else-if="error || !offre"
-      color="error"
-      variant="soft"
-      icon="i-lucide-triangle-alert"
-      title="Offre introuvable"
-      description="Cette offre n'existe pas ou n'est plus disponible."
-    />
+    <Alert v-else-if="error || !offre" variant="destructive">
+      <Icon name="i-lucide-triangle-alert" />
+      <AlertTitle>Offre introuvable</AlertTitle>
+      <AlertDescription>Cette offre n'existe pas ou n'est plus disponible.</AlertDescription>
+    </Alert>
 
     <template v-else>
       <!-- En-tête : titre, entreprise, badges clés, actions -->
@@ -26,58 +41,64 @@
             {{ [offre.entreprise, offre.lieu].filter(Boolean).join(' · ') || 'Entreprise non précisée' }}
           </p>
           <div class="flex flex-wrap items-center gap-2">
-            <UBadge
-              v-if="offre.typeContrat"
-              color="neutral"
-              variant="subtle"
-              :icon="OFFRE_CONTRAT_META[offre.typeContrat].icon"
-            >
+            <Badge v-if="offre.typeContrat">
+              <Icon :name="OFFRE_CONTRAT_META[offre.typeContrat].icon" />
               {{ OFFRE_CONTRAT_META[offre.typeContrat].label }}
-            </UBadge>
-            <UBadge v-if="niveau" color="neutral" variant="subtle" icon="i-lucide-graduation-cap">
+            </Badge>
+            <Badge v-if="niveau">
+              <Icon name="i-lucide-graduation-cap" />
               {{ niveau }}
-            </UBadge>
-            <UBadge v-if="duree" color="neutral" variant="subtle" icon="i-lucide-hourglass">
+            </Badge>
+            <Badge v-if="duree">
+              <Icon name="i-lucide-hourglass" />
               {{ duree }}
-            </UBadge>
-            <UBadge v-if="teletravail" color="neutral" variant="subtle" icon="i-lucide-house">
+            </Badge>
+            <Badge v-if="teletravail">
+              <Icon name="i-lucide-house" />
               {{ teletravail }}
-            </UBadge>
-            <UBadge v-if="offre.statut === 'expiree'" color="neutral" variant="soft" icon="i-lucide-clock-alert">
+            </Badge>
+            <Badge v-if="offre.statut === 'expiree'">
+              <Icon name="i-lucide-clock-alert" />
               Expirée
-            </UBadge>
-            <UTooltip v-if="offre.monStatut" :text="CANDIDATURE_STATUT_META[offre.monStatut].label">
-              <UBadge
-                :color="STATUT_COLOR[offre.monStatut]"
-                variant="soft"
-                :icon="CANDIDATURE_STATUT_META[offre.monStatut].icon"
-              >
-                {{ CANDIDATURE_STATUT_META[offre.monStatut].badge }}
-              </UBadge>
-            </UTooltip>
+            </Badge>
+            <Tooltip v-if="offre.monStatut">
+              <TooltipTrigger as-child>
+                <Badge :variant="STATUT_VARIANT[offre.monStatut]">
+                  <Icon :name="CANDIDATURE_STATUT_META[offre.monStatut].icon" />
+                  {{ CANDIDATURE_STATUT_META[offre.monStatut].badge }}
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent>{{ CANDIDATURE_STATUT_META[offre.monStatut].label }}</TooltipContent>
+            </Tooltip>
           </div>
         </div>
 
         <div class="flex shrink-0 flex-wrap items-center gap-2">
-          <UDropdownMenu v-if="!readonly" :items="statutItems" :content="{ align: 'end' }">
-            <UButton
-              color="neutral"
-              variant="outline"
-              icon="i-lucide-list-checks"
-              trailing-icon="i-lucide-chevron-down"
-              label="Mon suivi"
-              :loading="statutPending"
-            />
-          </UDropdownMenu>
+          <DropdownMenu v-if="!readonly">
+            <DropdownMenuTrigger as-child>
+              <Button variant="outline" :loading="statutPending">
+                <Icon name="i-lucide-list-checks" />
+                Mon suivi
+                <Icon name="i-lucide-chevron-down" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                v-for="item in STATUT_ACTIONS"
+                :key="item.statut"
+                :variant="item.destructive ? 'destructive' : 'default'"
+                @select="setStatut(item.statut)"
+              >
+                <Icon :name="item.icon" />
+                {{ item.label }}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <!-- La candidature se fait chez la source (CGU LBA) : lien sortant. -->
-          <UButton
-            :to="offre.url"
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            trailing-icon="i-lucide-external-link"
-            label="Postuler sur le site de l'offre"
-            color="neutral"
-          />
+          <Button :to="offre.url" target="_blank" rel="noopener noreferrer nofollow">
+            Postuler sur le site de l'offre
+            <Icon name="i-lucide-external-link" />
+          </Button>
         </div>
       </header>
 
@@ -101,9 +122,9 @@
               <div v-for="groupe in competences" :key="groupe.label">
                 <h3 class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">{{ groupe.label }}</h3>
                 <div v-if="groupe.items.length" class="mt-2 flex flex-wrap gap-1.5">
-                  <UBadge v-for="item in groupe.items" :key="item" color="neutral" variant="outline" class="font-normal">
+                  <Badge v-for="item in groupe.items" :key="item" variant="outline" class="font-normal">
                     {{ item }}
-                  </UBadge>
+                  </Badge>
                 </div>
                 <p v-else class="mt-2 text-sm text-[var(--ui-text-dimmed)]">Non précisé</p>
               </div>
@@ -134,7 +155,8 @@
 </template>
 
 <script setup lang="ts">
-import type { BreadcrumbItem } from '@nuxt/ui'
+import { toast } from 'vue-sonner'
+import type { BadgeVariants } from '~/components/ui/badge'
 import type { CandidatureStatut } from '~/shared/utils/enums'
 import {
   CANDIDATURE_STATUT_META,
@@ -155,7 +177,6 @@ import { spacePrefixOf } from '~/shared/utils/auth-redirect'
 const props = defineProps<{ readonly?: boolean }>()
 
 const route = useRoute()
-const toast = useToast()
 const id = computed(() => String(route.params.id))
 
 const { data: offre, status, error, refresh } = await useFetch<OffreDetailResponse>(
@@ -170,18 +191,10 @@ const sectionTitle = 'mb-3 text-lg font-semibold tracking-tight text-[var(--ui-t
 
 // ─── Fil d'Ariane : retour au tableau tel qu'on l'a quitté ────────────────────
 const listQuery = useOffresListQuery()
-const breadcrumb = computed<BreadcrumbItem[]>(() => [
-  {
-    label: 'Offres',
-    icon: 'i-lucide-briefcase',
-    // Jamais tronqué : c'est le titre de l'offre qui cède la place sur mobile.
-    ui: { item: 'shrink-0' },
-    to: { path: `${spacePrefixOf(route.path) ?? '/alternant'}/offres`, query: listQuery.value }
-  },
-  // Élément courant en couleur de texte : le jaune de marque (couleur « active »
-  // par défaut) est illisible sur fond clair.
-  { label: offre.value?.titre ?? 'Offre', class: 'text-[var(--ui-text)]' }
-])
+const listLocation = computed(() => ({
+  path: `${spacePrefixOf(route.path) ?? '/alternant'}/offres`,
+  query: listQuery.value
+}))
 
 // ─── Mise en forme ────────────────────────────────────────────────────────────
 // Fuseau explicite : le rendu serveur (conteneur en UTC) et le navigateur
@@ -294,19 +307,19 @@ const aside = computed(() => {
 })
 
 // ─── Suivi de candidature (apprenant) ────────────────────────────────────────
-const STATUT_COLOR: Record<CandidatureStatut, 'neutral' | 'success' | 'error'> = {
-  vue: 'neutral',
+const STATUT_VARIANT: Record<CandidatureStatut, BadgeVariants['variant']> = {
+  vue: 'secondary',
   candidate: 'success',
-  rejetee: 'error'
+  rejetee: 'destructive'
 }
 
 const statutPending = ref(false)
 
-const statutItems = computed(() => [[
-  { label: 'Marquer vue', icon: 'i-lucide-eye', onSelect: () => setStatut('vue') },
-  { label: "J'ai candidaté", icon: 'i-lucide-send', onSelect: () => setStatut('candidate') },
-  { label: 'Rejeter', icon: 'i-lucide-x', color: 'error' as const, onSelect: () => setStatut('rejetee') }
-]])
+const STATUT_ACTIONS: Array<{ statut: CandidatureStatut, label: string, icon: string, destructive?: boolean }> = [
+  { statut: 'vue', label: 'Marquer vue', icon: 'i-lucide-eye' },
+  { statut: 'candidate', label: "J'ai candidaté", icon: 'i-lucide-send' },
+  { statut: 'rejetee', label: 'Rejeter', icon: 'i-lucide-x', destructive: true }
+]
 
 async function setStatut(statut: CandidatureStatut) {
   if (props.readonly || !offre.value) return
@@ -314,10 +327,10 @@ async function setStatut(statut: CandidatureStatut) {
   try {
     await $fetch(`/api/offres/${offre.value.id}/statut`, { method: 'POST', body: { statut } })
     await refresh()
-    toast.add({ title: CANDIDATURE_STATUT_META[statut].label, description: offre.value?.titre, color: 'success' })
+    toast.success(CANDIDATURE_STATUT_META[statut].label, { description: offre.value?.titre })
   } catch (err: unknown) {
     const e = err as { data?: { statusMessage?: string } }
-    toast.add({ title: e.data?.statusMessage ?? 'Impossible de mettre à jour le statut.', color: 'error' })
+    toast.error(e.data?.statusMessage ?? 'Impossible de mettre à jour le statut.')
   } finally {
     statutPending.value = false
   }

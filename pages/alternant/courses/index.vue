@@ -5,13 +5,10 @@
       subtitle="Sessions à venir et passées avec leurs notes personnelles."
     />
 
-    <UAlert
-      v-if="eventsError"
-      color="error"
-      variant="soft"
-      title="Erreur de chargement"
-      :description="eventsError.message"
-    />
+    <Alert v-if="eventsError" variant="destructive">
+      <AlertTitle>Erreur de chargement</AlertTitle>
+      <AlertDescription>{{ eventsError.message }}</AlertDescription>
+    </Alert>
 
     <div v-if="eventsStatus === 'pending'" class="flex justify-center py-12">
       <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
@@ -39,76 +36,70 @@
             {{ formatDate(session.startTime) }} · {{ formatTimeRange(session.startTime, session.endTime) }}
           </p>
         </div>
-        <UBadge
+        <Badge
           v-if="existingNoteFor(session)"
-          color="success"
-          variant="subtle"
-          icon="i-lucide-check"
+          variant="success"
           class="font-normal"
         >
+          <Icon name="i-lucide-check" />
           Note enregistrée
-        </UBadge>
+        </Badge>
       </div>
 
-      <UForm
+      <Form
         :state="stateFor(session)"
         :schema="noteFormSchema"
         class="space-y-4"
         @submit="onSubmit(session)"
       >
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <UFormField label="Note (sur 20)" name="grade">
-            <UInput
-              v-model="stateFor(session).grade"
+          <FormField label="Note (sur 20)" name="grade">
+            <Input
+              v-model.number="stateFor(session).grade"
               type="number"
               min="0"
               max="20"
               step="0.25"
               placeholder="-"
-              class="w-full"
             />
-          </UFormField>
+          </FormField>
 
-          <UFormField label="Notions vues" name="notions" class="sm:col-span-2">
-            <UInput
+          <FormField label="Notions vues" name="notions" class="sm:col-span-2">
+            <Input
               v-model="stateFor(session).notions"
               placeholder="Algèbre, Géométrie, …"
-              class="w-full"
             />
             <template #help>
               <span class="text-xs text-[var(--ui-text-muted)]">Séparées par des virgules.</span>
             </template>
-          </UFormField>
+          </FormField>
         </div>
 
-        <UFormField label="Commentaire" name="comment">
-          <UTextarea
+        <FormField label="Commentaire" name="comment">
+          <Textarea
             v-model="stateFor(session).comment"
             :rows="3"
-            class="w-full"
             placeholder="Ce que vous avez retenu, ce qui reste flou…"
           />
-        </UFormField>
+        </FormField>
 
-        <UAlert
-          v-if="errors[session.id]"
-          color="error"
-          variant="soft"
-          :title="errors[session.id] ?? ''"
-        />
+        <Alert v-if="errors[session.id]" variant="destructive">
+          <AlertTitle class="line-clamp-none">{{ errors[session.id] ?? '' }}</AlertTitle>
+        </Alert>
 
         <div class="flex justify-end">
-          <UButton type="submit" color="neutral" :loading="pending[session.id]">
+          <Button type="submit" :loading="pending[session.id]">
             Enregistrer
-          </UButton>
+          </Button>
         </div>
-      </UForm>
+      </Form>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { z } from 'zod'
+import { toast } from 'vue-sonner'
 import {
   findNoteForSession,
   notionsToString,
@@ -141,7 +132,6 @@ interface CourseNote extends NoteByAssignmentRef {
   assignment?: { course?: CourseRef }
 }
 
-const toast = useToast()
 const { user } = useUserSession()
 
 const {
@@ -230,7 +220,7 @@ async function onSubmit(session: CalendarEvent) {
 
   try {
     await $fetch(`/api/events/${session.id}/notes`, { method: 'POST', body })
-    toast.add({ title: 'Note enregistrée', color: 'success' })
+    toast.success('Note enregistrée')
     await Promise.all([refreshNotes(), refreshEvents()])
   } catch (err: unknown) {
     errors[session.id] = readErrorMessage(err) ?? 'Impossible d\'enregistrer.'

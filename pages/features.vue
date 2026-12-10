@@ -165,9 +165,9 @@
             dans la foulée. Alternant ou stagiaire, tu accèdes tout de suite à ton
             espace et aux offres du jour.
           </p>
-          <UButton :to="ctaTarget" color="primary" size="xl">
+          <Button :to="ctaTarget" variant="brand" size="xl">
             Créer un compte gratuit
-          </UButton>
+          </Button>
         </div>
       </div>
     </section>

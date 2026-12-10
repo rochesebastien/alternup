@@ -5,13 +5,12 @@
       subtitle="La personne qui suit votre alternance ou votre stage."
     />
 
-    <UAlert
-      v-if="error"
-      color="error"
-      variant="soft"
-      :title="error.statusMessage ?? 'Chargement impossible'"
-      description="Les informations de votre tuteur n'ont pas pu être chargées. Réessayez plus tard."
-    />
+    <Alert v-if="error" variant="destructive">
+      <AlertTitle>{{ error.statusMessage ?? 'Chargement impossible' }}</AlertTitle>
+      <AlertDescription>
+        Les informations de votre tuteur n'ont pas pu être chargées. Réessayez plus tard.
+      </AlertDescription>
+    </Alert>
 
     <div
       v-else-if="status === 'pending'"
@@ -71,21 +70,17 @@
         </div>
 
         <div class="mt-4 flex flex-wrap gap-2">
-          <UButton
-            color="neutral"
-            icon="i-lucide-message-circle"
-            :to="`/alternant/messages/${tutor.conversationId}`"
-          >
+          <Button :to="`/alternant/messages/${tutor.conversationId}`">
+            <Icon name="i-lucide-message-circle" />
             Envoyer un message
-          </UButton>
-          <UButton
-            color="neutral"
+          </Button>
+          <Button
             variant="outline"
-            icon="i-lucide-map-pin"
             to="/alternant/visites"
           >
+            <Icon name="i-lucide-map-pin" />
             Visites
-          </UButton>
+          </Button>
         </div>
       </section>
     </div>

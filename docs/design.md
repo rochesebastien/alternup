@@ -2,7 +2,8 @@
 
 Référence du système visuel d'Alternup : un **hybride** de trois sources, aux **couleurs
 Alternup** (jaune de marque `#F1DE02`, neutres, thèmes clair et sombre). Les valeurs font
-foi dans `assets/css/main.css` (jetons et classes) et `app.config.ts` (thème Nuxt UI).
+foi dans `assets/css/main.css` (jetons et classes) et dans les sources des composants,
+`components/ui/` (shadcn-vue, voir « Composants d'interface » plus bas).
 
 | Source | Ce qu'on en garde |
 | --- | --- |
@@ -56,7 +57,7 @@ Les Stack Sans n'ont pas de glyphes flèche (`→`, `↗`) : utiliser une icône
   Outils de droite : boutons ronds sans trait. Menu mobile déroulé par paliers, liens `.mnu-link`.
 - **Pied de page** : une ligne en `px-label` dans la grille.
 - **En-tête de page** (`PageHeader`) : H1 Headline 500 souligné d'un trait.
-- **Badges** (`UBadge`) et **en-têtes de tableau** (`UTable`) : police pixel, capitales.
+- **Badges** (`Badge`) et **en-têtes de tableau** (`TableHead`) : police pixel, capitales.
 - **Puces** `.px-chip` à coins doux (`--on` pour la variante pleine), point clignotant `.px-dot`,
   ligne à survol `.px-row`, croix d'angle sur un encart `.px-corners`.
 
@@ -65,10 +66,55 @@ Les Stack Sans n'ont pas de glyphes flèche (`→`, `↗`) : utiliser une icône
 Transitions courtes (0,15 s) ou par paliers. Toute animation respecte
 `prefers-reduced-motion` (règle globale dans `main.css`, garde à prévoir côté GSAP).
 
-## Gabarit des contrôles
+## Composants d'interface (shadcn-vue)
 
-Calé sur shadcn/ui, réglé une fois dans `app.config.ts` (aucune classe de padding à
-poser page par page) : champs (`UInput`, `USelect`, `USelectMenu`, `UInputMenu`,
-`UTextarea`, `UInputNumber`) et boutons font **38 px en `md`** (taille par défaut),
-34 / 42 / 46 px en `sm` / `lg` / `xl`, texte à 12 px du bord pour les champs. Un bouton
-posé à côté d'un champ de même taille a donc la même hauteur.
+Les composants viennent de [shadcn-vue](https://www.shadcn-vue.com/) : leurs **sources
+sont dans le dépôt**, sous `components/ui/`, et s'utilisent sans préfixe ni import
+(`<Button>`, `<Dialog>`, `<Input>`… enregistrés par le module `shadcn-nuxt`). Ils reposent
+sur Reka UI et Tailwind. On en ajoute un avec `npx shadcn-vue@latest add <nom>`
+(`components.json`), puis on l'accorde à la charte : c'est du code à nous, pas une
+dépendance à thémer.
+
+Ce qui a été réglé par rapport au registre, et qu'un composant ajouté doit suivre :
+
+- **Boutons** (`Button`) en pilule, plats. Variantes : `default` (aplat sombre, action
+  principale), `brand` (aplat jaune à texte noir, rare), `outline`, `secondary`, `ghost`,
+  `link`, `destructive`, `destructive-ghost`. Tailles `xs` à `xl` et `icon-xs` à `icon-lg`
+  (disque). Trois ajouts maison : `to` (rend un `NuxtLink`), `loading` (spinner à la place
+  de l'icône) et `type="button"` par défaut (un bouton ne soumet un formulaire que si on
+  écrit `type="submit"`).
+- **Badges** (`Badge`) : police pixel en capitales, tons teintés (`secondary` par défaut,
+  `outline`, `brand`, `destructive`, `success`, `warning`, `info`).
+- **Alertes** (`Alert`) teintées, mêmes tons.
+- **Champs** (`Input`, `Textarea`, `SelectTrigger`, `SearchSelect`) : plats (pas d'ombre),
+  36 px par défaut (32 en `sm`, 40 en `lg`), pleine largeur, anneau jaune au focus. Un
+  bouton posé à côté d'un champ de même taille a la même hauteur.
+- **Formulaires** : `Form` (`:state`, `:schema` Zod, `@submit` reçoit `{ data }`) et
+  `FormField` (`label`, `name`, `required`, `help`, `error`) sont des compositions maison
+  au-dessus des primitives `Field*` : la validation reste portée par les schémas Zod de
+  `shared/utils/`, sans bibliothèque de formulaires.
+- **`SearchSelect`** : liste avec recherche (choix simple ou multiple, groupes), composée
+  des pièces `Combobox*`.
+- **Modales** (`Dialog`) : coins à 14 px, défilement interne si le contenu dépasse l'écran.
+- **Onglets** (`Tabs`) : segment en pilule.
+- **Toasts** : `toast` de `vue-sonner` (`toast.success('Titre', { description })`), la pile
+  `<Toaster>` est montée dans `app.vue`.
+- **Icônes** : `<Icon name="i-lucide-…">` (`@nuxt/icon`, collection locale) dans l'app ;
+  les sources shadcn importent `@lucide/vue`. Les deux sont embarquées, aucun appel réseau.
+  Les sélecteurs d'icône des composants visent `:is(svg,.iconify)` pour couvrir les deux.
+
+### Jetons de couleur
+
+Deux vocabulaires cohabitent, le second branché sur le premier dans `main.css` :
+
+- celui de l'**app** — variables `--ui-*` (`--ui-bg`, `--ui-bg-elevated`, `--ui-text-muted`,
+  `--ui-border`, `--ui-primary`…) et classes `text-muted`, `text-dimmed`, `text-toned`,
+  `bg-elevated`, `bg-accented`, `border-accented`… — utilisé dans les pages ;
+- celui de **shadcn** — `bg-background`, `text-foreground`, `text-muted-foreground`,
+  `bg-accent`, `border-input`, `ring-ring`, `bg-primary text-primary-foreground`… —
+  utilisé dans `components/ui/`.
+
+Un thème se change donc à un seul endroit : les `--ui-*` de `:root` et `.dark`. Le préfixe
+`--ui-` est hérité de Nuxt UI (retiré en décembre 2026) ; il a été gardé parce que
+l'échelle de l'app (dimmed / muted / toned / highlighted) est plus fine que celle de
+shadcn, et qu'un renommage aurait touché toutes les pages sans rien changer à l'écran.

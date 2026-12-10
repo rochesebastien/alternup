@@ -7,282 +7,340 @@
       <template v-if="!readonly" #actions>
         <!-- « Mes candidatures » = filtre statut=candidate (ADR-0004) : l'onglet
              pilote le même ref que le select de statut, aucune vue séparée. -->
-        <UTabs
-          v-model="activeTab"
-          :items="viewTabs"
-          :content="false"
-          size="sm"
-          color="neutral"
-          aria-label="Toutes les offres ou mes candidatures"
-        />
+        <Tabs v-model="activeTab">
+          <TabsList class="h-8" aria-label="Toutes les offres ou mes candidatures">
+            <TabsTrigger v-for="tab in viewTabs" :key="tab.value" :value="tab.value" class="px-3 text-xs">
+              {{ tab.label }}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </template>
     </PageHeader>
 
-    <UAlert
-      v-if="error"
-      color="error"
-      variant="soft"
-      :title="error.statusMessage ?? 'Erreur de chargement'"
-      :description="errorDetail(error)"
-    />
+    <Alert v-if="error" variant="destructive">
+      <AlertTitle>{{ error.statusMessage ?? 'Erreur de chargement' }}</AlertTitle>
+      <AlertDescription v-if="errorDetail(error)">{{ errorDetail(error) }}</AlertDescription>
+    </Alert>
 
     <!-- Filtres server-side : chaque ref est reflété dans l'URL (partageable)
          et repasse par GET /api/offres via la query réactive. -->
     <div class="flex flex-wrap items-center gap-3">
-      <UInput
-        v-model="q"
-        icon="i-lucide-search"
-        placeholder="Rechercher un titre ou une entreprise…"
-        aria-label="Rechercher un titre ou une entreprise"
-        class="w-full sm:w-80"
-      />
-      <UInputMenu
-        v-model="selectedVille"
-        v-model:search-term="villeSearchTerm"
-        :items="villeItems"
-        :loading="villeStatus === 'pending'"
+      <div class="relative w-full sm:w-80">
+        <Icon name="i-lucide-search" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          v-model="q"
+          placeholder="Rechercher un titre ou une entreprise…"
+          aria-label="Rechercher un titre ou une entreprise"
+          class="pl-9"
+        />
+      </div>
+      <!-- Champ de saisie + liste (pièces `Combobox*`) : `ignore-filter`, la
+           liste est déjà filtrée par l'API. Le champ est la primitive Reka et
+           non le `ComboboxInput` de `components/ui`, pensé pour l'intérieur de
+           la liste (loupe et trait bas imposés). -->
+      <Combobox
+        :model-value="selectedVille"
         ignore-filter
-        clear
-        icon="i-lucide-map-pin"
-        placeholder="Ville ou code postal"
-        aria-label="Filtrer par ville"
-        class="w-full sm:w-64"
+        @update:model-value="onVilleSelect"
+        @update:open="onVilleOpenChange"
       >
-        <template #item-trailing="{ item }">
-          <span class="text-xs text-[var(--ui-text-muted)]">{{ item.total }}</span>
-        </template>
-      </UInputMenu>
-      <USelect
-        v-model="typeContratSelect"
-        :items="contratItems"
-        value-key="value"
-        aria-label="Filtrer par type de contrat"
-        class="w-full sm:w-56"
-      />
-      <USelect
-        v-if="!readonly"
-        v-model="statutSelect"
-        :items="statutItems"
-        value-key="value"
-        aria-label="Filtrer par statut de candidature"
-        class="w-full sm:w-56"
-      />
-      <UPopover :content="{ align: 'start', side: 'bottom', sideOffset: 8 }">
-        <UButton
-          color="neutral"
-          variant="outline"
-          icon="i-lucide-calendar"
-          class="w-full sm:w-auto justify-start"
-          aria-label="Filtrer par période de publication"
-        >
-          {{ periodeLabel }}
-        </UButton>
-
-        <template #content>
+        <ComboboxAnchor class="relative w-full sm:w-64">
+          <Icon
+            :name="villeStatus === 'pending' ? 'i-lucide-loader-circle' : 'i-lucide-map-pin'"
+            class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            :class="{ 'animate-spin': villeStatus === 'pending' }"
+          />
+          <ComboboxInputPrimitive
+            v-model="villeInputText"
+            :display-value="villeDisplayValue"
+            placeholder="Ville ou code postal"
+            aria-label="Filtrer par ville"
+            class="placeholder:text-muted-foreground border-input h-9 w-full min-w-0 rounded-md border bg-transparent py-1 pr-9 pl-9 text-base transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-3 md:text-sm"
+            @input="onVilleInput"
+          />
+          <button
+            v-if="selectedVille"
+            type="button"
+            aria-label="Effacer la ville"
+            class="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            @click="clearVille"
+          >
+            <Icon name="i-lucide-x" class="size-4" />
+          </button>
+          <ComboboxTrigger
+            v-else
+            tabindex="-1"
+            aria-label="Afficher les villes"
+            class="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center text-muted-foreground"
+          >
+            <Icon name="i-lucide-chevron-down" class="size-4" />
+          </ComboboxTrigger>
+        </ComboboxAnchor>
+        <ComboboxList align="start" class="w-(--reka-popper-anchor-width) min-w-56">
+          <ComboboxEmpty>Aucun résultat</ComboboxEmpty>
+          <ComboboxViewport class="p-1">
+            <ComboboxItem v-for="item in villeItems" :key="item.label" :value="item">
+              <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+              <span class="text-xs text-[var(--ui-text-muted)]">{{ item.total }}</span>
+              <ComboboxItemIndicator class="ml-0">
+                <Icon name="i-lucide-check" />
+              </ComboboxItemIndicator>
+            </ComboboxItem>
+          </ComboboxViewport>
+        </ComboboxList>
+      </Combobox>
+      <Select v-model="typeContratSelect">
+        <SelectTrigger class="w-full sm:w-56" aria-label="Filtrer par type de contrat">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="item in contratItems" :key="item.value" :value="item.value">
+            <Icon v-if="item.icon" :name="item.icon" />
+            {{ item.label }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+      <Select v-if="!readonly" v-model="statutSelect">
+        <SelectTrigger class="w-full sm:w-56" aria-label="Filtrer par statut de candidature">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="item in statutItems" :key="item.value" :value="item.value">
+            <Icon v-if="item.icon" :name="item.icon" />
+            {{ item.label }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+      <Popover>
+        <PopoverTrigger as-child>
+          <Button
+            variant="outline"
+            class="w-full sm:w-auto justify-start"
+            aria-label="Filtrer par période de publication"
+          >
+            <Icon name="i-lucide-calendar" />
+            {{ periodeLabel }}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="start" side="bottom" :side-offset="8" class="w-auto p-0">
           <div class="p-3 space-y-3">
-            <!-- Chrome du calendrier (en-têtes de mois, jours, aria-labels de
-                 nav) en anglais : `Calendar.vue` n'a pas de prop `locale`, elle
-                 vient du contexte injecté par `<UApp>` (`useLocale`, non
-                 configuré côté `app.vue`, hors périmètre). Un `provide()` du
-                 contexte FR ici, sur ce seul sous-arbre, a été essayé puis
-                 retiré : `useLocale` est enveloppé côté client dans
-                 `createSharedComposable` (VueUse) et mémorise la première
-                 résolution pour toute l'app (typiquement un autre composant de
-                 la page, comme la nav, qui appelle `useLocale` avant que ce
-                 `provide` ne s'exécute) — un `provide` local n'a alors aucun
-                 effet observable. `periodeLabel` ci-dessous (bouton déclencheur)
-                 reste en français, formaté à la main via `Intl.DateTimeFormat`.
-            -->
-            <!-- `as any` sur `model-value` (voir le commentaire de `onCalendarUpdate`
-                 ci-dessous) : défaut de vue-tsc/@nuxt/ui sur le typage générique de
-                 `UCalendar` en mode `range`, pas une échappatoire de confort. -->
-            <UCalendar
-              :model-value="(calendarModel as any)"
-              range
+            <!-- Calendrier en français par sa prop `locale` : mois, jours et
+                 libellés d'accessibilité ne dépendent d'aucun contexte injecté.
+                 `periodeLabel` (bouton déclencheur) est formaté à part, via
+                 `Intl.DateTimeFormat`. -->
+            <RangeCalendar
+              v-model="calendarModel"
+              locale="fr-FR"
               :number-of-months="numberOfMonths"
               :week-starts-on="1"
-              @update:model-value="onCalendarUpdate"
+              class="p-0"
             />
             <div class="flex justify-end border-t border-[var(--ui-border)] pt-3">
-              <UButton
-                color="neutral"
+              <Button
                 variant="ghost"
                 size="sm"
                 :disabled="!dateDebut && !dateFin"
                 @click="clearPeriode"
               >
                 Effacer
-              </UButton>
+              </Button>
             </div>
           </div>
-        </template>
-      </UPopover>
-      <UCheckbox
-        v-model="inclureExpirees"
-        label="Inclure les offres expirées"
-      />
+        </PopoverContent>
+      </Popover>
+      <label class="flex items-center gap-2 text-sm text-[var(--ui-text)]">
+        <Checkbox v-model="inclureExpirees" />
+        Inclure les offres expirées
+      </label>
     </div>
 
     <!-- Tableau server-side (ADR-0004) : les données arrivent déjà filtrées et
          paginées, aucun filtrage client. -->
     <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] overflow-hidden">
-      <UTable
-        :columns="columns"
-        :data="offres"
-        :loading="status === 'pending'"
-        :empty="emptyLabel"
-        :on-select="openOffre"
-        :ui="{
-          // `table-fixed` + largeurs en % (meta.class.th des colonnes) : le td
-          // par défaut est en nowrap et la table en layout auto, ce qui pousse
-          // toutes les colonnes de fin en scroll horizontal dès qu'un lieu est
-          // une adresse complète. En layout fixe, titres et adresses passent à
-          // la ligne et les 8 colonnes tiennent dans le conteneur ; sous
-          // `min-w-[64rem]` (mobile), le scroll horizontal du root reprend.
-          base: 'table-fixed min-w-[72rem]',
-          td: 'px-3 whitespace-normal',
-          th: 'px-3',
-          // Survol : ligne en fond inversé (noir en clair, blanc en sombre),
-          // comme le lien actif de la nav. Les textes suivent via `group-hover`.
-          tr: 'group',
-          // Même chaîne de variantes que le thème Nuxt UI
-          // (`[&>tr]:data-[selectable=true]:hover:bg-elevated/50`) : sinon ce
-          // dernier, plus spécifique, l'emporte et le fond reste clair.
-          tbody: '[&>tr]:transition-colors [&>tr]:data-[selectable=true]:hover:bg-[var(--ui-bg-inverted)] [&>tr]:cursor-pointer'
-        }"
-      >
-        <template #titre-cell="{ row }">
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <!-- Lien (et pas seulement la ligne cliquable) : navigation au clavier,
-                 ouverture dans un nouvel onglet. -->
-            <NuxtLink
-              :to="offrePath(row.original.id)"
-              class="font-medium text-[var(--ui-text)] hover:underline underline-offset-4 group-hover:text-[var(--ui-text-inverted)]"
-              @click="rememberListQuery"
-            >
-              {{ row.original.titre }}
-            </NuxtLink>
-            <UBadge
-              v-if="row.original.nouvelle"
-              color="primary"
-              variant="solid"
-              class="shrink-0 bg-[var(--ui-primary)] text-black"
-            >
-              Nouveau
-            </UBadge>
-            <UBadge
-              v-if="row.original.statut === 'expiree'"
-              color="neutral"
-              variant="soft"
-              icon="i-lucide-clock-alert"
-              class="shrink-0"
-            >
-              Expirée
-            </UBadge>
-          </div>
-        </template>
-
-        <template #entreprise-cell="{ row }">
-          <span v-if="row.original.entreprise" class="block text-sm text-[var(--ui-text)] group-hover:text-[var(--ui-text-inverted)]">
-            {{ row.original.entreprise }}
-          </span>
-          <span v-else class="text-sm text-[var(--ui-text-muted)] group-hover:text-[var(--ui-text-inverted)]">—</span>
-        </template>
-
-        <template #lieu-cell="{ row }">
-          <span v-if="row.original.lieu" class="block text-sm text-[var(--ui-text-muted)] group-hover:text-[var(--ui-text-inverted)]">
-            {{ row.original.lieu }}
-          </span>
-          <span v-else class="text-sm text-[var(--ui-text-muted)] group-hover:text-[var(--ui-text-inverted)]">—</span>
-        </template>
-
-        <template #typeContrat-cell="{ row }">
-          <UBadge
-            v-if="row.original.typeContrat"
-            color="neutral"
-            variant="subtle"
-            :icon="OFFRE_CONTRAT_META[row.original.typeContrat].icon"
-            class="font-normal whitespace-nowrap"
+      <!-- `table-fixed` + largeurs en % (classes `w-[…%]` des en-têtes) : en
+           layout auto et cellules en nowrap, une adresse complète pousse
+           toutes les colonnes de fin en scroll horizontal. En layout fixe,
+           titres et adresses passent à la ligne et les colonnes tiennent dans
+           le conteneur ; sous `min-w-[72rem]` (mobile), le scroll horizontal
+           du conteneur de table reprend. -->
+      <Table class="table-fixed min-w-[72rem]" :aria-busy="status === 'pending'">
+        <!-- Chargement : trait animé sous l'en-tête, les lignes restent en place. -->
+        <TableHeader
+          class="relative"
+          :class="{ 'after:absolute after:inset-x-0 after:bottom-0 after:h-px after:animate-pulse after:bg-primary': status === 'pending' }"
+        >
+          <TableRow class="hover:bg-transparent">
+            <TableHead v-for="column in columns" :key="column.key" :class="column.width">
+              {{ column.header }}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <!-- Survol : ligne en fond inversé (noir en clair, blanc en sombre),
+               comme le lien actif de la nav. Les textes suivent via `group-hover`. -->
+          <TableRow
+            v-for="offre in offres"
+            :key="offre.id"
+            class="group cursor-pointer hover:bg-[var(--ui-bg-inverted)]"
+            @click="openOffre($event, offre)"
           >
-            {{ OFFRE_CONTRAT_META[row.original.typeContrat].label }}
-          </UBadge>
-          <span v-else class="text-sm text-[var(--ui-text-muted)] group-hover:text-[var(--ui-text-inverted)]">—</span>
-        </template>
+            <TableCell :class="cellClass">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <!-- Lien (et pas seulement la ligne cliquable) : navigation au clavier,
+                     ouverture dans un nouvel onglet. -->
+                <NuxtLink
+                  :to="offrePath(offre.id)"
+                  class="font-medium text-[var(--ui-text)] hover:underline underline-offset-4 group-hover:text-[var(--ui-text-inverted)]"
+                  @click="rememberListQuery"
+                >
+                  {{ offre.titre }}
+                </NuxtLink>
+                <Badge v-if="offre.nouvelle" variant="brand" class="shrink-0">
+                  Nouveau
+                </Badge>
+                <Badge v-if="offre.statut === 'expiree'" class="shrink-0">
+                  <Icon name="i-lucide-clock-alert" />
+                  Expirée
+                </Badge>
+              </div>
+            </TableCell>
 
-        <template #niveau-cell="{ row }">
-          <span class="text-sm text-[var(--ui-text)] whitespace-nowrap group-hover:text-[var(--ui-text-inverted)]">
-            {{ niveauDiplomeLabel(row.original.niveauDiplome) ?? '—' }}
-          </span>
-        </template>
+            <TableCell :class="cellClass">
+              <span v-if="offre.entreprise" class="block text-sm text-[var(--ui-text)] group-hover:text-[var(--ui-text-inverted)]">
+                {{ offre.entreprise }}
+              </span>
+              <span v-else class="text-sm text-[var(--ui-text-muted)] group-hover:text-[var(--ui-text-inverted)]">—</span>
+            </TableCell>
 
-        <template #duree-cell="{ row }">
-          <span class="text-sm text-[var(--ui-text)] whitespace-nowrap group-hover:text-[var(--ui-text-inverted)]">
-            {{ formatDureeMois(row.original.dureeMois) ?? '—' }}
-          </span>
-        </template>
+            <TableCell :class="cellClass">
+              <span v-if="offre.lieu" class="block text-sm text-[var(--ui-text-muted)] group-hover:text-[var(--ui-text-inverted)]">
+                {{ offre.lieu }}
+              </span>
+              <span v-else class="text-sm text-[var(--ui-text-muted)] group-hover:text-[var(--ui-text-inverted)]">—</span>
+            </TableCell>
 
-        <template #publieeLe-cell="{ row }">
-          <span class="text-sm text-[var(--ui-text-muted)] whitespace-nowrap group-hover:text-[var(--ui-text-inverted)]">
-            {{ formatDate(row.original.datePublication ?? row.original.firstSeen) }}
-          </span>
-        </template>
+            <TableCell :class="cellClass">
+              <Badge v-if="offre.typeContrat" class="font-normal whitespace-nowrap">
+                <Icon :name="OFFRE_CONTRAT_META[offre.typeContrat].icon" />
+                {{ OFFRE_CONTRAT_META[offre.typeContrat].label }}
+              </Badge>
+              <span v-else class="text-sm text-[var(--ui-text-muted)] group-hover:text-[var(--ui-text-inverted)]">—</span>
+            </TableCell>
 
-        <template #monStatut-cell="{ row }">
-          <UTooltip v-if="row.original.monStatut" :text="CANDIDATURE_STATUT_META[row.original.monStatut].label">
-            <UBadge
-              :color="CANDIDATURE_STATUT_COLOR[row.original.monStatut]"
-              variant="soft"
-              :icon="CANDIDATURE_STATUT_META[row.original.monStatut].icon"
-              class="whitespace-nowrap"
-            >
-              {{ CANDIDATURE_STATUT_META[row.original.monStatut].badge }}
-            </UBadge>
-          </UTooltip>
-          <span v-else class="text-sm text-[var(--ui-text-muted)] group-hover:text-[var(--ui-text-inverted)]">—</span>
-        </template>
+            <TableCell :class="cellClass">
+              <span class="text-sm text-[var(--ui-text)] whitespace-nowrap group-hover:text-[var(--ui-text-inverted)]">
+                {{ niveauDiplomeLabel(offre.niveauDiplome) ?? '—' }}
+              </span>
+            </TableCell>
 
-        <template #lien-cell="{ row }">
-          <!-- La candidature se fait chez la source (CGU LBA) : lien sortant. -->
-          <UButton
-            color="neutral"
-            variant="solid"
-            size="sm"
-            trailing-icon="i-lucide-external-link"
-            :to="row.original.url"
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            :aria-label="`Voir l'offre ${row.original.titre} sur le site source`"
-            class="whitespace-nowrap bg-black text-white hover:bg-neutral-800 active:bg-neutral-800 dark:bg-black dark:text-white dark:hover:bg-neutral-800 dark:active:bg-neutral-800 group-hover:bg-[var(--ui-bg)] group-hover:text-[var(--ui-text)] dark:group-hover:bg-[var(--ui-bg)] dark:group-hover:text-[var(--ui-text)]"
-          >
-            Voir l'offre
-          </UButton>
-        </template>
+            <TableCell :class="cellClass">
+              <span class="text-sm text-[var(--ui-text)] whitespace-nowrap group-hover:text-[var(--ui-text-inverted)]">
+                {{ formatDureeMois(offre.dureeMois) ?? '—' }}
+              </span>
+            </TableCell>
 
-        <template #actions-cell="{ row }">
-          <UDropdownMenu :items="actionItems(row.original)" :content="{ align: 'end' }">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              icon="i-lucide-ellipsis"
-              size="sm"
-              class="group-hover:text-[var(--ui-text-inverted)] group-hover:hover:bg-white/15"
-              :loading="statutPending === row.original.id"
-              :aria-label="`Actions sur l'offre ${row.original.titre}`"
-            />
-          </UDropdownMenu>
-        </template>
-      </UTable>
+            <TableCell :class="cellClass">
+              <span class="text-sm text-[var(--ui-text-muted)] whitespace-nowrap group-hover:text-[var(--ui-text-inverted)]">
+                {{ formatDate(offre.datePublication ?? offre.firstSeen) }}
+              </span>
+            </TableCell>
+
+            <TableCell v-if="!readonly" :class="cellClass">
+              <Tooltip v-if="offre.monStatut">
+                <TooltipTrigger as-child>
+                  <Badge :variant="CANDIDATURE_STATUT_VARIANT[offre.monStatut]" class="whitespace-nowrap">
+                    <Icon :name="CANDIDATURE_STATUT_META[offre.monStatut].icon" />
+                    {{ CANDIDATURE_STATUT_META[offre.monStatut].badge }}
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent>{{ CANDIDATURE_STATUT_META[offre.monStatut].label }}</TooltipContent>
+              </Tooltip>
+              <span v-else class="text-sm text-[var(--ui-text-muted)] group-hover:text-[var(--ui-text-inverted)]">—</span>
+            </TableCell>
+
+            <TableCell :class="cellClass">
+              <!-- La candidature se fait chez la source (CGU LBA) : lien sortant. -->
+              <Button
+                size="sm"
+                :to="offre.url"
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                :aria-label="`Voir l'offre ${offre.titre} sur le site source`"
+                class="whitespace-nowrap bg-black text-white hover:bg-neutral-800 active:bg-neutral-800 dark:bg-black dark:text-white dark:hover:bg-neutral-800 dark:active:bg-neutral-800 group-hover:bg-[var(--ui-bg)] group-hover:text-[var(--ui-text)] dark:group-hover:bg-[var(--ui-bg)] dark:group-hover:text-[var(--ui-text)]"
+              >
+                Voir l'offre
+                <Icon name="i-lucide-external-link" />
+              </Button>
+            </TableCell>
+
+            <TableCell v-if="!readonly" :class="cellClass">
+              <DropdownMenu>
+                <DropdownMenuTrigger as-child>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    class="group-hover:text-[var(--ui-text-inverted)] group-hover:hover:bg-white/15 group-hover:hover:text-[var(--ui-text-inverted)]"
+                    :loading="statutPending === offre.id"
+                    :aria-label="`Actions sur l'offre ${offre.titre}`"
+                  >
+                    <Icon name="i-lucide-ellipsis" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    v-for="action in STATUT_ACTIONS"
+                    :key="action.statut"
+                    :variant="action.destructive ? 'destructive' : 'default'"
+                    @select="setStatut(offre, action.statut)"
+                  >
+                    <Icon :name="action.icon" />
+                    {{ action.label }}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </TableCell>
+          </TableRow>
+          <TableEmpty v-if="!offres.length" :colspan="columns.length" class="text-[var(--ui-text-muted)]">
+            {{ emptyLabel }}
+          </TableEmpty>
+        </TableBody>
+      </Table>
     </div>
 
     <div v-if="total > limit" class="flex justify-center">
-      <UPagination
+      <Pagination
+        v-slot="{ page: currentPage }"
         v-model:page="page"
         :total="total"
         :items-per-page="limit"
-        color="neutral"
-        variant="outline"
-        active-color="neutral"
-      />
+      >
+        <PaginationContent v-slot="{ items }">
+          <PaginationFirst size="icon" aria-label="Première page">
+            <Icon name="i-lucide-chevrons-left" />
+          </PaginationFirst>
+          <PaginationPrevious size="icon" aria-label="Page précédente">
+            <Icon name="i-lucide-chevron-left" />
+          </PaginationPrevious>
+          <template v-for="(item, index) in items" :key="index">
+            <PaginationItem
+              v-if="item.type === 'page'"
+              :value="item.value"
+              :is-active="item.value === currentPage"
+            >
+              {{ item.value }}
+            </PaginationItem>
+            <PaginationEllipsis v-else :index="index">
+              <Icon name="i-lucide-ellipsis" class="size-4" />
+            </PaginationEllipsis>
+          </template>
+          <PaginationNext size="icon" aria-label="Page suivante">
+            <Icon name="i-lucide-chevron-right" />
+          </PaginationNext>
+          <PaginationLast size="icon" aria-label="Dernière page">
+            <Icon name="i-lucide-chevrons-right" />
+          </PaginationLast>
+        </PaginationContent>
+      </Pagination>
     </div>
 
     <!-- Attribution LBA : encart permanent exigé par les CGU (ADR-0004 § CGU). -->
@@ -304,10 +362,11 @@
 </template>
 
 <script setup lang="ts">
-import type { TableColumn, TableRow, TabsItem } from '@nuxt/ui'
 import { type DateValue, parseDate } from '@internationalized/date'
 import { breakpointsTailwind } from '@vueuse/core'
-import type { DateRange } from 'reka-ui'
+import { ComboboxInput as ComboboxInputPrimitive, type DateRange } from 'reka-ui'
+import { toast } from 'vue-sonner'
+import type { BadgeVariants } from '~/components/ui/badge'
 import type { CandidatureStatut, OffreContratType, OffreStatut } from '~/shared/utils/enums'
 import {
   CANDIDATURE_STATUT_META,
@@ -361,7 +420,6 @@ interface OffreListResponse {
 
 const route = useRoute()
 const router = useRouter()
-const toast = useToast()
 
 // ─── Filtres : refs initialisés depuis l'URL (lien partageable) ───────────────
 const initial = offreListFiltersFrom(route.query)
@@ -381,7 +439,7 @@ const page = ref(initial.page)
 // Le champ texte attend la fin de frappe avant de requêter le serveur.
 const qDebounced = refDebounced(q, 300)
 
-// ─── Filtre ville (UInputMenu alimenté par GET /api/offres/villes) ───────────
+// ─── Filtre ville (Combobox alimenté par GET /api/offres/villes) ─────────────
 interface VilleOption {
   label: string
   /** Code postal exact — c'est la valeur envoyée au filtre serveur. */
@@ -389,6 +447,9 @@ interface VilleOption {
   total: number
 }
 
+// Terme envoyé à l'API : uniquement ce que l'utilisateur tape, liste ouverte.
+// Il repart à vide dès qu'une ville est choisie ou que la liste se ferme (la
+// liste revient alors aux villes les plus fréquentes).
 const villeSearchTerm = ref('')
 const villeSearchDebounced = refDebounced(villeSearchTerm, 250)
 const villeQuery = computed(() => ({ q: villeSearchDebounced.value }))
@@ -406,10 +467,10 @@ const villeItems = computed<VilleOption[]>(() =>
   }))
 )
 
-// Le v-model porte l'item entier (pas `value-key`) : l'affichage du libellé
-// sélectionné (`getDisplayValue`) retombe alors sur `selectedVille.value.label`
-// même si l'item n'est plus dans `villeItems` (dropdown revenu à une recherche
-// vide) — cas de l'arrivée directe ci-dessous.
+// Le modèle porte l'item entier (pas seulement le code postal) : le libellé
+// affiché dans le champ (`villeDisplayValue`) vient alors de
+// `selectedVille.value.label` même si l'item n'est plus dans `villeItems`
+// (liste revenue à une recherche vide) — cas de l'arrivée directe ci-dessous.
 const selectedVille = ref<VilleOption | null>(null)
 
 // Arrivée directe avec `?codePostal=…` : le libellé n'est pas forcément dans
@@ -428,7 +489,36 @@ if (initial.codePostal) {
 
 const codePostal = computed(() => selectedVille.value?.value ?? '')
 
-// ─── Filtre période (UCalendar en mode plage, popover) ───────────────────────
+// Texte du champ : libellé de la ville choisie, ou saisie en cours. Reka le
+// remet au libellé (`villeDisplayValue`) à la fermeture de la liste.
+const villeInputText = ref(selectedVille.value?.label ?? '')
+
+function villeDisplayValue(value: unknown): string {
+  return (value as VilleOption | null)?.label ?? ''
+}
+
+// Événement natif `input` : ne part que sur une frappe, pas quand Reka réécrit
+// le champ avec le libellé de la ville choisie.
+function onVilleInput(event: Event) {
+  villeSearchTerm.value = (event.target as HTMLInputElement).value
+}
+
+function onVilleSelect(value: unknown) {
+  selectedVille.value = value as VilleOption | null
+  villeSearchTerm.value = ''
+}
+
+function onVilleOpenChange(open: boolean) {
+  if (!open) villeSearchTerm.value = ''
+}
+
+function clearVille() {
+  selectedVille.value = null
+  villeSearchTerm.value = ''
+  villeInputText.value = ''
+}
+
+// ─── Filtre période (RangeCalendar, popover) ─────────────────────────────────
 function dateValueFrom(value: string): DateValue | undefined {
   return value ? parseDate(value) : undefined
 }
@@ -451,19 +541,6 @@ watch(calendarModel, (value) => {
   dateDebut.value = value.start.toString()
   dateFin.value = value.end.toString()
 })
-
-// `@update:model-value` en binding manuel (pas de `v-model`) : le type généré
-// par vue-tsc pour un `UCalendar` générique en mode `range` échoue à
-// réconcilier `DateValue` (`CalendarDate | CalendarDateTime | ZonedDateTime`,
-// classes à champs privés de `@internationalized/date`) avec la valeur reçue,
-// quel que soit le typage donné à `calendarModel` côté appelant (constaté avec
-// `ref<DateRange>` explicite comme avec l'inférence — la même erreur
-// `#private … manquant de ZonedDateTime` apparaît dans les deux cas). `unknown`
-// contourne ce défaut d'inférence générique de `@nuxt/ui` sans `any` diffus.
-function onCalendarUpdate(value: unknown) {
-  const range = value as { start?: DateValue, end?: DateValue } | null
-  calendarModel.value = { start: range?.start, end: range?.end }
-}
 
 function clearPeriode() {
   calendarModel.value = { start: undefined, end: undefined }
@@ -528,7 +605,7 @@ const total = computed(() => data.value.total)
 const limit = computed(() => data.value.limit)
 
 // ─── Onglets « Toutes / Mes candidatures » (= filtre statut=candidate) ───────
-const viewTabs: TabsItem[] = [
+const viewTabs: Array<{ label: string, value: string }> = [
   { label: 'Toutes', value: 'toutes' },
   { label: 'Mes candidatures', value: 'candidatures' }
 ]
@@ -579,36 +656,45 @@ const statutSelect = computed({
 })
 
 // ─── Tableau ─────────────────────────────────────────────────────────────────
-// Largeurs en % (layout `table-fixed`, voir le `:ui` du tableau). En lecture
-// seule, les colonnes Statut et Actions disparaissent : leurs largeurs sont
-// redistribuées pour garder un total de 100 %.
-const columns = computed<TableColumn<OffreListItem>[]>(() => props.readonly
+// En-têtes et largeurs en % (layout `table-fixed`, voir le commentaire du
+// tableau) ; les cellules sont écrites dans le gabarit, dans le même ordre. En
+// lecture seule, les colonnes Statut et Actions disparaissent : leurs largeurs
+// sont redistribuées pour garder un total de 100 %.
+interface OffreColumn {
+  key: string
+  header: string
+  width: string
+}
+
+const columns = computed<OffreColumn[]>(() => props.readonly
   ? [
-      { accessorKey: 'titre', header: 'Titre', meta: { class: { th: 'w-[26%]' } } },
-      { accessorKey: 'entreprise', header: 'Entreprise', meta: { class: { th: 'w-[14%]' } } },
-      { accessorKey: 'lieu', header: 'Lieu', meta: { class: { th: 'w-[15%]' } } },
-      { accessorKey: 'typeContrat', header: 'Contrat', meta: { class: { th: 'w-[14%]' } } },
-      { accessorKey: 'niveau', header: 'Niveau', meta: { class: { th: 'w-[8%]' } } },
-      { accessorKey: 'duree', header: 'Durée', meta: { class: { th: 'w-[7%]' } } },
-      { accessorKey: 'publieeLe', header: 'Publiée le', meta: { class: { th: 'w-[8%]' } } },
-      { accessorKey: 'lien', header: 'Lien', meta: { class: { th: 'w-[8%]' } } }
+      { key: 'titre', header: 'Titre', width: 'w-[26%]' },
+      { key: 'entreprise', header: 'Entreprise', width: 'w-[14%]' },
+      { key: 'lieu', header: 'Lieu', width: 'w-[15%]' },
+      { key: 'typeContrat', header: 'Contrat', width: 'w-[14%]' },
+      { key: 'niveau', header: 'Niveau', width: 'w-[8%]' },
+      { key: 'duree', header: 'Durée', width: 'w-[7%]' },
+      { key: 'publieeLe', header: 'Publiée le', width: 'w-[8%]' },
+      { key: 'lien', header: 'Lien', width: 'w-[8%]' }
     ]
   : [
-      { accessorKey: 'titre', header: 'Titre', meta: { class: { th: 'w-[21%]' } } },
-      { accessorKey: 'entreprise', header: 'Entreprise', meta: { class: { th: 'w-[11%]' } } },
-      { accessorKey: 'lieu', header: 'Lieu', meta: { class: { th: 'w-[11%]' } } },
-      { accessorKey: 'typeContrat', header: 'Contrat', meta: { class: { th: 'w-[13%]' } } },
-      { accessorKey: 'niveau', header: 'Niveau', meta: { class: { th: 'w-[7%]' } } },
-      { accessorKey: 'duree', header: 'Durée', meta: { class: { th: 'w-[6%]' } } },
-      { accessorKey: 'publieeLe', header: 'Publiée le', meta: { class: { th: 'w-[8%]' } } },
-      { accessorKey: 'monStatut', header: 'Statut', meta: { class: { th: 'w-[11%]' } } },
-      // En-têtes non vides obligatoires : un `header: ''` SSR produit un nœud texte
-      // vide absent côté client → « Hydration completed but contains mismatches »
-      // (constaté au navigateur ; le gabarit tuteur n'y échappe que parce que sa
-      // vue tableau n'est jamais rendue au SSR).
-      { accessorKey: 'lien', header: 'Lien', meta: { class: { th: 'w-[8%]' } } },
-      { accessorKey: 'actions', header: 'Actions', meta: { class: { th: 'w-[4%]' } } }
+      { key: 'titre', header: 'Titre', width: 'w-[21%]' },
+      { key: 'entreprise', header: 'Entreprise', width: 'w-[11%]' },
+      { key: 'lieu', header: 'Lieu', width: 'w-[11%]' },
+      { key: 'typeContrat', header: 'Contrat', width: 'w-[13%]' },
+      { key: 'niveau', header: 'Niveau', width: 'w-[7%]' },
+      { key: 'duree', header: 'Durée', width: 'w-[6%]' },
+      { key: 'publieeLe', header: 'Publiée le', width: 'w-[8%]' },
+      { key: 'monStatut', header: 'Statut', width: 'w-[11%]' },
+      // En-têtes « Lien » et « Actions » volontairement non vides : chaque
+      // colonne garde un intitulé lisible par un lecteur d'écran.
+      { key: 'lien', header: 'Lien', width: 'w-[8%]' },
+      { key: 'actions', header: 'Actions', width: 'w-[4%]' }
     ])
+
+// Cellules : le texte passe à la ligne (titres, adresses), contrairement au
+// `nowrap` par défaut de `TableCell`.
+const cellClass = 'px-3 py-4 whitespace-normal'
 
 // ─── Page détail (clic sur une ligne ou sur le titre) ────────────────────────
 // Le préfixe d'espace vient de la route : le même tableau sert /alternant et
@@ -625,15 +711,18 @@ function rememberListQuery() {
   listQuery.value = route.query as Record<string, string>
 }
 
-function openOffre(_event: Event, row: TableRow<OffreListItem>) {
+// Clic sur la ligne, hors liens et boutons : ceux-ci gardent leur action propre
+// (titre, « Voir l'offre », menu d'actions).
+function openOffre(event: MouseEvent, offre: OffreListItem) {
+  if ((event.target as HTMLElement).closest('a, button')) return
   rememberListQuery()
-  navigateTo(offrePath(row.original.id))
+  navigateTo(offrePath(offre.id))
 }
 
-const CANDIDATURE_STATUT_COLOR: Record<CandidatureStatut, 'neutral' | 'success' | 'error'> = {
-  vue: 'neutral',
+const CANDIDATURE_STATUT_VARIANT: Record<CandidatureStatut, BadgeVariants['variant']> = {
+  vue: 'secondary',
   candidate: 'success',
-  rejetee: 'error'
+  rejetee: 'destructive'
 }
 
 const hasActiveFilters = computed(() =>
@@ -692,13 +781,11 @@ const STATUT_TOAST: Record<CandidatureStatut, string> = {
 
 const statutPending = ref<string | null>(null)
 
-function actionItems(offre: OffreListItem) {
-  return [[
-    { label: 'Marquer vue', icon: 'i-lucide-eye', onSelect: () => setStatut(offre, 'vue') },
-    { label: 'J\'ai candidaté', icon: 'i-lucide-send', onSelect: () => setStatut(offre, 'candidate') },
-    { label: 'Rejeter', icon: 'i-lucide-x', color: 'error' as const, onSelect: () => setStatut(offre, 'rejetee') }
-  ]]
-}
+const STATUT_ACTIONS: Array<{ statut: CandidatureStatut, label: string, icon: string, destructive?: boolean }> = [
+  { statut: 'vue', label: 'Marquer vue', icon: 'i-lucide-eye' },
+  { statut: 'candidate', label: 'J\'ai candidaté', icon: 'i-lucide-send' },
+  { statut: 'rejetee', label: 'Rejeter', icon: 'i-lucide-x', destructive: true }
+]
 
 async function setStatut(offre: OffreListItem, nouveauStatut: CandidatureStatut) {
   statutPending.value = offre.id
@@ -708,16 +795,9 @@ async function setStatut(offre: OffreListItem, nouveauStatut: CandidatureStatut)
       body: { statut: nouveauStatut }
     })
     await refresh()
-    toast.add({
-      title: STATUT_TOAST[nouveauStatut],
-      description: offre.titre,
-      color: 'success'
-    })
+    toast.success(STATUT_TOAST[nouveauStatut], { description: offre.titre })
   } catch (err: unknown) {
-    toast.add({
-      title: readErrorMessage(err) ?? 'Impossible de mettre à jour le statut.',
-      color: 'error'
-    })
+    toast.error(readErrorMessage(err) ?? 'Impossible de mettre à jour le statut.')
   } finally {
     statutPending.value = null
   }

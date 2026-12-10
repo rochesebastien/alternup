@@ -2,7 +2,7 @@
   <!-- Page d'erreur globale (404 et erreurs fatales) : rendue à la place de
        app.vue, elle recompose un shell minimal (logo + footer) cohérent avec
        AppShell sans en dépendre. -->
-  <UApp :tooltip="{ delayDuration: 200, skipDelayDuration: 300 }">
+  <TooltipProvider :delay-duration="200" :skip-delay-duration="300">
     <div class="min-h-screen flex flex-col bg-[var(--ui-bg)]">
       <header class="border-b border-[var(--ui-border)]">
         <div class="gsec border-t-0">
@@ -60,12 +60,14 @@
             </p>
 
             <div class="mt-2 flex flex-wrap items-center gap-3">
-              <UButton color="primary" size="lg" icon="i-lucide-house" @click="goHome">
+              <Button variant="brand" size="lg" @click="goHome">
+                <Icon name="i-lucide-house" />
                 Retour à l'accueil
-              </UButton>
-              <UButton color="neutral" variant="ghost" size="lg" icon="i-lucide-arrow-left" @click="goBack">
+              </Button>
+              <Button variant="ghost" size="lg" @click="goBack">
+                <Icon name="i-lucide-arrow-left" />
                 Page précédente
-              </UButton>
+              </Button>
             </div>
           </div>
         </div>
@@ -77,7 +79,7 @@
         </div>
       </footer>
     </div>
-  </UApp>
+  </TooltipProvider>
 </template>
 
 <script setup lang="ts">

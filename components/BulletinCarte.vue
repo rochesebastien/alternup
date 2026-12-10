@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { spacePrefixOf } from '~/shared/utils/auth-redirect'
 import type { ReportCardSnapshot } from '~/shared/utils/report-periods'
 import type { SignatureBlock } from '~/shared/utils/signatures'
@@ -37,7 +38,6 @@ interface CardDetail {
 }
 
 const route = useRoute()
-const toast = useToast()
 const { user } = useUserSession()
 const space = computed<string>(() => spacePrefixOf(route.path) ?? '/alternant')
 
@@ -91,7 +91,7 @@ async function onSign(): Promise<void> {
   try {
     await $fetch(`/api/report-cards/${card.value.id}/sign`, { method: 'POST' })
     await refresh()
-    toast.add({ title: 'Bulletin signé', color: 'success' })
+    toast.success('Bulletin signé')
   } catch (err: unknown) {
     signError.value = readErrorMessage(err) ?? 'La signature a échoué.'
   } finally {
@@ -112,27 +112,19 @@ function readErrorMessage(err: unknown): string | null {
 
 <template>
   <div class="w-full px-6 py-10 space-y-6 print:px-0 print:py-0">
-    <UButton
-      variant="link"
-      color="neutral"
-      icon="i-lucide-arrow-left"
-      :to="`${space}/bulletins`"
-      class="-ml-2 px-2 text-[var(--ui-text-muted)] print:hidden"
-    >
+    <Button variant="link" :to="`${space}/bulletins`" class="print:hidden">
+      <Icon name="i-lucide-arrow-left" />
       Retour aux bulletins
-    </UButton>
+    </Button>
 
     <div v-if="status === 'pending'" class="flex justify-center py-12">
       <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
     </div>
 
-    <UAlert
-      v-else-if="error"
-      color="error"
-      variant="soft"
-      title="Bulletin introuvable"
-      description="Ce bulletin n'existe pas ou ne vous est pas accessible."
-    />
+    <Alert v-else-if="error" variant="destructive">
+      <AlertTitle>Bulletin introuvable</AlertTitle>
+      <AlertDescription>Ce bulletin n'existe pas ou ne vous est pas accessible.</AlertDescription>
+    </Alert>
 
     <template v-else-if="card">
       <!-- En-tête imprimé (masqué à l'écran) -->
@@ -145,15 +137,10 @@ function readErrorMessage(err: unknown): string | null {
 
       <PageHeader :title="`Bulletin ${card.period.label}`" :subtitle="periodRange">
         <template #actions>
-          <UButton
-            color="neutral"
-            variant="outline"
-            icon="i-lucide-printer"
-            class="print:hidden"
-            @click="onPrint"
-          >
+          <Button variant="outline" class="print:hidden" @click="onPrint">
+            <Icon name="i-lucide-printer" />
             Exporter en PDF
-          </UButton>
+          </Button>
         </template>
       </PageHeader>
 

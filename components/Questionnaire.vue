@@ -62,7 +62,7 @@
             />
 
             <div v-else class="space-y-5">
-              <UFormField
+              <FormField
                 v-for="field in current.fields"
                 :key="field.name"
                 :label="field.label"
@@ -70,20 +70,18 @@
                 :required="field.required"
                 :help="field.help"
                 :error="fieldError(field)"
-                size="xl"
               >
-                <UInput
+                <Input
                   :type="field.type"
                   :model-value="textAnswer(field.name)"
                   :placeholder="field.placeholder"
                   :autocomplete="field.autocomplete"
                   :min="field.min"
                   :max="field.max"
-                  size="xl"
-                  class="w-full"
+                  size="lg"
                   @update:model-value="setAnswer(field.name, String($event))"
                 />
-              </UFormField>
+              </FormField>
             </div>
           </div>
 
@@ -94,36 +92,34 @@
       </Transition>
 
       <div class="mt-10 flex items-center justify-between gap-3">
-        <UButton
+        <Button
           v-if="index > 0"
-          type="button"
-          color="neutral"
           variant="ghost"
-          icon="i-lucide-arrow-left"
-          label="Précédent"
           :disabled="submitting"
           @click="prev"
-        />
+        >
+          <Icon name="i-lucide-arrow-left" />
+          Précédent
+        </Button>
         <span v-else />
 
         <div class="flex items-center gap-2">
-          <UButton
+          <Button
             v-if="skippable"
-            type="button"
-            color="neutral"
             variant="ghost"
-            label="Passer"
             :disabled="submitting"
             @click="skip"
-          />
-          <UButton
+          >
+            Passer
+          </Button>
+          <Button
             type="submit"
-            color="neutral"
             size="lg"
-            :label="nextLabel"
-            :trailing-icon="isLast ? 'i-lucide-check' : 'i-lucide-arrow-right'"
             :loading="submitting"
-          />
+          >
+            {{ nextLabel }}
+            <Icon :name="isLast ? 'i-lucide-check' : 'i-lucide-arrow-right'" />
+          </Button>
         </div>
       </div>
     </form>

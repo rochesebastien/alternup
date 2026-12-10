@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from '@nuxt/ui'
+import type { FormSubmitEvent } from '~/components/ui/form'
 import {
   periodCreateSchema,
   type PeriodCreateInput
@@ -84,19 +84,17 @@ async function onCreateSubmit(
       subtitle="Périodes d'évaluation de vos alternants."
     >
       <template #actions>
-        <UButton color="neutral" icon="i-lucide-plus" @click="openCreate">
+        <Button @click="openCreate">
+          <Icon name="i-lucide-plus" />
           Nouvelle période
-        </UButton>
+        </Button>
       </template>
     </PageHeader>
 
-    <UAlert
-      v-if="periodsError"
-      color="error"
-      variant="soft"
-      title="Erreur de chargement"
-      :description="periodsError.message"
-    />
+    <Alert v-if="periodsError" variant="destructive">
+      <AlertTitle>Erreur de chargement</AlertTitle>
+      <AlertDescription>{{ periodsError.message }}</AlertDescription>
+    </Alert>
 
     <div
       v-if="periods.length === 0"
@@ -120,59 +118,51 @@ async function onCreateSubmit(
                 {{ formatRange(period.startDate, period.endDate) }}
               </p>
             </div>
-            <UBadge variant="subtle" class="font-normal shrink-0">
+            <Badge variant="brand">
               {{ period.publishedCount }} bulletin(s) publié(s)
-            </UBadge>
+            </Badge>
           </div>
         </NuxtLink>
       </li>
     </ul>
 
-    <UModal v-model:open="createOpen" title="Nouvelle période">
-      <template #body>
-        <UForm
+    <Dialog v-model:open="createOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Nouvelle période</DialogTitle>
+        </DialogHeader>
+        <Form
           :state="createState"
           :schema="periodCreateSchema"
           class="space-y-4"
           @submit="onCreateSubmit"
         >
-          <UFormField label="Libellé" name="label" required>
-            <UInput
-              v-model="createState.label"
-              class="w-full"
-              placeholder="Ex. Semestre 1"
-            />
-          </UFormField>
+          <FormField label="Libellé" name="label" required>
+            <Input v-model="createState.label" placeholder="Ex. Semestre 1" />
+          </FormField>
 
-          <UFormField label="Date de début" name="startDate" required>
-            <UInput v-model="createState.startDate" type="date" class="w-full" />
-          </UFormField>
+          <FormField label="Date de début" name="startDate" required>
+            <Input v-model="createState.startDate" type="date" />
+          </FormField>
 
-          <UFormField label="Date de fin" name="endDate" required>
-            <UInput v-model="createState.endDate" type="date" class="w-full" />
-          </UFormField>
+          <FormField label="Date de fin" name="endDate" required>
+            <Input v-model="createState.endDate" type="date" />
+          </FormField>
 
-          <UAlert
-            v-if="createError"
-            color="error"
-            variant="soft"
-            :title="createError"
-          />
+          <Alert v-if="createError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ createError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              @click="createOpen = false"
-            >
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="createOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" :loading="createPending">
+            </Button>
+            <Button type="submit" :loading="createPending">
               Créer
-            </UButton>
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

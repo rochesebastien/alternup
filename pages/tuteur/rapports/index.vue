@@ -5,18 +5,15 @@
       subtitle="Rapports de vos alternants à suivre."
     />
 
-    <UAlert
-      v-if="error"
-      color="error"
-      variant="soft"
-      title="Erreur de chargement"
-      :description="error.message"
-    />
+    <Alert v-if="error" variant="destructive">
+      <AlertTitle>Erreur de chargement</AlertTitle>
+      <AlertDescription>{{ error.message }}</AlertDescription>
+    </Alert>
 
     <div v-if="toReviewCount > 0" class="flex items-center gap-2">
-      <UBadge color="info" variant="subtle" class="font-normal">
+      <Badge variant="info">
         {{ toReviewCount }} à valider
-      </UBadge>
+      </Badge>
     </div>
 
     <div

@@ -83,16 +83,15 @@ async function markAllAsRead(): Promise<void> {
       subtitle="Vos événements de suivi et vos échéances à traiter."
     >
       <template #actions>
-        <UButton
-          color="neutral"
+        <Button
           variant="ghost"
-          icon="i-lucide-check-check"
           :disabled="unreadCount === 0"
           :loading="markingAll"
           @click="markAllAsRead"
         >
+          <Icon name="i-lucide-check-check" />
           Tout marquer comme lu
-        </UButton>
+        </Button>
       </template>
     </PageHeader>
 

@@ -114,23 +114,15 @@ async function onPublishSubmit(): Promise<void> {
 
 <template>
   <div class="w-full px-6 py-10 space-y-6">
-    <UButton
-      variant="link"
-      color="neutral"
-      icon="i-lucide-arrow-left"
-      to="/tuteur/bulletins"
-      class="px-0"
-    >
+    <Button variant="link" to="/tuteur/bulletins">
+      <Icon name="i-lucide-arrow-left" />
       Retour aux périodes
-    </UButton>
+    </Button>
 
-    <UAlert
-      v-if="error"
-      color="error"
-      variant="soft"
-      title="Erreur de chargement"
-      :description="error.message"
-    />
+    <Alert v-if="error" variant="destructive">
+      <AlertTitle>Erreur de chargement</AlertTitle>
+      <AlertDescription>{{ error.message }}</AlertDescription>
+    </Alert>
 
     <div v-if="status === 'pending'" class="flex justify-center py-12">
       <Icon
@@ -169,34 +161,30 @@ async function onPublishSubmit(): Promise<void> {
               </p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <UBadge
+              <Badge
                 v-if="cardFor(learner.id)"
-                :color="
+                :variant="
                   signedCount(cardFor(learner.id)!.signatures.parties) === 2
                     ? 'success'
-                    : 'neutral'
+                    : 'secondary'
                 "
-                variant="subtle"
-                class="font-normal"
               >
                 {{ signatureSummary(cardFor(learner.id)!) }}
-              </UBadge>
-              <UButton
+              </Badge>
+              <Button
                 v-if="cardFor(learner.id)"
-                color="neutral"
                 variant="ghost"
-                icon="i-lucide-file-text"
                 :to="`/tuteur/bulletins/carte/${cardFor(learner.id)!.id}`"
               >
+                <Icon name="i-lucide-file-text" />
                 Ouvrir
-              </UButton>
-              <UButton
-                color="neutral"
-                :variant="cardFor(learner.id) ? 'outline' : 'solid'"
+              </Button>
+              <Button
+                :variant="cardFor(learner.id) ? 'outline' : 'default'"
                 @click="openPublish(learner)"
               >
                 {{ cardFor(learner.id) ? 'Republier' : 'Publier' }}
-              </UButton>
+              </Button>
             </div>
           </div>
 
@@ -209,46 +197,40 @@ async function onPublishSubmit(): Promise<void> {
       </div>
     </template>
 
-    <UModal
-      v-model:open="publishOpen"
-      :title="
-        publishTarget
-          ? `Publier le bulletin de ${fullName(publishTarget)}`
-          : 'Publier le bulletin'
-      "
-    >
-      <template #body>
+    <Dialog v-model:open="publishOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>
+            {{
+              publishTarget
+                ? `Publier le bulletin de ${fullName(publishTarget)}`
+                : 'Publier le bulletin'
+            }}
+          </DialogTitle>
+        </DialogHeader>
         <form class="space-y-4" @submit.prevent="onPublishSubmit">
-          <UFormField label="Appréciation générale (optionnelle)" name="generalComment">
-            <UTextarea
+          <FormField label="Appréciation générale (optionnelle)" name="generalComment">
+            <Textarea
               v-model="publishComment"
               :rows="5"
-              class="w-full"
               placeholder="Commentaire visible par l'alternant…"
             />
-          </UFormField>
+          </FormField>
 
-          <UAlert
-            v-if="publishError"
-            color="error"
-            variant="soft"
-            :title="publishError"
-          />
+          <Alert v-if="publishError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ publishError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton
-              color="neutral"
-              variant="ghost"
-              @click="publishOpen = false"
-            >
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="publishOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" :loading="publishPending">
+            </Button>
+            <Button type="submit" :loading="publishPending">
               Publier
-            </UButton>
-          </div>
+            </Button>
+          </DialogFooter>
         </form>
-      </template>
-    </UModal>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
