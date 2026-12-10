@@ -94,26 +94,7 @@
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" class="min-w-48">
-                  <template v-for="(group, index) in accountItems" :key="index">
-                    <DropdownMenuSeparator v-if="index" />
-                    <DropdownMenuItem
-                      v-for="item in group"
-                      :key="item.label"
-                      :as-child="Boolean(item.to)"
-                      :variant="item.destructive ? 'destructive' : 'default'"
-                      :class="item.class"
-                      @select="item.onSelect?.()"
-                    >
-                      <NuxtLink v-if="item.to" :to="item.to">
-                        <Icon :name="item.icon" />
-                        {{ item.label }}
-                      </NuxtLink>
-                      <template v-else>
-                        <Icon :name="item.icon" />
-                        {{ item.label }}
-                      </template>
-                    </DropdownMenuItem>
-                  </template>
+                  <AccountMenuItems :items="accountItems" />
                 </DropdownMenuContent>
               </DropdownMenu>
             </template>
@@ -195,10 +176,6 @@
       </div>
     </main>
 
-    <!-- Dock apprenant : navigation de Suivi et choix de l'apprenant suivi.
-         Desktop uniquement (le menu burger garde ses liens), hors pages
-         marketing et d'authentification. -->
-    <LearnerDock v-if="dock && loggedIn" />
 
     <!-- ============== FOOTER ============== -->
     <!-- Une seule ligne en libellé pixel, dans la grille. Les pages vitrines y
@@ -222,9 +199,10 @@
 import { landingPageFor } from '~/shared/utils/auth-redirect'
 
 /**
- * Coquille commune des layouts (nav fixe, footer, dock) : chaque layout fournit
- * ses liens via les slots `#links` (desktop, des <AppNavLink>) et `#mobile-links` (menu burger)
- * et règle le rendu via les props.
+ * Coquille des pages publiques (vitrine, authentification) : barre du haut en
+ * cellules et footer. Le layout fournit ses liens via les slots `#links`
+ * (desktop, des <AppNavLink>) et `#mobile-links` (menu burger). Les espaces
+ * connectés utilisent <AppSidebarShell> (barre latérale).
  */
 const props = withDefaults(
   defineProps<{
@@ -232,16 +210,14 @@ const props = withDefaults(
     fullBleed?: boolean
     /** Footer marketing complet plutôt que le footer minimal. */
     marketingFooter?: boolean
-    /** Affiche le dock apprenant (coin bas-droit) quand connecté. */
-    dock?: boolean
   }>(),
-  { fullBleed: false, marketingFooter: false, dock: false }
+  { fullBleed: false, marketingFooter: false }
 )
 
 const config = useRuntimeConfig()
 const appVersion = config.public.appVersion
 
-const { loggedIn, user, clear: clearSession } = useUserSession()
+const { loggedIn, user } = useUserSession()
 
 // Le logo mène au landing de l'espace du rôle connecté, sinon à l'accueil.
 const homeLink = computed(() =>
@@ -263,40 +239,7 @@ const notificationCount = useNotificationCountState()
 
 const route = useRoute()
 
-// Menu du compte (nav) : profil + bascule vitrine/tableau de bord, puis
-// déconnexion en rouge. Depuis une page vitrine, on propose de rejoindre le
-// tableau de bord du rôle connecté ; depuis l'espace applicatif, de revenir
-// à la page vitrine.
-const isShowcasePage = computed(() => route.path === '/' || route.path === '/features')
-interface AccountItem {
-  label: string
-  icon: string
-  to?: string
-  onSelect?: () => void
-  destructive?: boolean
-  class?: string
-}
-
-const accountItems = computed<AccountItem[][]>(() => [
-  [
-    // Onboarding passé mais pas terminé : entrée en tête du menu, en pastille
-    // jaune de marque (texte noir : du jaune sur blanc serait illisible),
-    // jusqu'à l'envoi du questionnaire.
-    ...(user.value && user.value.onboarding !== 'done'
-      ? [{
-          label: 'Onboarding',
-          icon: 'i-lucide-sparkles',
-          to: '/onboarding',
-          class: 'bg-primary text-primary-foreground font-medium focus:bg-primary focus:text-primary-foreground focus:brightness-95 [&_.iconify]:text-primary-foreground!'
-        }]
-      : []),
-    { label: 'Mon compte', icon: 'i-lucide-user', to: '/account' },
-    isShowcasePage.value
-      ? { label: 'Tableau de bord', icon: 'i-lucide-layout-dashboard', to: user.value ? landingPageFor(user.value.role) : '/' }
-      : { label: 'Page vitrine', icon: 'i-lucide-globe', to: '/' }
-  ],
-  [{ label: 'Déconnexion', icon: 'i-lucide-log-out', destructive: true, onSelect: () => onLogout() }]
-])
+const { items: accountItems, loggingOut } = useAccountMenu()
 
 const colorMode = useColorMode()
 const isDark = computed(() => colorMode.value === 'dark')
@@ -304,7 +247,6 @@ function toggleColorMode() {
   colorMode.preference = isDark.value ? 'light' : 'dark'
 }
 
-const loggingOut = ref(false)
 const mobileOpen = ref(false)
 
 function closeMobile() {
@@ -312,15 +254,4 @@ function closeMobile() {
 }
 
 watch(() => route.fullPath, () => { mobileOpen.value = false })
-
-async function onLogout() {
-  loggingOut.value = true
-  try {
-    await $fetch('/api/auth/logout', { method: 'POST' })
-    await clearSession()
-    await navigateTo('/login')
-  } finally {
-    loggingOut.value = false
-  }
-}
 </script>

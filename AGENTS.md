@@ -16,6 +16,9 @@ L'app est découpée en **deux espaces par rôle** (ADR-0001, `docs/adr/`) : `pa
 le layout et la garde de rôle sont résolus **par préfixe de route**
 (`middleware/space.global.ts`), pas par `definePageMeta` page par page. Les anciennes URLs
 sont redirigées par `middleware/legacy-redirect.global.ts`.
+Une fois connecté, la navigation est une **barre latérale** (`AppSidebarShell`, liens par
+rôle dans `composables/useSpaceNav.ts`) ; la barre du haut (`AppShell`) ne sert plus qu'aux
+pages publiques.
 
 ### Onboarding de première connexion
 

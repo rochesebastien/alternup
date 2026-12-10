@@ -32,8 +32,7 @@ foi dans `assets/css/main.css` (jetons et classes) et dans les sources des compo
   partie en `.h-mute` (gris), comme sur herdr.dev.
 - **Le pixel comme motif.** Petits libellés en police pixel, arc de pixels au survol de
   la nav, apparitions par paliers (`steps()`), icônes `public/icons/px-*.svg` (`.px-ic`).
-- **Plat.** Un trait plutôt qu'une ombre ; pas de dégradé radial ni de flou. Seul le dock
-  apprenant, qui flotte réellement, garde `.dock-elevation`.
+- **Plat.** Un trait plutôt qu'une ombre ; pas de dégradé radial ni de flou.
 
 ## Typographie
 
@@ -51,10 +50,18 @@ Les Stack Sans n'ont pas de glyphes flèche (`→`, `↗`) : utiliser une icône
 
 ## Composants
 
-- **Nav** (`AppShell`, `AppNavLink`, `NavPixelFill`) : cellules de 64 px séparées par des
-  traits ; arc de pixels jaunes au survol (`shared/utils/nav-cells.ts`, tirage à graine
-  fixe, donc identique au rendu serveur et client) ; page courante remplie de jaune.
-  Outils de droite : boutons ronds sans trait. Menu mobile déroulé par paliers, liens `.mnu-link`.
+- **Barre latérale** (espaces connectés : `AppSidebarShell`, `AppSidebar`, composant
+  `sidebar` de shadcn-vue) : même fond que la page, séparée par un trait qui sert de bord
+  gauche à la colonne de contenu. Liens en pilule, page courante en aplat jaune (texte
+  noir), groupe « Suivi » titré en `px-label` avec le sélecteur d'apprenant du tuteur. Pied :
+  cloche, nouveautés, thème, repli (boutons ronds), puis le compte (avatar rond). Repliable
+  en icônes (Ctrl/⌘ + B, état dans le cookie `sidebar_state`, lu au rendu serveur) ; tiroir
+  sous `md`. Les liens viennent de `useSpaceNav()`, le menu du compte de `useAccountMenu()`.
+- **Barre du haut** (pages publiques : `AppShell`, `AppNavLink`, `NavPixelFill`) : cellules
+  de 64 px séparées par des traits ; arc de pixels jaunes au survol
+  (`shared/utils/nav-cells.ts`, tirage à graine fixe, donc identique au rendu serveur et
+  client). Outils de droite : boutons ronds sans trait. Menu mobile déroulé par paliers,
+  liens `.mnu-link`.
 - **Pied de page** : une ligne en `px-label` dans la grille.
 - **En-tête de page** (`PageHeader`) : H1 Headline 500 souligné d'un trait.
 - **Badges** (`Badge`) et **en-têtes de tableau** (`TableHead`) : police pixel, capitales.

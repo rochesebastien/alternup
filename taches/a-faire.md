@@ -1726,3 +1726,27 @@ Limites, à dire franchement :
   défilement des toasts n'est pas repris par Sonner.
 - `/alternant/offres` : avec cinq filtres, la case « Inclure les offres expirées » passe
   encore à la ligne.
+
+## 2026-12-10 — Barre latérale pour les espaces connectés
+
+> Demande : « une fois connecté, une barre latérale gauche pour la liste des liens plutôt
+> que la barre en haut ».
+
+- [x] Composant `sidebar` de shadcn-vue (+ `sheet`, `skeleton`) ; existants non écrasés
+- [x] `SidebarProvider` : mode mobile seulement après montage (pas de divergence
+      d'hydratation), libellés en français ; état replié lu par `useCookie` au rendu serveur
+- [x] `useSpaceNav()` (liens par rôle, Suivi compris) et `useAccountMenu()` (partagé avec
+      la barre publique) ; `AppSidebar` + `AppSidebarShell` ; layouts tuteur, alternant et
+      default (connecté) branchés dessus
+- [x] Dock apprenant supprimé : ses sept liens et le sélecteur d'apprenant sont dans la
+      barre (`LearnerDock.vue`, `.dock-elevation`, `.scroll-lock-shift` retirés)
+- [x] Jetons `--sidebar-*` dans `main.css`, boutons de menu en pilule, page courante en jaune
+- [x] Docs : `docs/design.md`, `AGENTS.md`
+
+### Revue
+
+Vérifié sur le build de production, sans erreur console : tuteur en clair et en sombre
+(1440 px), barre repliée (infobulles, état conservé après rechargement), menu du compte,
+panneau de notifications ouvert à droite, apprenant (missions, `/account`), mobile
+(barre compacte, tiroir, fermeture à la navigation). Typecheck, lint, tests et build verts.
+

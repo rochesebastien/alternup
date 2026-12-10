@@ -21,6 +21,13 @@ interface UnreadCount {
   total: number
 }
 
+/** Position du panneau : sous la cloche dans une barre du haut, à sa droite
+ *  dans la barre latérale. */
+const props = withDefaults(
+  defineProps<{ side?: 'bottom' | 'right' | 'top'; align?: 'start' | 'center' | 'end' }>(),
+  { side: 'bottom', align: 'end' }
+)
+
 /** Au-delà, le panneau renvoie vers /notifications plutôt que de tout lister. */
 const PANEL_LIMIT = 8
 
@@ -133,8 +140,8 @@ async function openNotification(item: NotificationItem): Promise<void> {
       </button>
     </PopoverTrigger>
     <PopoverContent
-      align="end"
-      side="bottom"
+      :align="props.align"
+      :side="props.side"
       :side-offset="8"
       class="w-96 max-w-[calc(100vw-1.5rem)] p-0"
     >
