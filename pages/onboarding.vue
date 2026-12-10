@@ -6,7 +6,7 @@
         class="size-12 rounded-full bg-[var(--ui-primary)] text-[var(--px-ink)] flex items-center justify-center"
         aria-hidden="true"
       >
-        <UIcon name="i-lucide-check" class="size-6" />
+        <Icon name="i-lucide-check" class="size-6" />
       </div>
       <h1 class="mt-6 text-3xl sm:text-[40px] font-medium tracking-[-0.035em] leading-[1.1] text-[var(--ui-text)]">
         C'est tout bon, {{ user.firstName }} !
@@ -23,7 +23,7 @@
         >
           <template v-if="result.invitation.kind === 'invited'">
             <p class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
-              <UIcon name="i-lucide-mail-plus" class="size-4 text-[var(--ui-text-muted)]" />
+              <Icon name="i-lucide-mail-plus" class="size-4 text-[var(--ui-text-muted)]" />
               Invitation prête pour {{ result.invitation.firstName || result.invitation.email }}
             </p>
             <p class="mt-1 text-sm text-[var(--ui-text-muted)]">
@@ -41,7 +41,7 @@
             </div>
           </template>
           <p v-else class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
-            <UIcon name="i-lucide-user-check" class="size-4 text-[var(--ui-text-muted)]" />
+            <Icon name="i-lucide-user-check" class="size-4 text-[var(--ui-text-muted)]" />
             {{ result.invitation.firstName }} {{ result.invitation.lastName }} avait déjà un compte :
             il est maintenant dans votre réseau.
           </p>
@@ -52,7 +52,7 @@
           class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-4"
         >
           <p class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
-            <UIcon name="i-lucide-calendar-check" class="size-4 text-[var(--ui-text-muted)]" />
+            <Icon name="i-lucide-calendar-check" class="size-4 text-[var(--ui-text-muted)]" />
             {{ suiviSummary }}
           </p>
           <p class="mt-1 text-sm text-[var(--ui-text-muted)]">

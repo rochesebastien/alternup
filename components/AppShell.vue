@@ -48,75 +48,99 @@
           <div class="flex items-center gap-1 sm:gap-1.5 pr-3 sm:pr-4">
             <!-- Sous `sm` la barre n'a pas la place : « Nouveautés » disparaît. -->
             <span class="hidden sm:contents"><ChangelogDialog /></span>
-            <UTooltip text="Changer de thème">
+            <Tooltip>
               <!-- Les deux icônes sont rendues et permutées en CSS (comme le
                    logo) : le serveur ignore le thème du visiteur, une icône
                    choisie en JS différerait à l'hydratation. Même raison pour
                    le libellé fixe. -->
-              <UButton
-                color="neutral"
-                variant="ghost"
-                size="sm"
-                class="rounded-full text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
-                aria-label="Changer de thème"
-                @click="toggleColorMode"
-              >
-                <UIcon name="i-lucide-moon" class="size-4 dark:hidden" />
-                <UIcon name="i-lucide-sun" class="size-4 hidden dark:block" />
-              </UButton>
-            </UTooltip>
+              <TooltipTrigger as-child>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  class="text-muted-foreground"
+                  aria-label="Changer de thème"
+                  @click="toggleColorMode"
+                >
+                  <Icon name="i-lucide-moon" class="size-4 dark:hidden" />
+                  <Icon name="i-lucide-sun" class="size-4 hidden dark:block" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Changer de thème</TooltipContent>
+            </Tooltip>
 
             <template v-if="loggedIn && user">
               <NotificationBell />
               <!-- `:modal="false"` : un menu de navigation n'a aucune raison de
-                   verrouiller la page. Par défaut UDropdownMenu est modal, ce qui
+                   verrouiller la page. Par défaut le menu est modal, ce qui
                    masque la scrollbar et pose `pointer-events: none` sur le body —
                    d'où un reflow au moment même où Floating UI positionne le
                    panneau (première frame mal calée). En non-modal, aucun verrou,
-                   et l'on s'aligne sur <NotificationBell> (UPopover) qui n'en pose
+                   et l'on s'aligne sur <NotificationBell> (Popover) qui n'en pose
                    déjà pas. Contrepartie assumée : pas de piège de focus. -->
-              <UDropdownMenu :items="accountItems" :modal="false" :content="{ align: 'end' }">
-                <UButton
-                  color="neutral"
-                  variant="ghost"
-                  size="sm"
-                  icon="i-lucide-circle-user-round"
-                  trailing-icon="i-lucide-chevron-down"
-                  class="rounded-full text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
-                  :loading="loggingOut"
-                  aria-label="Menu du compte"
-                >
-                  <span class="hidden lg:inline">
-                    {{ user.firstName }} {{ user.lastName }}
-                  </span>
-                </UButton>
-              </UDropdownMenu>
+              <DropdownMenu :modal="false">
+                <DropdownMenuTrigger as-child>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    class="px-2.5 text-muted-foreground"
+                    :loading="loggingOut"
+                    aria-label="Menu du compte"
+                  >
+                    <Icon name="i-lucide-circle-user-round" />
+                    <span class="hidden lg:inline">
+                      {{ user.firstName }} {{ user.lastName }}
+                    </span>
+                    <Icon name="i-lucide-chevron-down" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" class="min-w-48">
+                  <template v-for="(group, index) in accountItems" :key="index">
+                    <DropdownMenuSeparator v-if="index" />
+                    <DropdownMenuItem
+                      v-for="item in group"
+                      :key="item.label"
+                      :as-child="Boolean(item.to)"
+                      :variant="item.destructive ? 'destructive' : 'default'"
+                      :class="item.class"
+                      @select="item.onSelect?.()"
+                    >
+                      <NuxtLink v-if="item.to" :to="item.to">
+                        <Icon :name="item.icon" />
+                        {{ item.label }}
+                      </NuxtLink>
+                      <template v-else>
+                        <Icon :name="item.icon" />
+                        {{ item.label }}
+                      </template>
+                    </DropdownMenuItem>
+                  </template>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </template>
             <template v-else>
-              <UButton
-                color="neutral"
+              <Button
                 variant="ghost"
                 to="/login"
                 size="sm"
                 class="hidden sm:inline-flex"
               >
                 Connexion
-              </UButton>
-              <UButton color="primary" to="/register" size="sm" class="hidden sm:inline-flex">
+              </Button>
+              <Button variant="brand" to="/register" size="sm" class="hidden sm:inline-flex">
                 Créer un compte
-              </UButton>
+              </Button>
             </template>
 
-            <UButton
-              :icon="mobileOpen ? 'i-lucide-x' : 'i-lucide-menu'"
-              color="neutral"
+            <Button
               variant="ghost"
-              size="sm"
-              class="rounded-full md:hidden text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
+              size="icon-sm"
+              class="md:hidden text-muted-foreground"
               aria-label="Menu"
               :aria-expanded="mobileOpen"
               @click="mobileOpen = !mobileOpen"
-            />
+            >
+              <Icon :name="mobileOpen ? 'i-lucide-x' : 'i-lucide-menu'" />
+            </Button>
           </div>
         </div>
       </div>
@@ -244,7 +268,16 @@ const route = useRoute()
 // tableau de bord du rôle connecté ; depuis l'espace applicatif, de revenir
 // à la page vitrine.
 const isShowcasePage = computed(() => route.path === '/' || route.path === '/features')
-const accountItems = computed(() => [
+interface AccountItem {
+  label: string
+  icon: string
+  to?: string
+  onSelect?: () => void
+  destructive?: boolean
+  class?: string
+}
+
+const accountItems = computed<AccountItem[][]>(() => [
   [
     // Onboarding passé mais pas terminé : entrée en tête du menu, en pastille
     // jaune de marque (texte noir : du jaune sur blanc serait illisible),
@@ -254,8 +287,7 @@ const accountItems = computed(() => [
           label: 'Onboarding',
           icon: 'i-lucide-sparkles',
           to: '/onboarding',
-          class: 'bg-[var(--ui-primary)] text-black font-medium data-highlighted:text-black data-highlighted:before:bg-black/5',
-          ui: { itemLeadingIcon: 'text-black group-data-highlighted:text-black' }
+          class: 'bg-primary text-primary-foreground font-medium focus:bg-primary focus:text-primary-foreground focus:brightness-95 [&_.iconify]:text-primary-foreground!'
         }]
       : []),
     { label: 'Mon compte', icon: 'i-lucide-user', to: '/account' },
@@ -263,7 +295,7 @@ const accountItems = computed(() => [
       ? { label: 'Tableau de bord', icon: 'i-lucide-layout-dashboard', to: user.value ? landingPageFor(user.value.role) : '/' }
       : { label: 'Page vitrine', icon: 'i-lucide-globe', to: '/' }
   ],
-  [{ label: 'Déconnexion', icon: 'i-lucide-log-out', color: 'error' as const, onSelect: () => onLogout() }]
+  [{ label: 'Déconnexion', icon: 'i-lucide-log-out', destructive: true, onSelect: () => onLogout() }]
 ])
 
 const colorMode = useColorMode()

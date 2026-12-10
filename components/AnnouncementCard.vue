@@ -33,7 +33,7 @@ const authorName = computed<string | null>(() =>
           v-if="pinned"
           class="flex items-center gap-1 text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]"
         >
-          <UIcon name="i-lucide-pin" class="size-3.5" />
+          <Icon name="i-lucide-pin" class="size-3.5" />
           <span>Épinglé</span>
         </div>
         <h3 class="text-base font-semibold text-[var(--ui-text)]">

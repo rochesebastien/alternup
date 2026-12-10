@@ -3,7 +3,7 @@
     <UBreadcrumb :items="breadcrumb" />
 
     <div v-if="status === 'pending' && !offre" class="flex justify-center py-16">
-      <UIcon name="i-lucide-loader-2" class="size-6 animate-spin text-[var(--ui-text-dimmed)]" />
+      <Icon name="i-lucide-loader-2" class="size-6 animate-spin text-[var(--ui-text-dimmed)]" />
     </div>
 
     <UAlert
@@ -122,7 +122,7 @@
         <aside class="space-y-6">
           <section v-for="bloc in aside" :key="bloc.title" :class="card">
             <h2 :class="cardTitle">
-              <UIcon :name="bloc.icon" class="size-4 text-[var(--ui-text-muted)]" />
+              <Icon :name="bloc.icon" class="size-4 text-[var(--ui-text-muted)]" />
               {{ bloc.title }}
             </h2>
             <OffreDetailRows :rows="bloc.rows" class="mt-4" stacked />

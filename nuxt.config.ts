@@ -2,6 +2,7 @@
 export default defineNuxtConfig({
   modules: [
     '@nuxt/ui',
+    'shadcn-nuxt',
     '@pinia/nuxt',
     '@vueuse/nuxt',
     '@nuxt/image',
@@ -13,6 +14,12 @@ export default defineNuxtConfig({
   // (sinon @nuxt/fonts tente de générer des fallbacks depuis le woff2 variable → crash).
   ui: {
     fonts: false
+  },
+  // Composants shadcn-vue : sources dans components/ui/, importés sans préfixe
+  // (`<Button>`, `<Dialog>`…). Voir docs/design.md.
+  shadcn: {
+    prefix: '',
+    componentDir: '@/components/ui'
   },
   typescript: {
     strict: true,

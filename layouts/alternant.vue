@@ -22,7 +22,7 @@
         Mon tuteur
       </AppNavLink>
       <AppNavLink to="/alternant/offres">
-        <UIcon name="i-lucide-briefcase" class="size-4" aria-hidden="true" />
+        <Icon name="i-lucide-briefcase" class="size-4" aria-hidden="true" />
         Offres
       </AppNavLink>
       <!-- Les pages de Suivi vivent dans le dock apprenant (coin bas-droit). -->
@@ -41,7 +41,7 @@
         class="flex items-center gap-2"
         @click="close"
       >
-        <UIcon name="i-lucide-briefcase" class="size-4" aria-hidden="true" />
+        <Icon name="i-lucide-briefcase" class="size-4" aria-hidden="true" />
         Offres
       </NuxtLink>
       <NuxtLink to="/alternant/presences" :class="linkClass" @click="close">Présences</NuxtLink>

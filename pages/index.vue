@@ -69,7 +69,7 @@
     <section class="gsec" aria-label="Modules">
       <ul class="gcol grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8">
         <li v-for="mod in modules" :key="mod.label" class="module-cell">
-          <UIcon :name="mod.icon" class="size-4 shrink-0 text-[var(--ui-text-dimmed)]" aria-hidden="true" />
+          <Icon :name="mod.icon" class="size-4 shrink-0 text-[var(--ui-text-dimmed)]" aria-hidden="true" />
           <span class="px-label !text-[var(--ui-text)]">{{ mod.label }}</span>
         </li>
       </ul>
@@ -238,7 +238,7 @@
             <div class="bento-visual">
               <div class="w-full max-w-[440px]">
                 <div class="bg-[var(--ui-bg-elevated)] border border-[var(--ui-border)] px-4 py-3 flex items-center gap-2.5 text-sm text-[var(--ui-text-muted)] mb-3">
-                  <UIcon name="i-lucide-search" class="size-4 shrink-0" aria-hidden="true" />
+                  <Icon name="i-lucide-search" class="size-4 shrink-0" aria-hidden="true" />
                   Rechercher un alternant
                 </div>
                 <div class="flex flex-wrap gap-1.5 mb-3">
@@ -287,7 +287,7 @@
                   class="p-3.5 flex gap-3 items-start border-b border-[var(--ui-border)] last:border-b-0"
                 >
                   <div class="w-8 h-8 bg-brand-500 shrink-0 flex items-center justify-center">
-                    <UIcon name="i-lucide-triangle-alert" class="size-4 text-[#0c0c0d]" />
+                    <Icon name="i-lucide-triangle-alert" class="size-4 text-[#0c0c0d]" />
                   </div>
                   <p class="text-[13px] leading-[1.45] text-[var(--ui-text-toned)] m-0">
                     {{ reason }}
@@ -332,10 +332,10 @@
                   class="net-node"
                   :style="{ left: node.x + '%', top: node.y + '%' }"
                 >
-                  <UIcon :name="node.icon" class="size-4" aria-hidden="true" />
+                  <Icon :name="node.icon" class="size-4" aria-hidden="true" />
                 </div>
                 <div class="net-node net-node--center" style="left:50%;top:50%;">
-                  <UIcon name="i-lucide-user-round" class="size-7" aria-hidden="true" />
+                  <Icon name="i-lucide-user-round" class="size-7" aria-hidden="true" />
                 </div>
               </div>
             </div>

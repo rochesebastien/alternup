@@ -133,7 +133,7 @@ async function onPublishSubmit(): Promise<void> {
     />
 
     <div v-if="status === 'pending'" class="flex justify-center py-12">
-      <UIcon
+      <Icon
         name="i-lucide-loader-2"
         class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]"
       />

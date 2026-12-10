@@ -16,7 +16,7 @@
         Calendrier
       </AppNavLink>
       <AppNavLink to="/tuteur/offres">
-        <UIcon name="i-lucide-briefcase" class="size-4" aria-hidden="true" />
+        <Icon name="i-lucide-briefcase" class="size-4" aria-hidden="true" />
         Offres
       </AppNavLink>
       <!-- Les pages de Suivi et le choix de l'apprenant vivent
@@ -34,7 +34,7 @@
         class="flex items-center gap-2"
         @click="close"
       >
-        <UIcon name="i-lucide-briefcase" class="size-4" aria-hidden="true" />
+        <Icon name="i-lucide-briefcase" class="size-4" aria-hidden="true" />
         Offres
       </NuxtLink>
       <!-- Même sélecteur qu'en desktop : il pilote les pages de Suivi listées juste après. -->

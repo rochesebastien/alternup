@@ -50,7 +50,7 @@ const isRevised = computed(() => props.entry.revisionCount > 1)
           {{ entry.student.firstName }} {{ entry.student.lastName }}
         </UBadge>
         <UBadge color="neutral" variant="subtle" class="font-normal gap-1">
-          <UIcon :name="presenceKindIcon(entry.kind)" class="size-3.5" />
+          <Icon :name="presenceKindIcon(entry.kind)" class="size-3.5" />
           {{ presenceKindShortLabel(entry.kind) }}
         </UBadge>
         <UBadge v-if="showHistory && isRevised" color="warning" variant="subtle" class="font-normal">
@@ -58,7 +58,7 @@ const isRevised = computed(() => props.entry.revisionCount > 1)
         </UBadge>
       </div>
       <p class="text-sm text-[var(--ui-text-muted)] flex items-center gap-1.5">
-        <UIcon name="i-lucide-clock" class="size-3.5 shrink-0" />
+        <Icon name="i-lucide-clock" class="size-3.5 shrink-0" />
         {{ entry.startTime }} → {{ entry.endTime }}
       </p>
       <p v-if="entry.recordedBy" class="text-xs text-[var(--ui-text-dimmed)]">

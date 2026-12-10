@@ -15,7 +15,7 @@ defineProps<Props>()
       <span class="px-label">
         {{ label }}
       </span>
-      <UIcon
+      <Icon
         v-if="icon"
         :name="icon"
         class="size-4 text-[var(--ui-text-dimmed)]"

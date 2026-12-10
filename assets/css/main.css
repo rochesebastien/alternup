@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "tw-animate-css";
 
 /* ═════════════════════ Polices auto-hébergées (public/fonts/) ═════════════════════
    Les mêmes fichiers que le portfolio (voir docs/design.md) : aucune police
@@ -131,6 +132,64 @@
   --ui-info: var(--ui-color-info-400);
   --ui-warning: var(--ui-color-warning-400);
   --ui-error: var(--ui-color-error-400);
+}
+
+/* ═══════════════════════ Jetons shadcn-vue ═══════════════════════
+   Les composants de components/ui/ lisent le vocabulaire shadcn (`bg-background`,
+   `text-muted-foreground`, `border-input`…). Il est branché ici sur les jetons de
+   l'app (`--ui-*`), qui restent la source : un seul endroit à changer pour un
+   thème. `--primary-foreground` est le noir posé sur le jaune (jamais de texte
+   jaune, voir docs/design.md). */
+:root {
+  --background: var(--ui-bg);
+  --foreground: var(--ui-text);
+  --card: var(--ui-bg-elevated);
+  --card-foreground: var(--ui-text);
+  --popover: var(--ui-bg-elevated);
+  --popover-foreground: var(--ui-text);
+  --primary: var(--ui-primary);
+  --primary-foreground: var(--px-ink);
+  --secondary: var(--ui-bg-muted);
+  --secondary-foreground: var(--ui-text);
+  --muted-foreground: var(--ui-text-muted);
+  --accent: var(--ui-bg-muted);
+  --accent-foreground: var(--ui-text);
+  --destructive: var(--ui-error);
+  --border: var(--ui-border);
+  --input: var(--ui-border-accented);
+  --ring: var(--ui-primary);
+}
+.dark {
+  /* En sombre `--ui-bg-muted` est plus foncé que le fond : les aplats doux
+     (survol, bouton secondaire) s'éclaircissent au lieu de s'enfoncer. */
+  --secondary: var(--ui-bg-elevated);
+  --accent: var(--ui-bg-accented);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  /* Un `border` sans couleur prend le trait de l'app (convention shadcn). */
+  *, ::before, ::after {
+    border-color: var(--border);
+  }
 }
 
 html, body {

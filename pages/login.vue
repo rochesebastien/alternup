@@ -8,52 +8,44 @@
         </p>
       </div>
 
-      <UAlert
-        v-if="serverError"
-        class="mb-5"
-        color="error"
-        variant="soft"
-        :title="serverError"
-      />
+      <Alert v-if="serverError" variant="destructive" class="mb-5">
+        <AlertTitle>{{ serverError }}</AlertTitle>
+      </Alert>
 
-      <UForm
+      <Form
         :state="state"
         :schema="loginInputSchema"
-        :validate-on="['blur', 'change']"
         class="space-y-4"
         @submit="onSubmit"
       >
-        <UFormField label="Email" name="email" required>
-          <UInput
+        <FormField label="Email" name="email" required>
+          <Input
             v-model="state.email"
             type="email"
             placeholder="vous@exemple.com"
             autocomplete="email"
             size="lg"
-            class="w-full"
           />
-        </UFormField>
+        </FormField>
 
-        <UFormField label="Mot de passe" name="password" required>
-          <UInput
+        <FormField label="Mot de passe" name="password" required>
+          <Input
             v-model="state.password"
             type="password"
             autocomplete="current-password"
             size="lg"
-            class="w-full"
           />
-        </UFormField>
+        </FormField>
 
-        <UButton
+        <Button
           type="submit"
-          color="neutral"
-          block
           size="lg"
-          class="mt-2"
+          class="mt-2 w-full"
           :loading="pending"
-          label="Se connecter"
-        />
-      </UForm>
+        >
+          Se connecter
+        </Button>
+      </Form>
 
       <p class="text-sm text-[var(--ui-text-muted)] mt-6">
         Pas encore de compte ?
@@ -66,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-import type { FormSubmitEvent } from '@nuxt/ui'
+import type { FormSubmitEvent } from '~/components/ui/form'
 import { loginInputSchema, type LoginInput } from '~/shared/utils/auth-credentials'
 import { resolvePostLoginPath } from '~/shared/utils/auth-redirect'
 

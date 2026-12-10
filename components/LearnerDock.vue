@@ -203,7 +203,7 @@ function isCurrent(to: string): boolean {
             aria-label="Changer d'apprenant"
             @click="toggleSwitcher"
           >
-            <UIcon name="i-lucide-arrow-left-right" class="size-4" />
+            <Icon name="i-lucide-arrow-left-right" class="size-4" />
           </button>
 
           <!-- Panneau des apprenants : au-dessus, développé vers la gauche -->
@@ -236,7 +236,7 @@ function isCurrent(to: string): boolean {
                         {{ ROLE_LABELS[learner.role] ?? learner.role }}
                       </span>
                     </span>
-                    <UIcon
+                    <Icon
                       v-if="focus?.id === learner.id"
                       name="i-lucide-check"
                       class="size-4 shrink-0 text-[var(--ui-text)]"
@@ -250,7 +250,7 @@ function isCurrent(to: string): boolean {
 
               <!-- Recherche : champ natif, aucun popup imbriqué -->
               <div class="mt-1.5 flex items-center gap-2 border-t border-[var(--ui-border)] px-3 pt-2">
-                <UIcon name="i-lucide-search" class="size-4 shrink-0 text-[var(--ui-text-dimmed)]" />
+                <Icon name="i-lucide-search" class="size-4 shrink-0 text-[var(--ui-text-dimmed)]" />
                 <input
                   ref="searchInput"
                   v-model="query"
@@ -267,9 +267,9 @@ function isCurrent(to: string): boolean {
                   class="w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-[var(--ui-text)] transition-colors hover:bg-[var(--ui-bg-muted)]"
                   @click="pick(null)"
                 >
-                  <UIcon name="i-lucide-users" class="size-4 shrink-0 text-[var(--ui-text-muted)]" />
+                  <Icon name="i-lucide-users" class="size-4 shrink-0 text-[var(--ui-text-muted)]" />
                   <span class="flex-1 text-left">Tous les apprenants</span>
-                  <UIcon v-if="!focus" name="i-lucide-check" class="size-4 shrink-0" />
+                  <Icon v-if="!focus" name="i-lucide-check" class="size-4 shrink-0" />
                 </button>
               </div>
             </div>
@@ -309,7 +309,7 @@ function isCurrent(to: string): boolean {
             aria-hidden="true"
           >
             <template v-if="initials">{{ initials }}</template>
-            <UIcon v-else name="i-lucide-users" class="size-4" />
+            <Icon v-else name="i-lucide-users" class="size-4" />
           </span>
         </button>
 
@@ -339,7 +339,7 @@ function isCurrent(to: string): boolean {
               @click="closeAll"
             >
               <span>{{ item.label }}</span>
-              <UIcon :name="item.icon" class="size-4 shrink-0 text-[var(--ui-text-muted)]" />
+              <Icon :name="item.icon" class="size-4 shrink-0 text-[var(--ui-text-muted)]" />
             </NuxtLink>
           </div>
         </Transition>

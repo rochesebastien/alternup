@@ -77,7 +77,7 @@ function onConfirm(): void {
         :key="party.userId"
         class="flex items-start gap-3"
       >
-        <UIcon
+        <Icon
           :name="party.signedAt ? 'i-lucide-check-circle-2' : 'i-lucide-clock'"
           class="size-4 mt-0.5 shrink-0"
           :class="

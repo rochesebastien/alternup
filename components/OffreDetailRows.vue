@@ -15,7 +15,7 @@
             class="inline-flex items-center gap-1 text-[var(--ui-text)] underline underline-offset-4 hover:no-underline"
           >
             {{ row.value }}
-            <UIcon v-if="row.href.startsWith('http')" name="i-lucide-external-link" class="size-3.5" />
+            <Icon v-if="row.href.startsWith('http')" name="i-lucide-external-link" class="size-3.5" />
           </a>
           <span v-else class="text-[var(--ui-text)]" :class="row.mono ? 'font-mono' : ''">{{ row.value }}</span>
         </template>

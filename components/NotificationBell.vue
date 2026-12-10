@@ -116,26 +116,28 @@ async function openNotification(item: NotificationItem): Promise<void> {
 </script>
 
 <template>
-  <UPopover
-    v-model:open="open"
-    :content="{ align: 'end', side: 'bottom', sideOffset: 8 }"
-    :ui="{ content: 'w-96 max-w-[calc(100vw-1.5rem)]' }"
-  >
-    <button
-      type="button"
-      class="relative inline-flex items-center justify-center size-8 rounded-full text-[var(--ui-text-muted)] hover:text-[var(--ui-text)] hover:bg-[var(--ui-bg-elevated)] transition-colors"
-      :aria-label="ariaLabel"
-    >
-      <UIcon name="i-lucide-bell" class="size-4" />
-      <span
-        v-if="count > 0"
-        class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[var(--ui-error)] text-white font-pixel text-[10px] leading-4 text-center"
+  <Popover v-model:open="open">
+    <PopoverTrigger as-child>
+      <button
+        type="button"
+        class="relative inline-flex items-center justify-center size-8 rounded-full text-[var(--ui-text-muted)] hover:text-[var(--ui-text)] hover:bg-[var(--ui-bg-elevated)] transition-colors"
+        :aria-label="ariaLabel"
       >
-        {{ badge }}
-      </span>
-    </button>
-
-    <template #content>
+        <Icon name="i-lucide-bell" class="size-4" />
+        <span
+          v-if="count > 0"
+          class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[var(--ui-error)] text-white font-pixel text-[10px] leading-4 text-center"
+        >
+          {{ badge }}
+        </span>
+      </button>
+    </PopoverTrigger>
+    <PopoverContent
+      align="end"
+      side="bottom"
+      :side-offset="8"
+      class="w-96 max-w-[calc(100vw-1.5rem)] p-0"
+    >
       <div class="flex flex-col">
         <!-- En-tête -->
         <div
@@ -172,7 +174,7 @@ async function openNotification(item: NotificationItem): Promise<void> {
               class="flex gap-3 rounded-md border-l-2 border-l-[var(--ui-primary)] bg-[var(--ui-bg-muted)] px-3 py-2 hover:bg-[var(--ui-bg-accented)] transition-colors"
               @click="open = false"
             >
-              <UIcon
+              <Icon
                 :name="feedItemIcon(reminder.type)"
                 class="size-4 mt-0.5 shrink-0 text-[var(--ui-text-muted)]"
               />
@@ -204,7 +206,7 @@ async function openNotification(item: NotificationItem): Promise<void> {
               :disabled="opening === item.id"
               @click="openNotification(item)"
             >
-              <UIcon
+              <Icon
                 :name="feedItemIcon(item.type)"
                 class="size-4 mt-0.5 shrink-0"
                 :class="item.readAt ? 'text-[var(--ui-text-dimmed)]' : 'text-[var(--ui-text)]'"
@@ -246,6 +248,6 @@ async function openNotification(item: NotificationItem): Promise<void> {
           </NuxtLink>
         </div>
       </div>
-    </template>
-  </UPopover>
+    </PopoverContent>
+  </Popover>
 </template>

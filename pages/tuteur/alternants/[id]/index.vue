@@ -11,7 +11,7 @@
     </UButton>
 
     <div v-if="status === 'pending'" class="flex justify-center py-12">
-      <UIcon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
+      <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
     </div>
 
     <UAlert
@@ -55,7 +55,7 @@
         class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5"
       >
         <div class="flex items-center gap-2">
-          <UIcon name="i-lucide-route" class="size-4 text-[var(--ui-text-muted)]" />
+          <Icon name="i-lucide-route" class="size-4 text-[var(--ui-text-muted)]" />
           <h2 class="text-sm font-semibold text-[var(--ui-text)]">Parcours</h2>
         </div>
         <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-4">
@@ -71,7 +71,7 @@
         class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5"
       >
         <div class="flex items-center gap-2">
-          <UIcon
+          <Icon
             name="i-lucide-triangle-alert"
             class="size-4"
             :class="overview.risk.level === 'alerte' ? 'text-[var(--ui-error)]' : 'text-[var(--ui-warning)]'"
@@ -156,7 +156,7 @@
                 :key="item.id"
                 class="flex gap-3"
               >
-                <UIcon
+                <Icon
                   :name="overviewUpcomingMeta(item.type).icon"
                   class="size-4 mt-0.5 shrink-0 text-[var(--ui-text-dimmed)]"
                 />

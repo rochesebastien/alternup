@@ -287,7 +287,7 @@
 
     <!-- Attribution LBA : encart permanent exigé par les CGU (ADR-0004 § CGU). -->
     <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-4 flex items-start gap-3">
-      <UIcon name="i-lucide-info" class="size-4 shrink-0 mt-0.5 text-[var(--ui-text-muted)]" aria-hidden="true" />
+      <Icon name="i-lucide-info" class="size-4 shrink-0 mt-0.5 text-[var(--ui-text-muted)]" aria-hidden="true" />
       <p class="text-xs text-[var(--ui-text-muted)]">
         Offres fournies par
         <a

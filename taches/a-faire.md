@@ -1649,3 +1649,40 @@ références (portfolio + herdr.dev). Les trois premières cases ci-dessus sont 
 - [x] Titres en deux tons (`.h-mute`) sur la landing et Fonctionnalités ; maquettes et fiche
       du hero arrondies.
 - [x] Leçon consignée dans `taches/lecons.md`, `docs/design.md` et `AGENTS.md` réécrits.
+
+---
+
+## 2026-12-10 — Migration des composants : Nuxt UI → shadcn-vue
+
+> Branche : `claude/onboarding-system-ulxrt6`. Demande : changer toute la pile de composants
+> d'interface pour shadcn-vue. Les deux bibliothèques reposent sur Reka UI et Tailwind 4 :
+> elles cohabitent le temps de la migration, Nuxt UI n'est retiré qu'à la fin.
+
+Décisions prises en amont :
+
+- Les composants shadcn vivent dans `components/ui/` (sources du dépôt, importés sans
+  préfixe par `shadcn-nuxt`) et sont **stylés à la charte** (`docs/design.md`) : boutons en
+  pilule, badges en police pixel, alertes teintées, champs plats.
+- Les jetons `--ui-*` et les classes sémantiques de l'app (`text-muted`, `bg-elevated`…)
+  **restent** : le vocabulaire shadcn (`background`, `muted-foreground`, `border`…) est
+  branché dessus dans `main.css`. L'échelle de l'app (dimmed / muted / toned / highlighted)
+  est plus fine que celle de shadcn ; la renommer aurait changé le rendu sans rien apporter.
+- Formulaires : `Form` / `FormField` maison au-dessus des primitives `Field*` de shadcn,
+  validés par les schémas Zod existants. Pas de VeeValidate : aucune dépendance de plus
+  pour refaire ce que `safeParse` fait déjà.
+- Toasts : `vue-sonner`. Icônes : `<Icon>` de `@nuxt/icon` (collection lucide locale) dans
+  l'app, `@lucide/vue` dans les sources shadcn.
+
+Plan :
+
+- [x] Inventaire des usages Nuxt UI (482 occurrences, 51 fichiers, 23 composants)
+- [x] Installation : `components.json`, `shadcn-nuxt`, 24 composants du registre, `lib/utils.ts`
+- [x] Socle : jetons shadcn dans `main.css`, composants adaptés à la charte, `Form` /
+      `FormField`, `SearchSelect`, `TooltipProvider` + `Toaster` dans `app.vue`
+- [x] Pilote vérifié dans le navigateur : connexion (erreurs Zod, erreur serveur), barre de
+      navigation (menu du compte, infobulles), nouveautés (modale), cloche (popover),
+      sélecteur d'apprenant (liste avec recherche), thèmes clair et sombre
+- [ ] Migration par lots (un agent par lot de fichiers disjoints, guide commun)
+- [ ] Retrait de Nuxt UI : module, `app.config.ts`, `UApp`, jetons repris dans `main.css`
+- [ ] Séquence CI complète + contrôle `index-browser` + captures clair / sombre / mobile
+- [ ] Mise à jour de `docs/design.md`, `AGENTS.md`, `README.md`

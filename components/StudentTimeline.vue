@@ -71,7 +71,7 @@ function iconClass(type: string): string {
         class="absolute left-0 top-2.5 size-[27px] rounded-full border border-[var(--ui-border)] bg-[var(--ui-bg)] flex items-center justify-center"
         aria-hidden="true"
       >
-        <UIcon
+        <Icon
           :name="overviewEventMeta(item.type).icon"
           class="size-3.5"
           :class="iconClass(item.type)"

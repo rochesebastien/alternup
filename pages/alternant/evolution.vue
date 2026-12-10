@@ -4,7 +4,7 @@
       v-if="status === 'pending'"
       class="flex justify-center py-12"
     >
-      <UIcon
+      <Icon
         name="i-lucide-loader-2"
         class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]"
       />
@@ -103,7 +103,7 @@
                 :key="item.id"
                 class="flex gap-3"
               >
-                <UIcon
+                <Icon
                   :name="overviewUpcomingMeta(item.type).icon"
                   class="size-4 mt-0.5 shrink-0 text-[var(--ui-text-dimmed)]"
                 />

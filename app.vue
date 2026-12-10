@@ -3,14 +3,21 @@
        `locale` : libellés internes de Nuxt UI en français (mois et jours du
        UCalendar de la page offres, aria-labels de navigation…). -->
   <UApp :locale="fr" :tooltip="{ delayDuration: 200, skipDelayDuration: 300 }">
-    <NuxtLayout :name="layoutName">
-      <NuxtPage />
-    </NuxtLayout>
+    <!-- shadcn-vue : délai global des infobulles et pile de toasts (vue-sonner). -->
+    <TooltipProvider :delay-duration="200" :skip-delay-duration="300">
+      <NuxtLayout :name="layoutName">
+        <NuxtPage />
+      </NuxtLayout>
+    </TooltipProvider>
+    <ClientOnly>
+      <Toaster />
+    </ClientOnly>
   </UApp>
 </template>
 
 <script setup lang="ts">
 import { fr } from '@nuxt/ui/locale'
+import 'vue-sonner/style.css'
 import { spacePrefixOf } from '~/shared/utils/auth-redirect'
 import { ONBOARDING_PATH } from '~/shared/utils/onboarding'
 

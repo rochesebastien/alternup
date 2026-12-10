@@ -19,7 +19,7 @@
       class="mt-0.5 shrink-0 group-data-checked:border-[var(--ui-text)] group-data-checked:text-[var(--ui-text)]"
       aria-hidden="true"
     />
-    <UIcon
+    <Icon
       v-if="icon"
       :name="icon"
       class="mt-0.5 size-5 shrink-0 text-[var(--ui-text-muted)] group-data-checked:text-[var(--ui-text)]"
@@ -36,7 +36,7 @@
       :class="multiple ? 'rounded-[4px]' : 'rounded-full'"
       aria-hidden="true"
     >
-      <UIcon
+      <Icon
         name="i-lucide-check"
         class="size-3.5 text-[var(--ui-text-inverted)] opacity-0 transition-opacity group-data-checked:opacity-100"
       />

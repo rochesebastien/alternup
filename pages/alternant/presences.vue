@@ -275,7 +275,7 @@ const learnerRate = computed<string>(() => {
             </span>
           </p>
           <p class="text-sm text-[var(--ui-text-toned)] flex items-center gap-1.5">
-            <UIcon :name="presenceKindIcon(todayEntry.kind)" class="size-3.5 shrink-0" />
+            <Icon :name="presenceKindIcon(todayEntry.kind)" class="size-3.5 shrink-0" />
             {{ presenceKindLabel(todayEntry.kind) }}
           </p>
           <p v-if="todayEntry.recordedBy" class="text-xs text-[var(--ui-text-dimmed)]">
@@ -301,7 +301,7 @@ const learnerRate = computed<string>(() => {
           />
         </div>
         <p v-else class="text-xs text-[var(--ui-text-dimmed)] flex items-center gap-1.5 shrink-0">
-          <UIcon name="i-lucide-lock" class="size-4 shrink-0" />
+          <Icon name="i-lucide-lock" class="size-4 shrink-0" />
           Pointage verrouillé — seul votre tuteur peut le corriger.
         </p>
       </div>

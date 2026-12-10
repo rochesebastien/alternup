@@ -25,7 +25,7 @@ const model = defineModel<PresenceKind>({ required: true })
         : 'border-[var(--ui-border)] text-[var(--ui-text-muted)] hover:bg-[var(--ui-bg-elevated)] hover:text-[var(--ui-text)]'"
       @click="model = option.value"
     >
-      <UIcon :name="option.icon" class="size-4 shrink-0" />
+      <Icon :name="option.icon" class="size-4 shrink-0" />
       <span class="truncate">{{ option.label }}</span>
     </button>
   </div>

@@ -17,7 +17,7 @@
       v-else-if="status === 'pending'"
       class="flex justify-center py-12"
     >
-      <UIcon
+      <Icon
         name="i-lucide-loader-2"
         class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]"
       />
@@ -58,7 +58,7 @@
               :href="`mailto:${tutor.email}`"
               class="mt-1 inline-flex items-center gap-1.5 text-sm text-[var(--ui-text-toned)] hover:underline underline-offset-4"
             >
-              <UIcon
+              <Icon
                 name="i-lucide-mail"
                 class="size-4 shrink-0 text-[var(--ui-text-dimmed)]"
               />

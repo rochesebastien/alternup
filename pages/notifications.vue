@@ -107,7 +107,7 @@ async function markAllAsRead(): Promise<void> {
         :to="reminder.link ?? '/notifications'"
         class="flex gap-3 rounded-lg border border-[var(--ui-border)] border-l-2 border-l-[var(--ui-primary)] bg-[var(--ui-bg-muted)] px-4 py-3 hover:bg-[var(--ui-bg-accented)] transition-colors"
       >
-        <UIcon
+        <Icon
           :name="feedItemIcon(reminder.type)"
           class="size-4 mt-0.5 shrink-0 text-[var(--ui-text-muted)]"
         />
@@ -151,7 +151,7 @@ async function markAllAsRead(): Promise<void> {
         :disabled="opening === item.id"
         @click="openNotification(item)"
       >
-        <UIcon
+        <Icon
           :name="feedItemIcon(item.type)"
           class="size-4 mt-0.5 shrink-0"
           :class="item.readAt ? 'text-[var(--ui-text-dimmed)]' : 'text-[var(--ui-text)]'"
