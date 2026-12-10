@@ -51,11 +51,12 @@
 
       <SidebarGroup class="border-t border-[var(--ui-border)] py-3">
         <SidebarGroupLabel class="px-label h-7">Suivi</SidebarGroupLabel>
-        <!-- Tuteur : l'apprenant choisi filtre toutes les pages de Suivi. -->
+        <!-- Tuteur, mobile : l'apprenant choisi filtre les pages de Suivi. En
+             desktop, le sélecteur est en haut à droite (bandeau du titre). -->
         <LearnerFocusSwitcher
           v-if="isTutor"
           block
-          class="mb-2 group-data-[collapsible=icon]:hidden"
+          class="mb-2 md:hidden"
         />
         <SidebarMenu>
           <SidebarMenuItem v-for="item in suivi" :key="item.to">

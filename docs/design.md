@@ -53,7 +53,8 @@ Les Stack Sans n'ont pas de glyphes flèche (`→`, `↗`) : utiliser une icône
 - **Barre latérale** (espaces connectés : `AppSidebarShell`, `AppSidebar`, composant
   `sidebar` de shadcn-vue) : même fond que la page, séparée par un trait qui sert de bord
   gauche à la colonne de contenu. Liens en pilule, page courante en aplat jaune (texte
-  noir), groupe « Suivi » titré en `px-label` avec le sélecteur d'apprenant du tuteur. Pied :
+  noir), groupe « Suivi » titré en `px-label`. Le sélecteur d'apprenant du tuteur est en
+  haut à droite du bandeau du titre (desktop), dans le tiroir sous `md`. Pied :
   cloche, nouveautés, thème, repli (boutons ronds), puis le compte (avatar rond). Repliable
   en icônes (Ctrl/⌘ + B, état dans le cookie `sidebar_state`, lu au rendu serveur) ; tiroir
   sous `md`. Les liens viennent de `useSpaceNav()`, le menu du compte de `useAccountMenu()`.

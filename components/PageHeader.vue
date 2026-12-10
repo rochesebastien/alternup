@@ -13,13 +13,13 @@
          alors plus un titre. -->
     <div
       v-if="$slots.band"
-      class="absolute inset-x-0 top-0 z-10 flex h-16 min-w-0 items-center px-6 print:hidden"
+      class="absolute inset-x-0 top-0 z-10 flex h-16 min-w-0 items-center pl-6 pr-6 md:pr-[calc(var(--band-end,0px)+1.5rem)] print:hidden"
     >
       <slot name="band" />
     </div>
     <h1
       v-else
-      class="absolute inset-x-0 top-0 z-10 flex h-16 items-center px-6 text-2xl font-medium leading-none tracking-[-0.035em] text-[var(--ui-text)] sm:text-[28px] print:static print:h-auto print:px-0 print:pb-2"
+      class="absolute inset-x-0 top-0 z-10 flex h-16 items-center pl-6 pr-6 md:pr-[calc(var(--band-end,0px)+1.5rem)] text-2xl font-medium leading-none tracking-[-0.035em] text-[var(--ui-text)] sm:text-[28px] print:static print:h-auto print:px-0 print:pb-2"
     >
       <span class="min-w-0 truncate">{{ title }}</span>
     </h1>

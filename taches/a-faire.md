@@ -1771,3 +1771,15 @@ Impression du livret vérifiée (titre dans le flux, plus de marge gauche). Dét
 offre : le fil d'Ariane occupe le bandeau (slot `band`), le titre complet reste le H1
 dessous, trop long pour être tronqué.
 
+## 2026-12-10 — Sélecteur d'apprenant en haut à droite
+
+- [x] `AppSidebarShell` : sélecteur dans le bandeau, à droite (desktop) ; le titre lui
+      laisse la place (`--band-end`, 15rem pour un tuteur)
+- [x] `AppSidebar` : le sélecteur n'y reste que sous `md` (tiroir mobile)
+
+### Revue
+
+Build de production, 1440 et 900 px : un seul sélecteur visible, en haut à droite ; choisir
+Léa Martin puis ouvrir Rapports garde le filtre (« Apprenant suivi : Léa Martin »). Mobile :
+absent de la barre compacte, présent dans le tiroir. Aucune erreur console.
+

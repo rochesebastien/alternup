@@ -27,11 +27,22 @@
            colonne, calée à gauche : sans cela, deux traits parallèles à 16 px
            d'écart, ou une colonne centrée sans trait gauche sur grand écran. -->
       <main class="flex flex-1 flex-col px-4 md:pl-0 print:p-0">
-        <div class="gcol gcol--plain flex-1 md:ml-0 md:border-l-0 print:max-w-none print:border-0" style="--gcol-max: var(--container-7xl)">
+        <div
+          class="gcol gcol--plain flex-1 md:ml-0 md:border-l-0 print:max-w-none print:border-0"
+          :style="{ '--gcol-max': 'var(--container-7xl)', '--band-end': isTutor ? '15rem' : '0px' }"
+        >
           <!-- Bandeau du titre : même hauteur que l'en-tête de la barre
                latérale, son trait bas la prolonge. Le titre y est posé par
                <PageHeader> (positionné par rapport à cette colonne). -->
-          <div class="px-cross-b h-16 border-b border-[var(--ui-border)] print:hidden" aria-hidden="true" />
+          <!-- À droite du bandeau (desktop, tuteur) : l'apprenant suivi, qui
+               filtre les pages de Suivi. Au-dessus du titre (`z-20`), qui lui
+               laisse la place via `--band-end`. Sous `md`, il reste dans le
+               tiroir. -->
+          <div class="px-cross-b flex h-16 items-center justify-end border-b border-[var(--ui-border)] px-6 print:hidden">
+            <div class="relative z-20 hidden md:block">
+              <LearnerFocusSwitcher />
+            </div>
+          </div>
           <slot />
         </div>
       </main>
@@ -47,10 +58,12 @@
 </template>
 
 <script setup lang="ts">
+import { Role } from '~/shared/utils/enums'
 import { landingPageFor } from '~/shared/utils/auth-redirect'
 import { SIDEBAR_COOKIE_NAME } from '~/components/ui/sidebar/utils'
 
 const { user } = useUserSession()
+const isTutor = computed(() => user.value?.role === Role.Tutor)
 const homeLink = computed(() => (user.value ? landingPageFor(user.value.role) : '/'))
 const appVersion = useRuntimeConfig().public.appVersion
 
