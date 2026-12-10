@@ -28,6 +28,10 @@
            d'écart, ou une colonne centrée sans trait gauche sur grand écran. -->
       <main class="flex flex-1 flex-col px-4 md:pl-0 print:p-0">
         <div class="gcol gcol--plain flex-1 md:ml-0 md:border-l-0 print:max-w-none print:border-0" style="--gcol-max: var(--container-7xl)">
+          <!-- Bandeau du titre : même hauteur que l'en-tête de la barre
+               latérale, son trait bas la prolonge. Le titre y est posé par
+               <PageHeader> (positionné par rapport à cette colonne). -->
+          <div class="px-cross-b h-16 border-b border-[var(--ui-border)] print:hidden" aria-hidden="true" />
           <slot />
         </div>
       </main>

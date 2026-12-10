@@ -1750,3 +1750,24 @@ Vérifié sur le build de production, sans erreur console : tuteur en clair et e
 panneau de notifications ouvert à droite, apprenant (missions, `/account`), mobile
 (barre compacte, tiroir, fermeture à la navigation). Typecheck, lint, tests et build verts.
 
+## 2026-12-10 — Titre de page dans un bandeau
+
+> Demande : enlever le trait sous le titre et poser le titre dans un bandeau qui prolonge
+> le trait de l'en-tête de la barre latérale.
+
+- [x] `AppSidebarShell` : bandeau de 64 px en haut de la colonne, trait bas aligné sur
+      celui sous le logo, croix aux intersections
+- [x] `PageHeader` : titre positionné dans le bandeau (par rapport à `.gcol`), sans trait ;
+      sous-titre et actions dans le flux ; titre remis dans le flux à l'impression
+- [x] Correctif : la place réservée à la barre latérale restait à l'impression
+- [x] `PageHeader` slot `band` : fil d'Ariane de la page détail d'une offre dans le bandeau
+
+### Revue
+
+Mesuré sur le build de production : le H1 occupe le bandeau (haut 0, 64 px) sur les 14
+pages tuteur, 6 pages apprenant (sombre), 4 pages de détail (projet, rapport, fiche,
+livret) et sur mobile (sous la barre compacte), sans débordement ni erreur console.
+Impression du livret vérifiée (titre dans le flux, plus de marge gauche). Détail d'une
+offre : le fil d'Ariane occupe le bandeau (slot `band`), le titre complet reste le H1
+dessous, trop long pour être tronqué.
+

@@ -63,7 +63,11 @@ Les Stack Sans n'ont pas de glyphes flèche (`→`, `↗`) : utiliser une icône
   client). Outils de droite : boutons ronds sans trait. Menu mobile déroulé par paliers,
   liens `.mnu-link`.
 - **Pied de page** : une ligne en `px-label` dans la grille.
-- **En-tête de page** (`PageHeader`) : H1 Headline 500 souligné d'un trait.
+- **En-tête de page** (`PageHeader`) : dans les espaces connectés, le H1 se pose dans le
+  bandeau de 64 px que `AppSidebarShell` trace en haut de la colonne ; son trait bas
+  prolonge celui de l'en-tête de la barre latérale (croix aux intersections). Pas de trait
+  sous le titre ; sous-titre et actions suivent sous le bandeau. À l'impression, le titre
+  reprend sa place dans le flux.
 - **Badges** (`Badge`) et **en-têtes de tableau** (`TableHead`) : police pixel, capitales.
 - **Puces** `.px-chip` à coins doux (`--on` pour la variante pleine), point clignotant `.px-dot`,
   ligne à survol `.px-row`, croix d'angle sur un encart `.px-corners`.

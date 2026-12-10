@@ -1,24 +1,28 @@
 <template>
-  <div class="w-full px-6 py-8 space-y-6">
-    <Breadcrumb>
-      <BreadcrumbList class="flex-nowrap">
-        <!-- Jamais tronqué : c'est le titre de l'offre qui cède la place sur mobile. -->
-        <BreadcrumbItem class="shrink-0">
-          <BreadcrumbLink as-child>
-            <NuxtLink :to="listLocation" class="inline-flex items-center gap-1.5">
-              <Icon name="i-lucide-briefcase" class="size-4" />
-              Offres
-            </NuxtLink>
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <!-- Élément courant en couleur de texte (`BreadcrumbPage`), jamais en
-             jaune de marque : illisible sur fond clair. -->
-        <BreadcrumbItem class="min-w-0">
-          <BreadcrumbPage class="truncate">{{ offre?.titre ?? 'Offre' }}</BreadcrumbPage>
-        </BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
+  <div class="w-full px-6 py-10 space-y-6">
+    <PageHeader>
+      <template #band>
+        <Breadcrumb class="min-w-0">
+          <BreadcrumbList class="flex-nowrap">
+            <!-- Jamais tronqué : c'est le titre de l'offre qui cède la place sur mobile. -->
+            <BreadcrumbItem class="shrink-0">
+              <BreadcrumbLink as-child>
+                <NuxtLink :to="listLocation" class="inline-flex items-center gap-1.5">
+                  <Icon name="i-lucide-briefcase" class="size-4" />
+                  Offres
+                </NuxtLink>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <!-- Élément courant en couleur de texte (`BreadcrumbPage`), jamais en
+                 jaune de marque : illisible sur fond clair. -->
+            <BreadcrumbItem class="min-w-0">
+              <BreadcrumbPage class="truncate">{{ offre?.titre ?? 'Offre' }}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </template>
+    </PageHeader>
 
     <div v-if="status === 'pending' && !offre" class="flex justify-center py-16">
       <Icon name="i-lucide-loader-2" class="size-6 animate-spin text-[var(--ui-text-dimmed)]" />
