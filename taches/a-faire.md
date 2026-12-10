@@ -1682,7 +1682,47 @@ Plan :
 - [x] Pilote vérifié dans le navigateur : connexion (erreurs Zod, erreur serveur), barre de
       navigation (menu du compte, infobulles), nouveautés (modale), cloche (popover),
       sélecteur d'apprenant (liste avec recherche), thèmes clair et sombre
-- [ ] Migration par lots (un agent par lot de fichiers disjoints, guide commun)
-- [ ] Retrait de Nuxt UI : module, `app.config.ts`, `UApp`, jetons repris dans `main.css`
-- [ ] Séquence CI complète + contrôle `index-browser` + captures clair / sombre / mobile
-- [ ] Mise à jour de `docs/design.md`, `AGENTS.md`, `README.md`
+- [x] Migration par lots (un agent par lot de fichiers disjoints, guide commun)
+- [x] Retrait de Nuxt UI : module, `app.config.ts`, `UApp`, jetons repris dans `main.css`
+- [x] Séquence CI complète + contrôle `index-browser` + captures clair / sombre / mobile
+- [x] Mise à jour de `docs/design.md`, `AGENTS.md`, `README.md`
+
+### Revue
+
+Fait : les 51 fichiers sont migrés (plus aucun `<U…>`, `useToast`, `defineShortcuts` ni
+import `@nuxt/ui`), Nuxt UI et `@nuxt/fonts` sont désinstallés, `app.config.ts` supprimé.
+`main.css` porte seul les jetons (`--ui-*` conservés, vocabulaire shadcn branché dessus).
+
+Contrôles passés sur l'état final : `prisma generate`, `nuxt prepare`, `vue-tsc --noEmit`
+(0 erreur), `eslint .` (rien), `npm test` (493 tests), `nuxt build`, et
+`grep index-browser .output/public/_nuxt/` vide. Sur le **build de production** : balayage
+de toutes les pages (tuteur 14, apprenant 15, publiques 6, onboarding) en clair et en
+sombre, sans erreur ni avertissement console ; scénarios d'interaction tuteur et apprenant
+(modales avec erreurs Zod, fermeture à la croix au premier clic, création de projet + toast,
+onglets, calendrier, popover de période, liste de villes avec recherche) ; balayage à
+390 px sans débordement horizontal.
+
+Corrigé en cours de route :
+
+- validation au `blur` retirée de `Form` : le message d'erreur apparaissait au `mousedown`,
+  décalait la mise en page et faisait rater le clic sur la croix ou le bouton d'envoi ;
+- `ComboboxInput` préremplie par la valeur sélectionnée (`:display-value="() => ''"`) ;
+- bouton `sm` en `text-xs` (le « Voir l'offre » du tableau débordait) ;
+- texte des badges / alertes `warning` en `yellow-800` en clair (le jaune n'est pas une
+  couleur de texte) ;
+- `/tuteur/alternants` à 390 px : barre d'actions et pied de carte passent à la ligne.
+
+Limites, à dire franchement :
+
+- 7 des 8 agents de lot ont été coupés par la limite d'usage avant de rendre leur compte
+  rendu. Leur code était complet (typecheck vert après 5 erreurs corrigées dans
+  `OffresBoard.vue`), mais leur vérification par lot n'a pas été rapportée ; elle est
+  remplacée par les balayages ci-dessus, moins profonds.
+- Non rejoués à la main : inscription et questionnaire d'onboarding jusqu'au bout, glisser-
+  déposer du calendrier, signature de documents, envoi de messages, menu mobile après le
+  pilote.
+- Écarts connus avec Nuxt UI : `Select` n'a pas de prop `loading` (spinner local dans
+  `competences`), boutons corbeille à 32 px au lieu de 24, le décalage anti-saut de
+  défilement des toasts n'est pas repris par Sonner.
+- `/alternant/offres` : avec cinq filtres, la case « Inclure les offres expirées » passe
+  encore à la ligne.

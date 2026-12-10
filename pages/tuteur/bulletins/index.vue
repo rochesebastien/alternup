@@ -118,7 +118,7 @@ async function onCreateSubmit(
                 {{ formatRange(period.startDate, period.endDate) }}
               </p>
             </div>
-            <Badge variant="brand">
+            <Badge>
               {{ period.publishedCount }} bulletin(s) publié(s)
             </Badge>
           </div>

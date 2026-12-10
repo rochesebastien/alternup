@@ -15,7 +15,7 @@ export const alertVariants = cva(
         default: "border-border bg-card text-card-foreground",
         destructive: "bg-destructive/10 text-destructive *:data-[slot=alert-description]:text-destructive/90",
         success: "bg-success/10 text-success *:data-[slot=alert-description]:text-success/90",
-        warning: "bg-warning/10 text-warning *:data-[slot=alert-description]:text-warning/90",
+        warning: "bg-warning/15 text-yellow-800 dark:text-warning *:data-[slot=alert-description]:text-yellow-800/90 dark:*:data-[slot=alert-description]:text-warning/90",
         info: "bg-info/10 text-info *:data-[slot=alert-description]:text-info/90",
       },
     },

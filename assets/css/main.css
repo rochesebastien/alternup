@@ -1,6 +1,8 @@
 @import "tailwindcss";
-@import "@nuxt/ui";
 @import "tw-animate-css";
+
+/* Thème sombre : classe `.dark` posée sur <html> par @nuxtjs/color-mode. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ═════════════════════ Polices auto-hébergées (public/fonts/) ═════════════════════
    Les mêmes fichiers que le portfolio (voir docs/design.md) : aucune police
@@ -96,17 +98,17 @@
   --ui-border-accented: #CFCFCB;
   --ui-border-inverted: #1F1F1E;
 
-  /* Couleurs sémantiques effectives (alias) */
-  --ui-primary: var(--ui-color-primary-500);
-  --ui-secondary: var(--ui-color-secondary-500);
-  --ui-success: var(--ui-color-success-500);
-  --ui-info: var(--ui-color-info-500);
-  --ui-warning: var(--ui-color-warning-500);
-  --ui-error: var(--ui-color-error-500);
+  /* Couleurs sémantiques */
+  --ui-primary: var(--color-brand-500);
+  --ui-success: var(--color-green-500);
+  --ui-info: var(--color-blue-500);
+  --ui-warning: var(--color-yellow-500);
+  --ui-error: var(--color-red-500);
 }
 
 /* Design tokens — Dark theme */
 .dark {
+  color-scheme: dark;
   --ui-bg: #1F1F1E;
   --ui-bg-muted: #161615;
   --ui-bg-elevated: #2B2B29;
@@ -125,13 +127,12 @@
   --ui-border-accented: #3A3A39;
   --ui-border-inverted: #F9F9F9;
 
-  /* Le jaune reste la primaire en dark (lisible sur fond noir) */
-  --ui-primary: var(--ui-color-primary-500);
-  --ui-secondary: var(--ui-color-secondary-400);
-  --ui-success: var(--ui-color-success-400);
-  --ui-info: var(--ui-color-info-400);
-  --ui-warning: var(--ui-color-warning-400);
-  --ui-error: var(--ui-color-error-400);
+  /* Le jaune reste la primaire en dark (lisible sur fond noir) ; les autres
+     tons sémantiques s'éclaircissent d'un cran. */
+  --ui-success: var(--color-green-400);
+  --ui-info: var(--color-blue-400);
+  --ui-warning: var(--color-yellow-400);
+  --ui-error: var(--color-red-400);
 }
 
 /* ═══════════════════════ Jetons shadcn-vue ═══════════════════════
@@ -166,6 +167,56 @@
   --accent: var(--ui-bg-accented);
 }
 
+/* Classes sémantiques de l'app, lues dans toutes les pages : `text-muted`,
+   `text-dimmed`, `bg-elevated`, `border-accented`, `text-primary`, `bg-error/10`…
+   et l'échelle de rayons dérivée de `--ui-radius`. (Le préfixe `--ui-` vient de
+   Nuxt UI, retiré depuis : voir docs/design.md, « Jetons de couleur ».) */
+@theme inline {
+  --color-primary: var(--ui-primary);
+  --color-success: var(--ui-success);
+  --color-info: var(--ui-info);
+  --color-warning: var(--ui-warning);
+  --color-error: var(--ui-error);
+
+  --radius-xs: calc(var(--ui-radius) * 0.5);
+  --radius-sm: var(--ui-radius);
+  --radius-md: calc(var(--ui-radius) * 1.5);
+  --radius-lg: calc(var(--ui-radius) * 2);
+  --radius-xl: calc(var(--ui-radius) * 3);
+  --radius-2xl: calc(var(--ui-radius) * 4);
+  --radius-3xl: calc(var(--ui-radius) * 6);
+
+  --text-color-dimmed: var(--ui-text-dimmed);
+  --text-color-muted: var(--ui-text-muted);
+  --text-color-toned: var(--ui-text-toned);
+  --text-color-default: var(--ui-text);
+  --text-color-highlighted: var(--ui-text-highlighted);
+  --text-color-inverted: var(--ui-text-inverted);
+
+  --background-color-default: var(--ui-bg);
+  --background-color-muted: var(--ui-bg-muted);
+  --background-color-elevated: var(--ui-bg-elevated);
+  --background-color-accented: var(--ui-bg-accented);
+  --background-color-inverted: var(--ui-bg-inverted);
+
+  --border-color-default: var(--ui-border);
+  --border-color-muted: var(--ui-border-muted);
+  --border-color-accented: var(--ui-border-accented);
+  --border-color-inverted: var(--ui-border-inverted);
+
+  --ring-color-default: var(--ui-border);
+  --ring-color-muted: var(--ui-border-muted);
+  --ring-color-accented: var(--ui-border-accented);
+  --ring-color-inverted: var(--ui-border-inverted);
+
+  --divide-color-default: var(--ui-border);
+  --divide-color-muted: var(--ui-border-muted);
+  --divide-color-accented: var(--ui-border-accented);
+
+  --outline-color-default: var(--ui-border);
+  --outline-color-inverted: var(--ui-border-inverted);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -195,6 +246,7 @@
 html, body {
   background-color: var(--ui-bg);
   color: var(--ui-text);
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

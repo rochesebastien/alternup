@@ -531,7 +531,9 @@ const dateFin = ref(initial.dateFin)
 // filtres/la requête — `dateDebut`/`dateFin` ne sont mis à jour que lorsque la
 // plage est complète (borne de fin posée, éventuellement égale à la borne de
 // début pour une plage d'un seul jour).
-const calendarModel = ref<DateRange>({
+// `shallowRef` : un `ref` profond déballerait les `CalendarDate` (classes à
+// champs privés) et le type ne correspondrait plus à `DateRange`.
+const calendarModel = shallowRef<DateRange>({
   start: dateValueFrom(initial.dateDebut),
   end: dateValueFrom(initial.dateFin)
 })
@@ -623,7 +625,13 @@ const activeTab = computed({
 // refs de filtres via les computed d'adaptation ci-dessous.
 const TOUS = 'tous'
 
-const contratItems = [
+interface FiltreItem {
+  label: string
+  value: string
+  icon?: string
+}
+
+const contratItems: FiltreItem[] = [
   { label: 'Tous les contrats', value: TOUS },
   ...Object.entries(OFFRE_CONTRAT_META).map(([value, meta]) => ({
     label: meta.label,
@@ -632,7 +640,7 @@ const contratItems = [
   }))
 ]
 
-const statutItems = [
+const statutItems: FiltreItem[] = [
   { label: 'Tous les statuts', value: TOUS },
   ...Object.entries(CANDIDATURE_STATUT_META).map(([value, meta]) => ({
     label: meta.label,

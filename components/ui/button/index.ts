@@ -33,7 +33,7 @@ export const buttonVariants = cva(
       size: {
         "default": "h-9 px-5",
         "xs": "h-7 gap-1 px-3 text-xs [&_:is(svg,.iconify):not([class*='size-'])]:size-3.5",
-        "sm": "h-8 gap-1.5 px-4",
+        "sm": "h-8 gap-1.5 px-4 text-xs",
         "lg": "h-10 px-6",
         "xl": "h-11 px-7 text-base",
         "icon": "size-9",

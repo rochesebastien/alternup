@@ -6,7 +6,7 @@
       <h1 class="text-3xl sm:text-4xl font-medium tracking-[-0.035em] leading-[1.05] text-[var(--ui-text)]">{{ title }}</h1>
       <p v-if="subtitle" class="text-[15px] text-[var(--ui-text-muted)] mt-2">{{ subtitle }}</p>
     </div>
-    <div v-if="$slots.actions" class="shrink-0">
+    <div v-if="$slots.actions" class="max-w-full shrink-0">
       <slot name="actions" />
     </div>
   </div>

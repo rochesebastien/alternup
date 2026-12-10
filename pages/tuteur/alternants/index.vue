@@ -5,7 +5,7 @@
       :subtitle="`${learners.length} ${learners.length > 1 ? 'personnes' : 'personne'} sous votre responsabilité`"
     >
       <template #actions>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <Tabs :model-value="viewMode" @update:model-value="viewMode = $event as ViewMode">
             <TabsList class="h-8" aria-label="Mode d'affichage">
               <TabsTrigger
@@ -81,8 +81,8 @@
             </Tooltip>
           </div>
 
-          <div class="flex items-center justify-between gap-2 mt-auto">
-            <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-auto">
+            <div class="flex flex-wrap items-center gap-2">
               <Badge>
                 {{ learner.role }}
               </Badge>

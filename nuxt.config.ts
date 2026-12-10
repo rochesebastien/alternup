@@ -1,8 +1,11 @@
+import tailwindcss from '@tailwindcss/vite'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: [
-    '@nuxt/ui',
     'shadcn-nuxt',
+    '@nuxt/icon',
+    '@nuxtjs/color-mode',
     '@pinia/nuxt',
     '@vueuse/nuxt',
     '@nuxt/image',
@@ -10,10 +13,10 @@ export default defineNuxtConfig({
   ],
   // Polices self-hostées : woff2 dans public/fonts/, déclarées dans main.css (aucun fetch réseau)
   css: ['~/assets/css/main.css'],
-  // Désactive l'intégration @nuxt/fonts de Nuxt UI : on gère les polices nous-mêmes
-  // (sinon @nuxt/fonts tente de générer des fallbacks depuis le woff2 variable → crash).
-  ui: {
-    fonts: false
+  // Icônes rendues en CSS, dans la couche `base` : une classe utilitaire
+  // (`size-4`, `text-…`) posée sur <Icon> garde ainsi le dernier mot.
+  icon: {
+    cssLayer: 'base'
   },
   // Composants shadcn-vue : sources dans components/ui/, importés sans préfixe
   // (`<Button>`, `<Dialog>`…). Voir docs/design.md.
@@ -27,6 +30,10 @@ export default defineNuxtConfig({
     typeCheck: false
   },
   devtools: { enabled: process.env.NODE_ENV === 'development' },
+  // Tailwind CSS 4 : pas de fichier de config, tout est dans assets/css/main.css.
+  vite: {
+    plugins: [tailwindcss()]
+  },
   runtimeConfig: {
     // Serveur uniquement
     databaseUrl: process.env.DATABASE_URL,

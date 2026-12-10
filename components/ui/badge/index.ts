@@ -16,7 +16,7 @@ export const badgeVariants = cva(
         outline: "border-input text-foreground",
         destructive: "border-destructive/25 bg-destructive/10 text-destructive",
         success: "border-success/25 bg-success/10 text-success",
-        warning: "border-warning/25 bg-warning/10 text-warning",
+        warning: "border-warning/40 bg-warning/15 text-yellow-800 dark:text-warning",
         info: "border-info/25 bg-info/10 text-info",
       },
     },
