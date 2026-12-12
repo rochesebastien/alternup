@@ -1816,3 +1816,16 @@ ensuite), « Reprendre » mène à `/onboarding`.
 vue-tsc, ESLint et build verts, aucun `index-browser` dans le bundle. Plus de `footer` sur
 `/tuteur/alternants` et `/tuteur/calendar` (desktop et mobile), pas de débordement
 horizontal ; la page d'accueil publique garde le sien.
+
+## 2026-12-12 Boutons rectangulaires à petit rayon
+
+- [x] `Button` : `rounded-full` → `rounded-md` (7,5 px), marges latérales resserrées
+- [x] `Tabs` et bouton de fermeture des dialogues accordés
+- [x] En-tête : « Nouveautés », cloche et thème en aplat gris (`secondary`), comme la capture Firecrawl
+- [x] `docs/design.md` et `AGENTS.md` : la pilule n'est plus la règle des boutons
+
+### Revue
+
+vue-tsc, ESLint et build verts, aucun `index-browser`. Rayon calculé de 7,5 px sur les
+boutons de `/tuteur/alternants`, en clair et en sombre, sans erreur console. Restent ronds :
+avatars, pastilles, compteurs et le sélecteur d'apprenant en bas à droite.

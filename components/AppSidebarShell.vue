@@ -43,9 +43,8 @@
               <Tooltip>
                 <TooltipTrigger as-child>
                   <Button
-                    variant="ghost"
+                    variant="secondary"
                     size="icon-sm"
-                    class="text-muted-foreground"
                     aria-label="Changer de thème"
                     @click="toggleColorMode"
                   >

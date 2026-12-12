@@ -3,7 +3,7 @@
        (`labelled`), bouton-icône ailleurs. -->
   <Button
     v-if="labelled"
-    variant="outline"
+    variant="secondary"
     size="sm"
     @click="open = true"
   >

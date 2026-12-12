@@ -127,7 +127,7 @@ async function openNotification(item: NotificationItem): Promise<void> {
     <PopoverTrigger as-child>
       <button
         type="button"
-        class="relative inline-flex items-center justify-center size-8 rounded-full text-[var(--ui-text-muted)] hover:text-[var(--ui-text)] hover:bg-[var(--ui-bg-elevated)] transition-colors"
+        class="relative inline-flex items-center justify-center size-8 rounded-md bg-secondary text-secondary-foreground hover:bg-accent transition-colors"
         :aria-label="ariaLabel"
       >
         <Icon name="i-lucide-bell" class="size-4" />

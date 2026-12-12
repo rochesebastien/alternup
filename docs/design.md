@@ -8,7 +8,7 @@ foi dans `assets/css/main.css` (jetons et classes) et dans les sources des compo
 | Source | Ce qu'on en garde |
 | --- | --- |
 | Portfolio de l'auteur | Grille de traits 1 px et croix, nav en cellules à arc de pixels, polices, libellés pixel, mot encadré |
-| herdr.dev | Boutons en pilule plats, formes rondes, cartes à rayon doux, titres en deux tons, beaucoup d'air |
+| herdr.dev | Formes rondes, cartes à rayon doux, titres en deux tons, beaucoup d'air |
 | Alternup | Couleurs, thème sombre, densité d'une application de gestion |
 
 ## Principes
@@ -19,13 +19,14 @@ foi dans `assets/css/main.css` (jetons et classes) et dans les sources des compo
   l'application. `.gcol--plain` retire les croix, `.px-cross-b` les pose en bas (nav),
   `.px-gap` fait une bande vide, `.px-cells` un fond quadrillé de 106 px.
 - **Formes douces dans la grille.** `--ui-radius: 0.3125rem` : cartes et panneaux à 10 px
-  (`rounded-lg`), champs et badges à 7,5 px (`rounded-md`). Boutons en pilule
-  (`rounded-full`), plats, sans relief. Avatars, pastilles, compteurs, points et barres de
+  (`rounded-lg`), champs, badges et boutons à 7,5 px (`rounded-md`) : boutons
+  rectangulaires à petit rayon, plats, sans relief (décision du 2026-12-12, sur le modèle
+  de l'en-tête Firecrawl). Avatars, pastilles, compteurs, points et barres de
   progression sont ronds. **Ne jamais rendre carré un élément rond** : c'est la grille qui
   porte l'angle droit, pas les objets posés dessus.
 - **Pas de traits superflus.** Les liens de la nav sont des cellules séparées par des
-  traits ; les boutons-icônes de droite (nouveautés, thème, notifications, compte) sont de
-  simples boutons ronds, sans trait entre eux.
+  traits ; les outils de l'en-tête (nouveautés, notifications, thème) sont des boutons
+  `secondary` (aplat gris, sans trait), sans trait entre eux.
 - **Un seul jaune, jamais en texte.** Sur fond clair il est illisible : il sert en aplat
   (texte `--px-ink` dessus) ou en trait. Pour mettre un mot en avant : `.px-mark` (aplat
   jaune, police Notch, quatre croix d'angle). Pour un titre en deux temps : la seconde
@@ -97,10 +98,10 @@ dépendance à thémer.
 
 Ce qui a été réglé par rapport au registre, et qu'un composant ajouté doit suivre :
 
-- **Boutons** (`Button`) en pilule, plats. Variantes : `default` (aplat sombre, action
+- **Boutons** (`Button`) rectangulaires à 7,5 px de rayon (`rounded-md`), plats. Variantes : `default` (aplat sombre, action
   principale), `brand` (aplat jaune à texte noir, rare), `outline`, `secondary`, `ghost`,
   `link`, `destructive`, `destructive-ghost`. Tailles `xs` à `xl` et `icon-xs` à `icon-lg`
-  (disque). Trois ajouts maison : `to` (rend un `NuxtLink`), `loading` (spinner à la place
+  (carré arrondi). Trois ajouts maison : `to` (rend un `NuxtLink`), `loading` (spinner à la place
   de l'icône) et `type="button"` par défaut (un bouton ne soumet un formulaire que si on
   écrit `type="submit"`).
 - **Badges** (`Badge`) : police pixel en capitales, tons teintés (`secondary` par défaut,
@@ -116,7 +117,7 @@ Ce qui a été réglé par rapport au registre, et qu'un composant ajouté doit 
 - **`SearchSelect`** : liste avec recherche (choix simple ou multiple, groupes), composée
   des pièces `Combobox*`.
 - **Modales** (`Dialog`) : coins à 14 px, défilement interne si le contenu dépasse l'écran.
-- **Onglets** (`Tabs`) : segment en pilule.
+- **Onglets** (`Tabs`) : segment à petit rayon, accordé aux boutons.
 - **Toasts** : `toast` de `vue-sonner` (`toast.success('Titre', { description })`), la pile
   `<Toaster>` est montée dans `app.vue`.
 - **Icônes** : `<Icon name="i-lucide-…">` (`@nuxt/icon`, collection locale) dans l'app ;
