@@ -1,5 +1,16 @@
 <template>
-  <Tooltip>
+  <!-- Déclencheur : bouton à libellé dans l'en-tête des espaces connectés
+       (`labelled`), bouton-icône ailleurs. -->
+  <Button
+    v-if="labelled"
+    variant="outline"
+    size="sm"
+    @click="open = true"
+  >
+    <Icon name="i-lucide-megaphone" />
+    Nouveautés
+  </Button>
+  <Tooltip v-else>
     <TooltipTrigger as-child>
       <Button
         variant="ghost"
@@ -48,6 +59,8 @@
 
 <script setup lang="ts">
 import { CHANGELOG } from '~/shared/utils/changelog'
+
+withDefaults(defineProps<{ labelled?: boolean }>(), { labelled: false })
 
 const open = ref(false)
 

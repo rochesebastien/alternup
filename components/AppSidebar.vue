@@ -1,38 +1,31 @@
 <template>
-  <!-- Barre latérale des espaces connectés : logo, modules de l'espace, pages
-       de Suivi, puis outils et compte en pied. Repliable en icônes (desktop,
-       état gardé dans un cookie), tiroir sous `md`. -->
+  <!-- Barre latérale des espaces connectés, disposée comme celle de Firecrawl :
+       logo et repli en tête, modules de l'espace puis pages de Suivi, et en pied
+       la relance d'onboarding (carte) et le compte. Les outils (nouveautés,
+       cloche, thème) sont dans l'en-tête de la page. Repliable en icônes
+       (desktop, état gardé dans un cookie), tiroir sous `md`. -->
   <Sidebar collapsible="icon" class="print:hidden">
-    <SidebarHeader class="h-16 shrink-0 justify-center border-b border-[var(--ui-border)] p-0">
+    <SidebarHeader class="h-16 shrink-0 flex-row items-center gap-2 border-b border-[var(--ui-border)] px-4 py-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
       <NuxtLink
         :to="homeLink"
-        class="flex h-full items-center px-5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+        class="flex min-w-0 flex-1 items-center group-data-[collapsible=icon]:hidden"
         aria-label="alternup, accueil"
       >
-        <!-- Logo complet (permuté en CSS selon le thème, comme dans la barre
-             publique), réduit au monogramme quand la barre est repliée. -->
-        <img
-          src="/images/logo_nav_light.png"
-          alt="alternup"
-          width="110"
-          height="24"
-          class="h-6 w-auto dark:hidden group-data-[collapsible=icon]:hidden!"
-        >
-        <img
-          src="/images/logo_nav_dark.png"
-          alt="alternup"
-          width="110"
-          height="24"
-          class="hidden h-6 w-auto dark:block group-data-[collapsible=icon]:hidden!"
-        >
-        <img
-          src="/favicon.svg"
-          alt=""
-          width="24"
-          height="24"
-          class="hidden size-6 group-data-[collapsible=icon]:block"
-        >
+        <!-- Logo permuté en CSS selon le thème, comme dans la barre publique. -->
+        <img src="/images/logo_nav_light.png" alt="alternup" width="110" height="24" class="h-6 w-auto dark:hidden">
+        <img src="/images/logo_nav_dark.png" alt="alternup" width="110" height="24" class="hidden h-6 w-auto dark:block">
       </NuxtLink>
+      <!-- Repli : à droite du logo, seul en tête une fois la barre repliée.
+           Inutile dans le tiroir mobile, qui se ferme d'un geste. -->
+      <Tooltip v-if="!isMobile">
+        <TooltipTrigger as-child>
+          <SidebarTrigger class="size-8 shrink-0 rounded-full text-muted-foreground" />
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          {{ state === 'collapsed' ? 'Déplier' : 'Replier' }} la barre
+          <Kbd class="ml-1">{{ shortcutLabel }}</Kbd>
+        </TooltipContent>
+      </Tooltip>
     </SidebarHeader>
 
     <SidebarContent class="gap-0">
@@ -49,15 +42,11 @@
         </SidebarMenu>
       </SidebarGroup>
 
-      <SidebarGroup class="border-t border-[var(--ui-border)] py-3">
+      <SidebarGroup class="py-3">
         <SidebarGroupLabel class="px-label h-7">Suivi</SidebarGroupLabel>
         <!-- Tuteur, mobile : l'apprenant choisi filtre les pages de Suivi. En
-             desktop, le sélecteur est en haut à droite (bandeau du titre). -->
-        <LearnerFocusSwitcher
-          v-if="isTutor"
-          block
-          class="mb-2 md:hidden"
-        />
+             desktop, c'est la pastille ronde en bas à droite (LearnerDock). -->
+        <LearnerFocusSwitcher block class="mb-2 md:hidden" />
         <SidebarMenu>
           <SidebarMenuItem v-for="item in suivi" :key="item.to">
             <SidebarMenuButton as-child :is-active="isActive(item.to)" :tooltip="item.label">
@@ -71,39 +60,37 @@
       </SidebarGroup>
     </SidebarContent>
 
-    <SidebarFooter class="gap-1 border-t border-[var(--ui-border)] p-2">
-      <!-- Outils : boutons ronds sans trait, en ligne (en colonne une fois
-           la barre repliée). -->
-      <div class="flex items-center gap-1 px-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-0">
-        <NotificationBell :side="isMobile ? 'top' : 'right'" :align="isMobile ? 'start' : 'end'" />
-        <ChangelogDialog />
-        <Tooltip>
-          <TooltipTrigger as-child>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              class="text-muted-foreground"
-              aria-label="Changer de thème"
-              @click="toggleColorMode"
-            >
-              <Icon name="i-lucide-moon" class="size-4 dark:hidden" />
-              <Icon name="i-lucide-sun" class="hidden size-4 dark:block" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent :side="state === 'collapsed' ? 'right' : 'top'">Changer de thème</TooltipContent>
-        </Tooltip>
-        <Tooltip v-if="!isMobile">
-          <TooltipTrigger as-child>
-            <SidebarTrigger class="size-8 rounded-full text-muted-foreground ml-auto group-data-[collapsible=icon]:ml-0" />
-          </TooltipTrigger>
-          <TooltipContent :side="state === 'collapsed' ? 'right' : 'top'">
-            {{ state === 'collapsed' ? 'Déplier' : 'Replier' }} la barre
-            <Kbd class="ml-1">{{ shortcutLabel }}</Kbd>
-          </TooltipContent>
-        </Tooltip>
+    <SidebarFooter class="gap-2 p-2">
+      <!-- Onboarding reporté : carte de relance (à la place de la carte des
+           crédits chez Firecrawl), jusqu'à l'envoi du questionnaire. -->
+      <div
+        v-if="user && user.onboarding !== 'done'"
+        class="rounded-lg border border-[var(--ui-border)] bg-card p-3 group-data-[collapsible=icon]:hidden"
+      >
+        <p class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
+          <span class="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+          Onboarding à terminer
+        </p>
+        <p class="mt-1 text-xs text-muted-foreground">Deux minutes pour personnaliser votre suivi.</p>
+        <Button to="/onboarding" size="sm" class="mt-3 w-full">Reprendre</Button>
       </div>
 
-      <SidebarMenu v-if="user">
+      <!-- Mobile : l'en-tête de page n'y affiche pas les outils. -->
+      <div v-if="isMobile" class="flex items-center gap-1 px-1">
+        <ChangelogDialog />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          class="text-muted-foreground"
+          aria-label="Changer de thème"
+          @click="toggleColorMode"
+        >
+          <Icon name="i-lucide-moon" class="size-4 dark:hidden" />
+          <Icon name="i-lucide-sun" class="hidden size-4 dark:block" />
+        </Button>
+      </div>
+
+      <SidebarMenu v-if="user" class="border-t border-[var(--ui-border)] pt-2">
         <SidebarMenuItem>
           <!-- Non modal, comme dans la barre publique : un menu de navigation
                n'a pas à verrouiller la page. -->
@@ -123,12 +110,8 @@
                 </span>
                 <span class="grid min-w-0 flex-1 text-left leading-tight">
                   <span class="truncate text-sm font-medium">{{ user.firstName }} {{ user.lastName }}</span>
-                  <span class="truncate text-xs text-muted-foreground">{{ roleLabel }}</span>
+                  <span class="truncate text-xs text-muted-foreground">{{ user.email }}</span>
                 </span>
-                <template v-if="user.onboarding !== 'done'">
-                  <span class="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                  <span class="sr-only">Onboarding à terminer</span>
-                </template>
                 <Icon name="i-lucide-chevrons-up-down" class="size-4 shrink-0 text-muted-foreground" />
               </SidebarMenuButton>
             </DropdownMenuTrigger>
@@ -138,6 +121,11 @@
               :side-offset="8"
               class="min-w-56"
             >
+              <DropdownMenuLabel class="font-normal">
+                <span class="block text-sm font-medium">{{ user.firstName }} {{ user.lastName }}</span>
+                <span class="block text-xs text-muted-foreground">{{ roleLabel }}</span>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
               <AccountMenuItems :items="accountItems" />
             </DropdownMenuContent>
           </DropdownMenu>
@@ -155,7 +143,7 @@ import { landingPageFor } from '~/shared/utils/auth-redirect'
 import { useSidebar } from '~/components/ui/sidebar'
 
 const { user } = useUserSession()
-const { isTutor, main, suivi, isActive } = useSpaceNav()
+const { main, suivi, isActive } = useSpaceNav()
 const { items: accountItems, loggingOut } = useAccountMenu()
 const { isMobile, state, setOpenMobile } = useSidebar()
 

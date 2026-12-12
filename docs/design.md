@@ -32,7 +32,8 @@ foi dans `assets/css/main.css` (jetons et classes) et dans les sources des compo
   partie en `.h-mute` (gris), comme sur herdr.dev.
 - **Le pixel comme motif.** Petits libellés en police pixel, arc de pixels au survol de
   la nav, apparitions par paliers (`steps()`), icônes `public/icons/px-*.svg` (`.px-ic`).
-- **Plat.** Un trait plutôt qu'une ombre ; pas de dégradé radial ni de flou.
+- **Plat.** Un trait plutôt qu'une ombre ; pas de dégradé radial ni de flou. Seule la
+  pastille du sélecteur d'apprenant, qui flotte réellement, garde `.dock-elevation`.
 
 ## Typographie
 
@@ -51,13 +52,19 @@ Les Stack Sans n'ont pas de glyphes flèche (`→`, `↗`) : utiliser une icône
 ## Composants
 
 - **Barre latérale** (espaces connectés : `AppSidebarShell`, `AppSidebar`, composant
-  `sidebar` de shadcn-vue) : même fond que la page, séparée par un trait qui sert de bord
-  gauche à la colonne de contenu. Liens en pilule, page courante en aplat jaune (texte
-  noir), groupe « Suivi » titré en `px-label`. Le sélecteur d'apprenant du tuteur est en
-  haut à droite du bandeau du titre (desktop), dans le tiroir sous `md`. Pied :
-  cloche, nouveautés, thème, repli (boutons ronds), puis le compte (avatar rond). Repliable
-  en icônes (Ctrl/⌘ + B, état dans le cookie `sidebar_state`, lu au rendu serveur) ; tiroir
-  sous `md`. Les liens viennent de `useSpaceNav()`, le menu du compte de `useAccountMenu()`.
+  `sidebar` de shadcn-vue), disposée comme celle de Firecrawl : logo et bouton de repli
+  en tête (64 px, trait bas), modules de l'espace puis groupe « Suivi » titré en
+  `px-label` ; liens à coins doux (`rounded-lg`), page courante en teinte jaune légère
+  (texte noir, jamais de jaune en texte). Pied : carte « Onboarding à terminer » tant que
+  le questionnaire est reporté, puis le compte (avatar rond, nom, e-mail). Repliable en
+  icônes (Ctrl/⌘ + B, cookie `sidebar_state` lu au rendu serveur) ; tiroir sous `md`.
+  Liens : `useSpaceNav()` ; menu du compte : `useAccountMenu()`.
+- **En-tête des espaces connectés** : bandeau de 64 px qui prolonge le trait de la barre
+  latérale. Titre de la page à gauche (`PageHeader`), à droite « Nouveautés » (bouton
+  outline), cloche et thème (boutons ronds sans trait).
+- **Sélecteur d'apprenant** (tuteur, `LearnerDock`) : pastille ronde flottante en bas à
+  droite, aplat jaune et avatar, inversée une fois ouverte ; panneau avec recherche. Seule
+  surface à relief (`.dock-elevation`). Sous `md`, le choix est dans le tiroir.
 - **Barre du haut** (pages publiques : `AppShell`, `AppNavLink`, `NavPixelFill`) : cellules
   de 64 px séparées par des traits ; arc de pixels jaunes au survol
   (`shared/utils/nav-cells.ts`, tirage à graine fixe, donc identique au rendu serveur et

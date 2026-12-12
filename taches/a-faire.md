@@ -1783,3 +1783,25 @@ Build de production, 1440 et 900 px : un seul sélecteur visible, en haut à dro
 Léa Martin puis ouvrir Rapports garde le filtre (« Apprenant suivi : Léa Martin »). Mobile :
 absent de la barre compacte, présent dans le tiroir. Aucune erreur console.
 
+## 2026-12-12 — Barre latérale et en-tête façon Firecrawl, sélecteur en pastille
+
+> Demande : disposition de la barre latérale et de l'en-tête « comme sur la capture »
+> (tableau de bord Firecrawl) ; le sélecteur d'apprenant à la place du bouton de chat, en
+> bas à droite, avec le design rond d'avant.
+
+- [x] `AppSidebar` : logo + repli en tête, liens `rounded-lg`, page courante en teinte
+      jaune légère, carte « Onboarding à terminer », compte avec e-mail en pied
+- [x] En-tête : « Nouveautés », cloche et thème à droite du titre
+- [x] `LearnerDock` (nouveau) : pastille ronde jaune en bas à droite (tuteur, desktop),
+      panneau avec recherche ; `.dock-elevation` et `.scroll-lock-shift` rétablis
+- [x] Boutons-icônes laissés sans bordure (correction du 2026-12-04), contrairement à la capture
+
+### Revue
+
+Build de production, sans erreur console : tuteur en clair et sombre (1440 px), pastille
+ouverte, recherche « lea » puis choix de Léa Martin (libellé « Apprenant suivi : Léa
+Martin »), retour à « Tous les apprenants », dialogue Nouveautés, barre repliée. Apprenant :
+pas de pastille. Mobile : pas de pastille, sélecteur et outils dans le tiroir. Carte
+d'onboarding vérifiée en passant Léa en « reporté » le temps de la capture (état restauré
+ensuite), « Reprendre » mène à `/onboarding`.
+

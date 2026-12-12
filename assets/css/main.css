@@ -693,6 +693,28 @@ summary {
   padding-right: var(--scrollbar-width, 0px);
 }
 
+/* Boîtes détachées du bord droit (pastille du sélecteur d'apprenant) : on
+   déplace la boîte entière. */
+.scroll-lock-shift {
+  margin-right: var(--scrollbar-width, 0px);
+}
+
+/* Élévation de la seule surface qui flotte au-dessus du contenu (pastille du
+   sélecteur d'apprenant et son panneau). Partout ailleurs l'interface est plate.
+   Deux couches : un contact serré qui pose l'objet, une diffusion large à
+   faible décalage. */
+.dock-elevation {
+  box-shadow:
+    0 1px 2px rgb(31 31 30 / 0.05),
+    0 8px 24px -12px rgb(31 31 30 / 0.2);
+}
+
+.dark .dock-elevation {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 8px 24px -12px rgb(0 0 0 / 0.8);
+}
+
 /* Transition de page par paliers, comme les apparitions du portfolio. */
 .page-enter-active,
 .page-leave-active {
