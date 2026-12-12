@@ -70,7 +70,8 @@ Les Stack Sans n'ont pas de glyphes flèche (`→`, `↗`) : utiliser une icône
   (`shared/utils/nav-cells.ts`, tirage à graine fixe, donc identique au rendu serveur et
   client). Outils de droite : boutons ronds sans trait. Menu mobile déroulé par paliers,
   liens `.mnu-link`.
-- **Pied de page** : une ligne en `px-label` dans la grille.
+- **Pied de page** : une ligne en `px-label` dans la grille, sur les pages publiques
+  seulement ; les espaces connectés n'en ont pas.
 - **En-tête de page** (`PageHeader`) : dans les espaces connectés, le H1 se pose dans le
   bandeau de 64 px que `AppSidebarShell` trace en haut de la colonne ; son trait bas
   prolonge celui de l'en-tête de la barre latérale (croix aux intersections). Pas de trait

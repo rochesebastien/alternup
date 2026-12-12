@@ -1805,3 +1805,14 @@ pas de pastille. Mobile : pas de pastille, sélecteur et outils dans le tiroir. 
 d'onboarding vérifiée en passant Léa en « reporté » le temps de la capture (état restauré
 ensuite), « Reprendre » mène à `/onboarding`.
 
+
+## 2026-12-12 Espaces connectés sans pied de page
+
+- [x] `AppSidebarShell` : pied de page (© et version) retiré ; il reste sur les pages publiques (`AppShell`)
+- [x] `docs/design.md` : section « Pied de page » mise à jour
+
+### Revue
+
+vue-tsc, ESLint et build verts, aucun `index-browser` dans le bundle. Plus de `footer` sur
+`/tuteur/alternants` et `/tuteur/calendar` (desktop et mobile), pas de débordement
+horizontal ; la page d'accueil publique garde le sien.

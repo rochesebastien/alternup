@@ -60,13 +60,6 @@
           <slot />
         </div>
       </main>
-
-      <footer class="gsec md:pl-0 print:hidden">
-        <div class="gcol md:ml-0 md:border-l-0 flex items-center justify-between gap-8 px-[var(--px-pad)] py-5" style="--gcol-max: var(--container-7xl)">
-          <span class="px-label">© 2026 Alternup</span>
-          <span class="px-label">v{{ appVersion }}</span>
-        </div>
-      </footer>
     </SidebarInset>
 
     <!-- Tuteur : choix de l'apprenant suivi, pastille ronde en bas à droite. -->
@@ -80,7 +73,6 @@ import { SIDEBAR_COOKIE_NAME } from '~/components/ui/sidebar/utils'
 
 const { user } = useUserSession()
 const homeLink = computed(() => (user.value ? landingPageFor(user.value.role) : '/'))
-const appVersion = useRuntimeConfig().public.appVersion
 
 const colorMode = useColorMode()
 function toggleColorMode() {
