@@ -19,7 +19,7 @@ foi dans `assets/css/main.css` (jetons et classes) et dans les sources des compo
   l'application. `.gcol--plain` retire les croix, `.px-cross-b` les pose en bas (nav),
   `.px-gap` fait une bande vide, `.px-cells` un fond quadrillé de 106 px.
 - **Formes douces dans la grille.** `--ui-radius: 0.3125rem` : cartes et panneaux à 10 px
-  (`rounded-lg`), champs, badges et boutons à 7,5 px (`rounded-md`) : boutons
+  (`rounded-lg`), champs et boutons à 7,5 px (`rounded-md`) : boutons
   rectangulaires à petit rayon, plats, sans relief (décision du 2026-12-12, sur le modèle
   de l'en-tête Firecrawl). Avatars, pastilles, compteurs, points et barres de
   progression sont ronds. **Ne jamais rendre carré un élément rond** : c'est la grille qui
@@ -45,7 +45,7 @@ Polices auto-hébergées en woff2 dans `public/fonts/` (aucun CDN).
 | Stack Sans Text | `font-sans` | Texte courant |
 | Stack Sans Headline | `font-display`, `h1`–`h3` par défaut | Titres, poids 500, interlettrage serré |
 | Stack Sans Notch | `font-notch` | Mots encadrés (`.px-mark`), survols du menu mobile |
-| Geist Pixel Circle | `font-pixel`, `px-label` | Libellés 12 px capitales, badges, en-têtes de tableau |
+| Geist Pixel Circle | `font-pixel`, `px-label` | Libellés 12 px capitales, en-têtes de tableau |
 | Geist Mono | `font-mono` | Code, valeurs techniques |
 
 Les Stack Sans n'ont pas de glyphes flèche (`→`, `↗`) : utiliser une icône.
@@ -78,7 +78,7 @@ Les Stack Sans n'ont pas de glyphes flèche (`→`, `↗`) : utiliser une icône
   prolonge celui de l'en-tête de la barre latérale (croix aux intersections). Pas de trait
   sous le titre ; sous-titre et actions suivent sous le bandeau. À l'impression, le titre
   reprend sa place dans le flux.
-- **Badges** (`Badge`) et **en-têtes de tableau** (`TableHead`) : police pixel, capitales.
+- **En-têtes de tableau** (`TableHead`) : police pixel, capitales.
 - **Puces** `.px-chip` à coins doux (`--on` pour la variante pleine), point clignotant `.px-dot`,
   ligne à survol `.px-row`, croix d'angle sur un encart `.px-corners`.
 
@@ -104,8 +104,11 @@ Ce qui a été réglé par rapport au registre, et qu'un composant ajouté doit 
   (carré arrondi). Trois ajouts maison : `to` (rend un `NuxtLink`), `loading` (spinner à la place
   de l'icône) et `type="button"` par défaut (un bouton ne soumet un formulaire que si on
   écrit `type="submit"`).
-- **Badges** (`Badge`) : police pixel en capitales, tons teintés (`secondary` par défaut,
-  `outline`, `brand`, `destructive`, `success`, `warning`, `info`).
+- **Badges** (`Badge`) : vraies pastilles rondes, aplat de couleur pleine à texte blanc,
+  en Stack Sans Text, sans capitales forcées (décision du 2026-12-14 : plus de fonds teintés
+  ni de police pixel). Tons `secondary` (gris, par défaut), `success` (vert), `warning`
+  (orange), `destructive` (rouge), `info` (bleu), `brand` (jaune, seul à texte noir),
+  `outline` (trait, sans fond).
 - **Alertes** (`Alert`) teintées, mêmes tons.
 - **Champs** (`Input`, `Textarea`, `SelectTrigger`, `SearchSelect`) : plats (pas d'ombre),
   36 px par défaut (32 en `sm`, 40 en `lg`), pleine largeur, anneau jaune au focus. Un

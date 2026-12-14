@@ -126,3 +126,10 @@
 **Erreur :** J'ai poussé une seule référence jusqu'au bout. Les éléments qui étaient ronds (pilule du dock, avatars, boutons) sont devenus des blocs carrés, et des boutons-icônes qui n'en avaient pas besoin ont reçu des bordures.
 **Correction utilisateur :** « les boutons et les éléments ronds comme ici c'est moche », « les boutons avec icône en haut, pas besoin de bordure », « le mieux c'est de faire un hybride avec toutes les refs » (portfolio + herdr.dev).
 **Règle à appliquer :** Sur ce projet, la grille (traits, croix, cellules de nav) porte l'angle droit ; les objets posés dessus restent doux : boutons en pilule, avatars / pastilles / points ronds, cartes à rayon. Ne jamais rendre carré un élément rond ni ajouter de traits autour d'un groupe d'icônes. Quand plusieurs références sont en jeu, viser un hybride et montrer une capture tôt plutôt que décliner une seule référence partout. Voir `docs/design.md`.
+
+## 2026-12-14 — Pastilles teintées jugées « AI slop »
+
+- **Correction** : les badges à fond teinté (vert à 10 %, trait à 25 %) en police pixel
+  capitales ont été jugés moches par l'utilisateur.
+- **Règle** : un badge est une vraie pastille ronde, aplat de couleur pleine à texte blanc,
+  en Stack Sans Text, sans capitales forcées. Pas de fond « léger » pour signaler un statut.

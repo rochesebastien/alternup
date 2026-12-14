@@ -1829,3 +1829,14 @@ horizontal ; la page d'accueil publique garde le sien.
 vue-tsc, ESLint et build verts, aucun `index-browser`. Rayon calculé de 7,5 px sur les
 boutons de `/tuteur/alternants`, en clair et en sombre, sans erreur console. Restent ronds :
 avatars, pastilles, compteurs et le sélecteur d'apprenant en bas à droite.
+
+## 2026-12-14 Badges en vraies pastilles
+
+- [x] `Badge` : aplat plein à texte blanc (gris, vert, orange, rouge, bleu ; jaune à texte noir), `rounded-full`, Stack Sans Text, plus de capitales ni de police pixel
+- [x] `docs/design.md` et `taches/lecons.md` à jour
+
+### Revue
+
+vue-tsc et build verts, aucun `index-browser`. Police calculée « Stack Sans Text », texte
+blanc, sur `/tuteur/alternants`, `/tuteur/rapports`, `/tuteur/offres`, en clair et en
+sombre, sans erreur console.
