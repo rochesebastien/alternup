@@ -2,11 +2,11 @@
   <!-- Landing / marketing / authentification : nav publique, pleine largeur,
        footer marketing sur les pages vitrines. -->
   <AppShell full-bleed :marketing-footer="isMarketing">
-    <template #links="{ navLinkClass }">
-      <NuxtLink to="/#product_anchor" :class="navLinkClass()">Produit</NuxtLink>
+    <template #links>
+      <AppNavLink to="/#product_anchor" :match="[]">Produit</AppNavLink>
       <!-- Pas d'état actif : « Produit » (ancre de la landing) n'en a pas non
            plus, un seul lien surligné sur deux détonnait. -->
-      <NuxtLink to="/features" :class="navLinkClass()">Fonctionnalités</NuxtLink>
+      <AppNavLink to="/features" :match="[]">Fonctionnalités</AppNavLink>
     </template>
 
     <template #mobile-links="{ close, linkClass }">

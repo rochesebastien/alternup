@@ -83,22 +83,21 @@ async function markAllAsRead(): Promise<void> {
       subtitle="Vos événements de suivi et vos échéances à traiter."
     >
       <template #actions>
-        <UButton
-          color="neutral"
+        <Button
           variant="ghost"
-          icon="i-lucide-check-check"
           :disabled="unreadCount === 0"
           :loading="markingAll"
           @click="markAllAsRead"
         >
+          <Icon name="i-lucide-check-check" />
           Tout marquer comme lu
-        </UButton>
+        </Button>
       </template>
     </PageHeader>
 
     <!-- Relances : échéances calculées à la volée, en tête et en style distinct -->
     <section v-if="reminders.length > 0" class="space-y-2">
-      <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--ui-text-dimmed)]">
+      <h2 class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">
         À traiter
       </h2>
       <NuxtLink
@@ -107,7 +106,7 @@ async function markAllAsRead(): Promise<void> {
         :to="reminder.link ?? '/notifications'"
         class="flex gap-3 rounded-lg border border-[var(--ui-border)] border-l-2 border-l-[var(--ui-primary)] bg-[var(--ui-bg-muted)] px-4 py-3 hover:bg-[var(--ui-bg-accented)] transition-colors"
       >
-        <UIcon
+        <Icon
           :name="feedItemIcon(reminder.type)"
           class="size-4 mt-0.5 shrink-0 text-[var(--ui-text-muted)]"
         />
@@ -127,7 +126,7 @@ async function markAllAsRead(): Promise<void> {
     <section class="space-y-2">
       <h2
         v-if="reminders.length > 0"
-        class="text-xs font-semibold uppercase tracking-wide text-[var(--ui-text-dimmed)]"
+        class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]"
       >
         Historique
       </h2>
@@ -151,7 +150,7 @@ async function markAllAsRead(): Promise<void> {
         :disabled="opening === item.id"
         @click="openNotification(item)"
       >
-        <UIcon
+        <Icon
           :name="feedItemIcon(item.type)"
           class="size-4 mt-0.5 shrink-0"
           :class="item.readAt ? 'text-[var(--ui-text-dimmed)]' : 'text-[var(--ui-text)]'"

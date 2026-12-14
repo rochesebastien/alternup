@@ -1,16 +1,18 @@
 <template>
-  <!-- `tooltip` : délai court et global pour toutes les infobulles de l'app.
-       `locale` : libellés internes de Nuxt UI en français (mois et jours du
-       UCalendar de la page offres, aria-labels de navigation…). -->
-  <UApp :locale="fr" :tooltip="{ delayDuration: 200, skipDelayDuration: 300 }">
+  <!-- Délai court et global pour toutes les infobulles de l'app, puis la pile
+       de toasts (vue-sonner, rendue côté client seulement). -->
+  <TooltipProvider :delay-duration="200" :skip-delay-duration="300">
     <NuxtLayout :name="layoutName">
       <NuxtPage />
     </NuxtLayout>
-  </UApp>
+  </TooltipProvider>
+  <ClientOnly>
+    <Toaster />
+  </ClientOnly>
 </template>
 
 <script setup lang="ts">
-import { fr } from '@nuxt/ui/locale'
+import 'vue-sonner/style.css'
 import { spacePrefixOf } from '~/shared/utils/auth-redirect'
 import { ONBOARDING_PATH } from '~/shared/utils/onboarding'
 

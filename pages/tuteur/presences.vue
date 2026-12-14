@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import type { AttendanceStatus } from '~/shared/utils/enums'
 import {
   DEFAULT_PRESENCE_KIND,
@@ -17,7 +18,6 @@ import {
 } from '~/shared/utils/presence-entries'
 
 const { user } = useUserSession()
-const toast = useToast()
 
 // Apprenant suivi (sélecteur de la barre de navigation) : quand il est défini,
 // la vue ne montre que ses journées et ses sessions.
@@ -140,7 +140,7 @@ async function submitDay(): Promise<void> {
     formOpen.value = false
     editingId.value = null
     await refreshEntries()
-    toast.add({ title: 'Journée pointée', color: 'success' })
+    toast.success('Journée pointée')
   } catch (err: unknown) {
     formError.value = readErrorMessage(err) ?? 'Impossible d\'enregistrer ce pointage.'
   } finally {
@@ -166,12 +166,9 @@ async function confirmRemove(): Promise<void> {
     removeOpen.value = false
     removeTarget.value = null
     await refreshEntries()
-    toast.add({ title: 'Pointage supprimé', color: 'success' })
+    toast.success('Pointage supprimé')
   } catch (err: unknown) {
-    toast.add({
-      title: readErrorMessage(err) ?? 'Impossible de supprimer ce pointage.',
-      color: 'error'
-    })
+    toast.error(readErrorMessage(err) ?? 'Impossible de supprimer ce pointage.')
   } finally {
     removePending.value = false
   }
@@ -260,13 +257,10 @@ const upcomingSessions = computed<TutorSession[]>(() =>
       subtitle="Pointez l'assiduité de vos sessions et les journées de vos apprenants."
     >
       <template #actions>
-        <UButton
-          color="neutral"
-          icon="i-lucide-clock"
-          label="Pointer une journée"
-          :disabled="learnerItems.length === 0"
-          @click="openCheckIn"
-        />
+        <Button :disabled="learnerItems.length === 0" @click="openCheckIn">
+          <Icon name="i-lucide-clock" />
+          Pointer une journée
+        </Button>
       </template>
     </PageHeader>
 
@@ -371,99 +365,88 @@ const upcomingSessions = computed<TutorSession[]>(() =>
             {{ session.student.firstName }} {{ session.student.lastName }}
           </p>
         </div>
-        <UBadge color="neutral" variant="subtle" class="font-normal">
+        <Badge>
           Pointage indisponible
-        </UBadge>
+        </Badge>
       </div>
     </section>
 
     <!-- Pointer une journée pour un apprenant -->
-    <UModal
-      v-model:open="formOpen"
-      :title="editingId ? 'Modifier un pointage' : 'Pointer une journée'"
-    >
-      <template #body>
-        <UForm
+    <Dialog v-model:open="formOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>{{ editingId ? 'Modifier un pointage' : 'Pointer une journée' }}</DialogTitle>
+        </DialogHeader>
+        <Form
           :state="dayForm"
           :schema="presenceEntryTutorFormSchema"
-          :validate-on="['blur', 'change']"
           class="space-y-4"
           @submit="submitDay"
         >
-          <UFormField label="Personne" name="studentId" required>
-            <USelectMenu
+          <FormField label="Personne" name="studentId" required>
+            <SearchSelect
               v-model="dayForm.studentId"
-              value-key="value"
               :items="learnerItems"
               :disabled="!!editingId"
               placeholder="Sélectionner une personne"
-              class="w-full"
             />
-          </UFormField>
+          </FormField>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <UFormField label="Jour" name="date" required>
-              <UInput v-model="dayForm.date" type="date" class="w-full" />
-            </UFormField>
-            <UFormField label="Arrivée" name="startTime" required>
-              <UInput v-model="dayForm.startTime" type="time" class="w-full" />
-            </UFormField>
-            <UFormField label="Départ" name="endTime" required>
-              <UInput v-model="dayForm.endTime" type="time" class="w-full" />
-            </UFormField>
+            <FormField label="Jour" name="date" required>
+              <Input v-model="dayForm.date" type="date" />
+            </FormField>
+            <FormField label="Arrivée" name="startTime" required>
+              <Input v-model="dayForm.startTime" type="time" />
+            </FormField>
+            <FormField label="Départ" name="endTime" required>
+              <Input v-model="dayForm.endTime" type="time" />
+            </FormField>
           </div>
 
-          <UFormField label="Type de journée" name="kind" required>
+          <FormField label="Type de journée" name="kind" required>
             <PresenceKindPicker v-model="dayForm.kind" />
-          </UFormField>
+          </FormField>
 
           <p v-if="formMinutes" class="text-sm text-[var(--ui-text-muted)]">
             Journée de
             <span class="text-[var(--ui-text)] font-medium">{{ formatDuration(formMinutes) }}</span>
           </p>
 
-          <UAlert
-            v-if="formError"
-            color="error"
-            variant="soft"
-            icon="i-lucide-triangle-alert"
-            :title="formError"
-          />
+          <Alert v-if="formError" variant="destructive">
+            <Icon name="i-lucide-triangle-alert" />
+            <AlertTitle class="line-clamp-none">{{ formError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2">
-            <UButton color="neutral" variant="ghost" label="Annuler" @click="formOpen = false" />
-            <UButton
-              type="submit"
-              color="neutral"
-              icon="i-lucide-check"
-              :label="editingId ? 'Mettre à jour' : 'Pointer'"
-              :loading="formPending"
-            />
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+          <DialogFooter>
+            <Button variant="ghost" @click="formOpen = false">Annuler</Button>
+            <Button type="submit" :loading="formPending">
+              <Icon name="i-lucide-check" />
+              {{ editingId ? 'Mettre à jour' : 'Pointer' }}
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
 
     <!-- Confirmation de suppression -->
-    <UModal v-model:open="removeOpen" title="Supprimer ce pointage ?">
-      <template #body>
-        <p class="text-sm text-[var(--ui-text-muted)]">
-          La journée déclarée sera définitivement retirée du suivi.
-        </p>
-      </template>
-      <template #footer>
-        <div class="flex justify-end gap-2 w-full">
-          <UButton color="neutral" variant="ghost" label="Annuler" @click="removeOpen = false" />
-          <UButton
-            color="error"
-            icon="i-lucide-trash-2"
-            label="Supprimer"
-            :loading="removePending"
-            @click="confirmRemove"
-          />
-        </div>
-      </template>
-    </UModal>
+    <Dialog v-model:open="removeOpen">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Supprimer ce pointage ?</DialogTitle>
+          <DialogDescription>
+            La journée déclarée sera définitivement retirée du suivi.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="ghost" @click="removeOpen = false">Annuler</Button>
+          <Button variant="destructive" :loading="removePending" @click="confirmRemove">
+            <Icon name="i-lucide-trash-2" />
+            Supprimer
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
     <!-- Historique d'un pointage -->
     <PresenceHistoryDialog v-model:open="historyOpen" :entry="historyTarget" />

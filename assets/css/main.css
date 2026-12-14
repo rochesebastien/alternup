@@ -1,8 +1,50 @@
 @import "tailwindcss";
-@import "@nuxt/ui";
+@import "tw-animate-css";
+
+/* Thème sombre : classe `.dark` posée sur <html> par @nuxtjs/color-mode. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ═════════════════════ Polices auto-hébergées (public/fonts/) ═════════════════════
+   Les mêmes fichiers que le portfolio (voir docs/design.md) : aucune police
+   n'est chargée depuis un CDN. Les trois Stack Sans sont variables (200–700). */
+@font-face {
+  font-family: 'Stack Sans Text';
+  src: url('/fonts/StackSansText-Variable.woff2') format('woff2');
+  font-weight: 200 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Stack Sans Headline';
+  src: url('/fonts/StackSansHeadline-Variable.woff2') format('woff2');
+  font-weight: 200 700;
+  font-display: swap;
+}
+/* Réservée aux mots encadrés de jaune (`.px-mark`) et aux survols du menu mobile. */
+@font-face {
+  font-family: 'Stack Sans Notch';
+  src: url('/fonts/StackSansNotch-Variable.woff2') format('woff2');
+  font-weight: 200 700;
+  font-display: swap;
+}
+/* Petits libellés en capitales : dates, catégories, badges, pied de page. */
+@font-face {
+  font-family: 'Geist Pixel Circle';
+  src: url('/fonts/GeistPixel-Circle.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/GeistMono-Regular.woff2') format('woff2');
+  font-display: swap;
+}
 
 @theme static {
-  --font-sans: 'Mona Sans Variable', 'Mona Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Stack Sans Text', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Titres (`font-display`, et h1–h3 par défaut : voir le socle plus bas). */
+  --font-display: 'Stack Sans Headline', 'Stack Sans Text', system-ui, sans-serif;
+  --font-notch: 'Stack Sans Notch', 'Stack Sans Headline', system-ui, sans-serif;
+  --font-pixel: 'Geist Pixel Circle', 'Geist Mono', ui-monospace, Menlo, monospace;
+  --font-mono: 'Geist Mono', ui-monospace, Menlo, monospace;
 
   /* max-w-7xl d'AppShell lit ce token (80rem par défaut) : les vues
      applicatives occupent quasiment toute la largeur. */
@@ -21,14 +63,22 @@
   --color-brand-900: #483F00;
   --color-brand-950: #2A2500;
 
-  /* Rayons */
-  --radius-pill: 999px;
-  --radius-card: 20px;
 }
 
 /* Design tokens — Light theme */
 :root {
-  --ui-radius: 0.375rem;
+  /* Rayons doux, à la herdr.dev : avec ce jeton `rounded-lg` (cartes, panneaux)
+     vaut 10 px et `rounded-md` (champs, badges) 7,5 px. Les boutons, avatars,
+     pastilles et points sont ronds (`rounded-full`). Seule la grille (traits,
+     croix, cellules de nav, encadrés `.px-mark`) reste à angle droit. */
+  --ui-radius: 0.3125rem;
+
+  /* Noir des textes posés sur le jaune, identique dans les deux thèmes. */
+  --px-ink: #0c0c0d;
+  /* Couleur des croix de grille. */
+  --px-cross: var(--ui-primary);
+  /* Marge interne des blocs de la grille. */
+  --px-pad: clamp(20px, 4vw, 56px);
 
   --ui-bg: #F9F9F9;
   --ui-bg-muted: #F1F1EE;
@@ -48,17 +98,17 @@
   --ui-border-accented: #CFCFCB;
   --ui-border-inverted: #1F1F1E;
 
-  /* Couleurs sémantiques effectives (alias) */
-  --ui-primary: var(--ui-color-primary-500);
-  --ui-secondary: var(--ui-color-secondary-500);
-  --ui-success: var(--ui-color-success-500);
-  --ui-info: var(--ui-color-info-500);
-  --ui-warning: var(--ui-color-warning-500);
-  --ui-error: var(--ui-color-error-500);
+  /* Couleurs sémantiques */
+  --ui-primary: var(--color-brand-500);
+  --ui-success: var(--color-green-500);
+  --ui-info: var(--color-blue-500);
+  --ui-warning: var(--color-yellow-500);
+  --ui-error: var(--color-red-500);
 }
 
 /* Design tokens — Dark theme */
 .dark {
+  color-scheme: dark;
   --ui-bg: #1F1F1E;
   --ui-bg-muted: #161615;
   --ui-bg-elevated: #2B2B29;
@@ -77,18 +127,144 @@
   --ui-border-accented: #3A3A39;
   --ui-border-inverted: #F9F9F9;
 
-  /* Le jaune reste la primaire en dark (lisible sur fond noir) */
-  --ui-primary: var(--ui-color-primary-500);
-  --ui-secondary: var(--ui-color-secondary-400);
-  --ui-success: var(--ui-color-success-400);
-  --ui-info: var(--ui-color-info-400);
-  --ui-warning: var(--ui-color-warning-400);
-  --ui-error: var(--ui-color-error-400);
+  /* Le jaune reste la primaire en dark (lisible sur fond noir) ; les autres
+     tons sémantiques s'éclaircissent d'un cran. */
+  --ui-success: var(--color-green-400);
+  --ui-info: var(--color-blue-400);
+  --ui-warning: var(--color-yellow-400);
+  --ui-error: var(--color-red-400);
+}
+
+/* ═══════════════════════ Jetons shadcn-vue ═══════════════════════
+   Les composants de components/ui/ lisent le vocabulaire shadcn (`bg-background`,
+   `text-muted-foreground`, `border-input`…). Il est branché ici sur les jetons de
+   l'app (`--ui-*`), qui restent la source : un seul endroit à changer pour un
+   thème. `--primary-foreground` est le noir posé sur le jaune (jamais de texte
+   jaune, voir docs/design.md). */
+:root {
+  --background: var(--ui-bg);
+  --foreground: var(--ui-text);
+  --card: var(--ui-bg-elevated);
+  --card-foreground: var(--ui-text);
+  --popover: var(--ui-bg-elevated);
+  --popover-foreground: var(--ui-text);
+  --primary: var(--ui-primary);
+  --primary-foreground: var(--px-ink);
+  --secondary: var(--ui-bg-muted);
+  --secondary-foreground: var(--ui-text);
+  --muted-foreground: var(--ui-text-muted);
+  --accent: var(--ui-bg-muted);
+  --accent-foreground: var(--ui-text);
+  --destructive: var(--ui-error);
+  --border: var(--ui-border);
+  --input: var(--ui-border-accented);
+  --ring: var(--ui-primary);
+  /* Barre latérale (composant `sidebar`) : même fond que la page, séparée par
+     un trait ; survol en aplat doux, page courante en aplat jaune. */
+  --sidebar: var(--ui-bg);
+  --sidebar-foreground: var(--ui-text);
+  --sidebar-primary: var(--ui-primary);
+  --sidebar-primary-foreground: var(--px-ink);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--ui-text);
+  --sidebar-border: var(--ui-border);
+  --sidebar-ring: var(--ui-primary);
+}
+.dark {
+  /* En sombre `--ui-bg-muted` est plus foncé que le fond : les aplats doux
+     (survol, bouton secondaire) s'éclaircissent au lieu de s'enfoncer. */
+  --secondary: var(--ui-bg-elevated);
+  --accent: var(--ui-bg-accented);
+}
+
+/* Classes sémantiques de l'app, lues dans toutes les pages : `text-muted`,
+   `text-dimmed`, `bg-elevated`, `border-accented`, `text-primary`, `bg-error/10`…
+   et l'échelle de rayons dérivée de `--ui-radius`. (Le préfixe `--ui-` vient de
+   Nuxt UI, retiré depuis : voir docs/design.md, « Jetons de couleur ».) */
+@theme inline {
+  --color-primary: var(--ui-primary);
+  --color-success: var(--ui-success);
+  --color-info: var(--ui-info);
+  --color-warning: var(--ui-warning);
+  --color-error: var(--ui-error);
+
+  --radius-xs: calc(var(--ui-radius) * 0.5);
+  --radius-sm: var(--ui-radius);
+  --radius-md: calc(var(--ui-radius) * 1.5);
+  --radius-lg: calc(var(--ui-radius) * 2);
+  --radius-xl: calc(var(--ui-radius) * 3);
+  --radius-2xl: calc(var(--ui-radius) * 4);
+  --radius-3xl: calc(var(--ui-radius) * 6);
+
+  --text-color-dimmed: var(--ui-text-dimmed);
+  --text-color-muted: var(--ui-text-muted);
+  --text-color-toned: var(--ui-text-toned);
+  --text-color-default: var(--ui-text);
+  --text-color-highlighted: var(--ui-text-highlighted);
+  --text-color-inverted: var(--ui-text-inverted);
+
+  --background-color-default: var(--ui-bg);
+  --background-color-muted: var(--ui-bg-muted);
+  --background-color-elevated: var(--ui-bg-elevated);
+  --background-color-accented: var(--ui-bg-accented);
+  --background-color-inverted: var(--ui-bg-inverted);
+
+  --border-color-default: var(--ui-border);
+  --border-color-muted: var(--ui-border-muted);
+  --border-color-accented: var(--ui-border-accented);
+  --border-color-inverted: var(--ui-border-inverted);
+
+  --ring-color-default: var(--ui-border);
+  --ring-color-muted: var(--ui-border-muted);
+  --ring-color-accented: var(--ui-border-accented);
+  --ring-color-inverted: var(--ui-border-inverted);
+
+  --divide-color-default: var(--ui-border);
+  --divide-color-muted: var(--ui-border-muted);
+  --divide-color-accented: var(--ui-border-accented);
+
+  --outline-color-default: var(--ui-border);
+  --outline-color-inverted: var(--ui-border-inverted);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  /* Un `border` sans couleur prend le trait de l'app (convention shadcn). */
+  *, ::before, ::after {
+    border-color: var(--border);
+  }
 }
 
 html, body {
   background-color: var(--ui-bg);
   color: var(--ui-text);
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -96,6 +272,389 @@ html, body {
 /* Transitions douces lors du switch de thème */
 :root, .dark {
   transition: background-color .25s ease, color .25s ease;
+}
+
+/* ═══════════════════════ Système « pixel » (docs/design.md) ═══════════════════════
+   Hybride de trois références. Du portfolio : grille de lignes de 1 px avec
+   croix aux intersections, titres Stack Sans Headline, petits libellés en police pixel,
+   apparitions par paliers (`steps()`). L'accent est le jaune de marque ; comme
+   il est illisible en texte sur fond clair, il ne sert jamais de couleur de
+   texte : toujours en aplat (texte noir dessus) ou en trait.
+
+   Les classes vivent dans `@layer components` pour qu'un utilitaire Tailwind
+   posé à côté (`border-t-0`, `px-6`…) garde le dernier mot. */
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  ::selection {
+    background: var(--ui-primary);
+    color: var(--px-ink);
+  }
+}
+
+/* Libellé pixel : capitales 12 px. `px-label` pour un libellé complet,
+   `font-pixel` (généré par le jeton `--font-pixel`) pour ne changer que la police. */
+@utility px-label {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ui-text-muted);
+}
+
+@layer components {
+  /* ── Grille ──────────────────────────────────────────────────────────────────
+     Un bloc de page = `.gsec` (trait haut, 16 px de marge latérale) contenant une
+     `.gcol` (colonne centrée, traits gauche et droit) : les croix se posent aux
+     coins hauts de la colonne, là où ses bords croisent le trait de la section.
+     `--gcol-max` règle la largeur (80rem sur les pages vitrines, plus large dans
+     l'application). */
+  .gsec {
+    border-top: 1px solid var(--ui-border);
+    padding: 0 16px;
+  }
+
+  .gcol {
+    position: relative;
+    width: 100%;
+    max-width: var(--gcol-max, 80rem);
+    margin: 0 auto;
+    border-left: 1px solid var(--ui-border);
+    border-right: 1px solid var(--ui-border);
+  }
+
+  .gcol::before,
+  .gcol::after,
+  .px-cross-b::before,
+  .px-cross-b::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    z-index: 2;
+    width: 10px;
+    height: 10px;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--px-cross), var(--px-cross)) center / 2px 100% no-repeat,
+      linear-gradient(var(--px-cross), var(--px-cross)) center / 100% 2px no-repeat;
+  }
+
+  .gcol::before,
+  .px-cross-b::before {
+    left: -6px;
+  }
+
+  .gcol::after,
+  .px-cross-b::after {
+    right: -6px;
+  }
+
+  /* Colonne sans croix (nav : les siennes sont en bas, portées par `.px-cross-b`). */
+  .gcol--plain:not(.px-cross-b)::before,
+  .gcol--plain:not(.px-cross-b)::after {
+    display: none;
+  }
+
+  /* Croix aux coins BAS d'un bloc (la nav est fixe : ses croix la suivent). */
+  .px-cross-b {
+    position: relative;
+  }
+
+  .px-cross-b::before,
+  .px-cross-b::after {
+    top: auto;
+    bottom: -6px;
+  }
+
+  /* Titre en deux tons (herdr.dev) : la seconde partie s'efface en gris. */
+  .h-mute {
+    color: var(--ui-text-dimmed);
+  }
+
+  /* Bande vide entre deux sections. */
+  .px-gap {
+    height: clamp(56px, 8vw, 128px);
+  }
+
+  /* Fond quadrillé : cases de 106 px, un point au centre de chacune. */
+  .px-cells {
+    background-image:
+      radial-gradient(circle, var(--ui-border-accented) 1px, transparent 1.5px),
+      linear-gradient(to right, var(--ui-border) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--ui-border) 1px, transparent 1px);
+    background-size: 106px 106px;
+    background-position: 53px 53px, 0 0, 0 0;
+  }
+
+  /* ── Navigation en cellules ──────────────────────────────────────────────────
+     Chaque lien est une cellule de la hauteur de la barre, séparée de la suivante
+     par un trait. Au survol, un arc de pixels jaunes monte du centre-bas
+     (`.px-fill`, cellules calculées par shared/utils/nav-cells.ts) ; le lien de la
+     page courante est rempli, texte noir. */
+  .nav-cell {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    padding: 0 18px;
+    border-right: 1px solid var(--ui-border);
+    font-size: 15px;
+    white-space: nowrap;
+    color: var(--ui-text);
+    transition: background-color 0.15s;
+  }
+
+  .nav-cell:focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: -2px;
+  }
+
+  .nav-cell.on,
+  .nav-cell:hover:has(.px-fill) {
+    color: var(--px-ink);
+  }
+
+  .dark .nav-cell:hover:has(.px-fill):not(.on) {
+    color: var(--ui-text);
+  }
+
+  .px-fill {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    z-index: -1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, 10px);
+    grid-auto-columns: 10px;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .px-fill i {
+    background: color-mix(in oklab, var(--ui-primary) var(--lv), transparent);
+    opacity: 0;
+    transition: opacity 80ms linear;
+  }
+
+  .nav-cell:hover .px-fill i {
+    opacity: 1;
+    transition: opacity 0s linear var(--d);
+  }
+
+  .nav-cell.on .px-fill i {
+    background: var(--ui-primary);
+    opacity: 1;
+    animation: px-on 1ms steps(1, end) var(--fd) both;
+  }
+
+  @keyframes px-on {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer components {
+  /* Menu mobile : liens en grand, survol « encadré jaune ». */
+  .mnu-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    align-self: flex-start;
+    min-height: 40px;
+    padding: 0 0.2em;
+    margin-left: -0.2em;
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 300;
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+    color: var(--ui-text);
+  }
+
+  .mnu-link:hover,
+  .mnu-link:focus-visible,
+  .mnu-link.router-link-active:not([href*='#']) {
+    background: var(--ui-primary);
+    color: var(--px-ink);
+    font-family: var(--font-notch);
+  }
+
+  /* ── Mot encadré ─────────────────────────────────────────────────────────────
+     Aplat jaune, texte noir, police Notch, quatre croix noires aux coins : c'est
+     la mise en avant d'un mot dans un titre (là où le portfolio le met en orange). */
+  .px-mark {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.12em;
+    background: var(--ui-primary);
+    color: var(--px-ink);
+    font-family: var(--font-notch);
+  }
+
+  /* `.px-corners` : les mêmes quatre croix, seules, sur un bloc quelconque
+     (carte d'authentification, encart). Le bloc doit être positionné. */
+  .px-mark::before,
+  .px-corners::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    pointer-events: none;
+    --c: linear-gradient(var(--ui-text), var(--ui-text));
+    background:
+      var(--c) left 4.25px top 0 / 1.5px 11px no-repeat,
+      var(--c) left 0 top 4.25px / 11px 1.5px no-repeat,
+      var(--c) right 4.25px top 0 / 1.5px 11px no-repeat,
+      var(--c) right 0 top 4.25px / 11px 1.5px no-repeat,
+      var(--c) left 4.25px bottom 0 / 1.5px 11px no-repeat,
+      var(--c) left 0 bottom 4.25px / 11px 1.5px no-repeat,
+      var(--c) right 4.25px bottom 0 / 1.5px 11px no-repeat,
+      var(--c) right 0 bottom 4.25px / 11px 1.5px no-repeat;
+  }
+}
+
+@layer components {
+  /* ── Puces et lignes ─────────────────────────────────────────────────────── */
+  .px-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border: 1px solid var(--ui-border);
+    border-radius: calc(var(--ui-radius) * 1.5);
+    background: var(--ui-bg-elevated);
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  /* En sombre `--ui-border` vaut le fond des cartes : la puce y perdrait son bord. */
+  .dark .px-chip {
+    border-color: var(--ui-border-accented);
+  }
+
+  .px-chip--on {
+    border-color: var(--ui-bg-inverted);
+    background: var(--ui-bg-inverted);
+    color: var(--ui-text-inverted);
+  }
+
+  /* Point clignotant (« en cours », « à jour »). */
+  .px-dot {
+    display: inline-block;
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ui-primary);
+    animation: px-blink 1.4s steps(2, jump-none) infinite;
+  }
+
+  @keyframes px-blink {
+    0% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.15;
+    }
+  }
+
+  /* Ligne cliquable : au survol le fond s'éclaire et un trait jaune se tire. */
+  .px-row {
+    position: relative;
+    transition: background-color 0.15s;
+  }
+
+  .px-row:hover {
+    background: var(--ui-bg-elevated);
+  }
+
+  .px-row::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--ui-primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .px-row:hover::after {
+    transform: scaleX(1);
+  }
+
+  /* Icônes pixel (public/icons/px-*.svg), teintes par `currentColor` via un masque. */
+  .px-ic {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    background: currentColor;
+    -webkit-mask: var(--ic) center / contain no-repeat;
+    mask: var(--ic) center / contain no-repeat;
+  }
+
+  .px-ic--arrow {
+    --ic: url('/icons/px-arrow.svg');
+  }
+
+  .px-ic--mail {
+    --ic: url('/icons/px-mail.svg');
+    width: 1.33em;
+  }
+
+  .px-ic--close {
+    --ic: url('/icons/px-close.svg');
+  }
+
+  .px-ic--prev {
+    --ic: url('/icons/px-prev.svg');
+  }
+
+  .px-ic--next {
+    --ic: url('/icons/px-next.svg');
+  }
+
+  /* Apparition par paliers (panneaux, menus). */
+  @keyframes px-reveal {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  .px-reveal {
+    animation: px-reveal 0.25s steps(5, end) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* Affordance — curseur des éléments actionnables.
@@ -127,31 +686,23 @@ summary {
    à Radix (React), il n'existe nulle part dans reka-ui — une telle règle serait
    morte. La variable CSS est le seul signal observable depuis une feuille de style.
 
-   `-pad`   : barres/panneaux collés au bord droit (`left-0 right-0`, `right-0`).
-              On creuse l'intérieur pour que le fond, la bordure et le
-              `backdrop-blur` continuent d'aller jusqu'au bord du viewport.
-   `-shift` : boîtes détachées du bord (`right-4`…). On déplace la boîte entière. */
+   `.scroll-lock-pad` (barre publique, `left-0 right-0`) : on creuse l'intérieur
+   pour que le fond et la bordure continuent d'aller jusqu'au bord du viewport. */
 
 .scroll-lock-pad {
   padding-right: var(--scrollbar-width, 0px);
 }
 
+/* Boîtes détachées du bord droit (pastille du sélecteur d'apprenant) : on
+   déplace la boîte entière. */
 .scroll-lock-shift {
   margin-right: var(--scrollbar-width, 0px);
 }
 
-/* ═════════════════ Élévation des surfaces flottantes (dock apprenant) ═════════════════
-   L'interface est plate partout ailleurs : cartes et panneaux se détachent par
-   une bordure fine, jamais par une ombre. Les surfaces du dock flottent
-   réellement au-dessus du contenu et ont donc besoin d'un léger relief — mais
-   d'un seul, partagé, plutôt que d'une échelle `shadow-md/lg/xl` qui ferait
-   cohabiter trois élévations dans un composant lu comme un tout.
-
-   Deux couches : un contact très serré qui pose l'objet, puis une diffusion
-   large à décalage vertical faible. Une ombre franchement portée (le
-   `0 20px 25px` de `shadow-xl`) déborderait des 12 px qui séparent le panneau
-   de la pastille et viendrait s'écraser dessus en bande grise. */
-
+/* Élévation de la seule surface qui flotte au-dessus du contenu (pastille du
+   sélecteur d'apprenant et son panneau). Partout ailleurs l'interface est plate.
+   Deux couches : un contact serré qui pose l'objet, une diffusion large à
+   faible décalage. */
 .dock-elevation {
   box-shadow:
     0 1px 2px rgb(31 31 30 / 0.05),
@@ -164,10 +715,10 @@ summary {
     0 8px 24px -12px rgb(0 0 0 / 0.8);
 }
 
-/* Page transitions */
+/* Transition de page par paliers, comme les apparitions du portfolio. */
 .page-enter-active,
 .page-leave-active {
-  transition: opacity 0.2s;
+  transition: opacity 0.2s steps(4, end);
 }
 .page-enter-from,
 .page-leave-to {

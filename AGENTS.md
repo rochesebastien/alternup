@@ -16,6 +16,9 @@ L'app est découpée en **deux espaces par rôle** (ADR-0001, `docs/adr/`) : `pa
 le layout et la garde de rôle sont résolus **par préfixe de route**
 (`middleware/space.global.ts`), pas par `definePageMeta` page par page. Les anciennes URLs
 sont redirigées par `middleware/legacy-redirect.global.ts`.
+Une fois connecté, la navigation est une **barre latérale** (`AppSidebarShell`, liens par
+rôle dans `composables/useSpaceNav.ts`) ; la barre du haut (`AppShell`) ne sert plus qu'aux
+pages publiques.
 
 ### Onboarding de première connexion
 
@@ -49,6 +52,21 @@ exposés par `/api/offres*` et la page `/alternant/offres`. Conventions à respe
 - le script vit hors contexte Nuxt : imports **relatifs** vers `shared/utils/`, Prisma
   instancié en direct (pas le singleton Nitro).
 
+### Système visuel
+
+Le rendu suit `docs/design.md`, hybride de trois références aux couleurs Alternup : la
+**grille** du portfolio de l'auteur (traits 1 px avec croix, `.gsec > .gcol`, nav en
+cellules, libellés `px-label` / `font-pixel`, mot mis en avant en `.px-mark`) et les
+**formes douces** de herdr.dev (boutons rectangulaires plats à petit rayon, avatars / pastilles / points
+ronds, cartes à ~10 px de rayon, titres en deux tons `.h-mute`). Ne pas rendre carré un
+élément rond, ni encadrer de traits un groupe de boutons-icônes. Le jaune de marque n'est
+**jamais une couleur de texte** (illisible sur fond clair) : aplat à texte noir ou trait.
+
+Les composants d'interface sont ceux de **shadcn-vue** : leurs sources vivent dans
+`components/ui/` (importées sans préfixe : `<Button>`, `<Dialog>`, `<FormField>`…) et sont
+accordées à cette charte. Variantes, formulaires, toasts et jetons de couleur : section
+« Composants d'interface » de `docs/design.md`.
+
 ## Stack technique
 
 | Domaine | Choix |
@@ -56,9 +74,9 @@ exposés par `/api/offres*` et la page `/alternant/offres`. Conventions à respe
 | Framework | **Nuxt 4.4** (SSR) + **Vue 3.5** + `vue-router` 5 |
 | Langage | **TypeScript 6**, `strict: true` (typecheck via `vue-tsc`, pas au build Nuxt) |
 | Runtime | **Node ≥ 22** |
-| UI | **Nuxt UI 4** + **Tailwind CSS 4** (config CSS-first dans `assets/css/main.css`) |
+| UI | **shadcn-vue** (sources dans `components/ui/`, Reka UI) + **Tailwind CSS 4** (config CSS-first dans `assets/css/main.css`) |
 | Icônes | `@nuxt/icon` + collection locale `@iconify-json/lucide` (aucun fetch runtime) |
-| Police | **Mona Sans** self-hostée via `@fontsource-variable` (`ui: { fonts: false }`) |
+| Polices | **Stack Sans** (Text / Headline / Notch), **Geist Pixel Circle**, **Geist Mono** — woff2 dans `public/fonts/`, déclarées dans `main.css` (`ui: { fonts: false }`) |
 | Images | `@nuxt/image`, provider `ipx` |
 | État | **Pinia** (`@pinia/nuxt`), **VueUse** |
 | Calendrier | Calendrier maison adapté du template Nuxt UI « calendar » (`date-fns`) |
@@ -86,7 +104,13 @@ Ces règles viennent d'incidents réels — le détail et la cause racine sont d
 - **Jamais de `$fetch` nu** dans un appel qui peut s'exécuter au SSR (setup, `watch`
   immediate) : utiliser `useFetch` ou `useRequestFetch()`, sinon les cookies ne sont pas
   transmis et la route protégée répond 401.
-- **Pas de `UAuthForm`** : `UForm` + `UFormField` + `UInput` avec `v-model` explicite.
+- **Formulaires** : `Form` + `FormField` (`components/ui/form`) avec `v-model` explicite sur
+  chaque champ et un schéma Zod ; jamais de composant qui porte son propre état de formulaire.
+- **Un `<Button>` ne soumet un formulaire que s'il porte `type="submit"`** (défaut :
+  `type="button"`).
+- **`components/ui/` est du code du dépôt** (shadcn-vue) : on l'ajoute avec la CLI
+  (`npx shadcn-vue@latest add <nom>`) puis on l'accorde à `docs/design.md` ; ne pas
+  réintroduire de bibliothèque de composants à thème global.
 - **`z.guid()`** pour valider un ID en entrée d'API, pas `z.uuid()` (strict RFC 9562).
 - **Un seul nom de paramètre par segment d'URL Nitro** dans un même dossier
   (`[id]` partout, ou sous-dossier explicite type `token/[token]`).

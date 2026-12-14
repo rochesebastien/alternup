@@ -7,7 +7,7 @@
   <div v-if="current" class="questionnaire">
     <div class="flex items-center gap-4">
       <p
-        class="min-w-[14ch] text-xs font-medium tabular-nums text-[var(--ui-text-muted)]"
+        class="px-label min-w-[16ch] tabular-nums"
         aria-live="polite"
       >
         {{ progressLabel }}
@@ -40,7 +40,7 @@
           <h2
             :id="`q-title-${current.id}`"
             tabindex="-1"
-            class="text-2xl font-semibold tracking-tight text-[var(--ui-text)] outline-none sm:text-3xl"
+            class="text-3xl font-medium tracking-[-0.035em] leading-[1.1] text-[var(--ui-text)] outline-none sm:text-[40px]"
           >
             {{ current.title }}
           </h2>
@@ -62,7 +62,7 @@
             />
 
             <div v-else class="space-y-5">
-              <UFormField
+              <FormField
                 v-for="field in current.fields"
                 :key="field.name"
                 :label="field.label"
@@ -70,20 +70,18 @@
                 :required="field.required"
                 :help="field.help"
                 :error="fieldError(field)"
-                size="xl"
               >
-                <UInput
+                <Input
                   :type="field.type"
                   :model-value="textAnswer(field.name)"
                   :placeholder="field.placeholder"
                   :autocomplete="field.autocomplete"
                   :min="field.min"
                   :max="field.max"
-                  size="xl"
-                  class="w-full"
+                  size="lg"
                   @update:model-value="setAnswer(field.name, String($event))"
                 />
-              </UFormField>
+              </FormField>
             </div>
           </div>
 
@@ -94,36 +92,34 @@
       </Transition>
 
       <div class="mt-10 flex items-center justify-between gap-3">
-        <UButton
+        <Button
           v-if="index > 0"
-          type="button"
-          color="neutral"
           variant="ghost"
-          icon="i-lucide-arrow-left"
-          label="Précédent"
           :disabled="submitting"
           @click="prev"
-        />
+        >
+          <Icon name="i-lucide-arrow-left" />
+          Précédent
+        </Button>
         <span v-else />
 
         <div class="flex items-center gap-2">
-          <UButton
+          <Button
             v-if="skippable"
-            type="button"
-            color="neutral"
             variant="ghost"
-            label="Passer"
             :disabled="submitting"
             @click="skip"
-          />
-          <UButton
+          >
+            Passer
+          </Button>
+          <Button
             type="submit"
-            color="neutral"
             size="lg"
-            :label="nextLabel"
-            :trailing-icon="isLast ? 'i-lucide-check' : 'i-lucide-arrow-right'"
             :loading="submitting"
-          />
+          >
+            {{ nextLabel }}
+            <Icon :name="isLast ? 'i-lucide-check' : 'i-lucide-arrow-right'" />
+          </Button>
         </div>
       </div>
     </form>

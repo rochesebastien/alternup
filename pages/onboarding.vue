@@ -3,12 +3,12 @@
     <!-- Écran de fin -->
     <div v-if="done && user" class="mt-10">
       <div
-        class="size-12 rounded-full bg-[var(--ui-primary)] text-black flex items-center justify-center"
+        class="size-12 rounded-full bg-[var(--ui-primary)] text-[var(--px-ink)] flex items-center justify-center"
         aria-hidden="true"
       >
-        <UIcon name="i-lucide-check" class="size-6" />
+        <Icon name="i-lucide-check" class="size-6" />
       </div>
-      <h1 class="mt-6 text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--ui-text)]">
+      <h1 class="mt-6 text-3xl sm:text-[40px] font-medium tracking-[-0.035em] leading-[1.1] text-[var(--ui-text)]">
         C'est tout bon, {{ user.firstName }} !
       </h1>
       <p class="mt-3 text-base text-[var(--ui-text-muted)]">
@@ -23,25 +23,22 @@
         >
           <template v-if="result.invitation.kind === 'invited'">
             <p class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
-              <UIcon name="i-lucide-mail-plus" class="size-4 text-[var(--ui-text-muted)]" />
+              <Icon name="i-lucide-mail-plus" class="size-4 text-[var(--ui-text-muted)]" />
               Invitation prête pour {{ result.invitation.firstName || result.invitation.email }}
             </p>
             <p class="mt-1 text-sm text-[var(--ui-text-muted)]">
               Transmettez-lui ce lien : il crée son compte et rejoint directement votre réseau.
             </p>
             <div class="mt-3 flex gap-2">
-              <UInput :model-value="result.invitation.inviteUrl" readonly class="w-full font-mono" />
-              <UButton
-                color="neutral"
-                variant="outline"
-                :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
-                :label="copied ? 'Copié' : 'Copier'"
-                @click="copyInviteUrl"
-              />
+              <Input :model-value="result.invitation.inviteUrl" readonly class="font-mono" />
+              <Button variant="outline" @click="copyInviteUrl">
+                <Icon :name="copied ? 'i-lucide-check' : 'i-lucide-copy'" />
+                {{ copied ? 'Copié' : 'Copier' }}
+              </Button>
             </div>
           </template>
           <p v-else class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
-            <UIcon name="i-lucide-user-check" class="size-4 text-[var(--ui-text-muted)]" />
+            <Icon name="i-lucide-user-check" class="size-4 text-[var(--ui-text-muted)]" />
             {{ result.invitation.firstName }} {{ result.invitation.lastName }} avait déjà un compte :
             il est maintenant dans votre réseau.
           </p>
@@ -52,7 +49,7 @@
           class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-4"
         >
           <p class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
-            <UIcon name="i-lucide-calendar-check" class="size-4 text-[var(--ui-text-muted)]" />
+            <Icon name="i-lucide-calendar-check" class="size-4 text-[var(--ui-text-muted)]" />
             {{ suiviSummary }}
           </p>
           <p class="mt-1 text-sm text-[var(--ui-text-muted)]">
@@ -63,45 +60,37 @@
       </div>
 
       <div class="mt-8 flex flex-wrap items-center gap-3">
-        <UButton
-          color="neutral"
-          size="lg"
-          :label="primaryCta.label"
-          :to="primaryCta.to"
-          trailing-icon="i-lucide-arrow-right"
-        />
-        <UButton
+        <Button size="lg" :to="primaryCta.to">
+          {{ primaryCta.label }}
+          <Icon name="i-lucide-arrow-right" />
+        </Button>
+        <Button
           v-if="secondaryCta"
-          color="neutral"
           variant="outline"
           size="lg"
-          :label="secondaryCta.label"
           :to="secondaryCta.to"
-        />
+        >
+          {{ secondaryCta.label }}
+        </Button>
       </div>
     </div>
 
     <template v-else-if="user">
       <div class="flex justify-end mb-6">
-        <UButton
-          color="neutral"
+        <Button
           variant="link"
           size="sm"
-          class="text-[var(--ui-text-muted)]"
-          :label="skipLabel"
           :loading="skipping"
           @click="onSkip"
-        />
+        >
+          {{ skipLabel }}
+        </Button>
       </div>
 
-      <UAlert
-        v-if="serverError"
-        class="mb-6"
-        color="error"
-        variant="soft"
-        icon="i-lucide-triangle-alert"
-        :title="serverError"
-      />
+      <Alert v-if="serverError" variant="destructive" class="mb-6">
+        <Icon name="i-lucide-triangle-alert" />
+        <AlertTitle class="line-clamp-none">{{ serverError }}</AlertTitle>
+      </Alert>
 
       <Questionnaire
         v-model="answers"

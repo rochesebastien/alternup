@@ -30,18 +30,19 @@
           data-event
         />
 
-        <UPopover v-if="cell.hiddenCount > 0" :content="{ side: 'right' }">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            size="xs"
-            class="justify-start px-1.5 py-0.5 text-[var(--ui-text-muted)] font-normal"
-            data-event
-          >
-            +{{ cell.hiddenCount }}
-          </UButton>
+        <Popover v-if="cell.hiddenCount > 0">
+          <PopoverTrigger as-child>
+            <Button
+              variant="ghost"
+              size="xs"
+              class="h-auto justify-start px-1.5 py-0.5 text-[var(--ui-text-muted)] font-normal"
+              data-event
+            >
+              +{{ cell.hiddenCount }}
+            </Button>
+          </PopoverTrigger>
 
-          <template #content>
+          <PopoverContent side="right" :side-offset="8" class="w-auto p-0">
             <div class="flex flex-col gap-0.5 p-2 w-64">
               <CalendarEventChip
                 v-for="event in cell.events"
@@ -49,8 +50,8 @@
                 :event="event"
               />
             </div>
-          </template>
-        </UPopover>
+          </PopoverContent>
+        </Popover>
       </div>
     </div>
   </div>

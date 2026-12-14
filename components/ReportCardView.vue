@@ -52,11 +52,11 @@ const courseBars = computed<Array<{ label: string; value: number }>>(() =>
       <div class="min-w-0">
         <p
           v-if="periodLabel"
-          class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide"
+          class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]"
         >
           {{ periodLabel }}
         </p>
-        <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+        <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
           Moyenne générale
         </p>
         <p class="text-2xl font-semibold tracking-tight text-[var(--ui-text)] mt-1">
@@ -80,7 +80,7 @@ const courseBars = computed<Array<{ label: string; value: number }>>(() =>
 
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
       <div>
-        <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+        <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
           Présences
         </p>
         <p class="text-2xl font-semibold tracking-tight text-[var(--ui-text)] mt-1">
@@ -88,7 +88,7 @@ const courseBars = computed<Array<{ label: string; value: number }>>(() =>
         </p>
       </div>
       <div>
-        <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+        <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
           Absences
         </p>
         <p class="text-2xl font-semibold tracking-tight text-[var(--ui-text)] mt-1">
@@ -96,7 +96,7 @@ const courseBars = computed<Array<{ label: string; value: number }>>(() =>
         </p>
       </div>
       <div>
-        <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+        <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
           Retards
         </p>
         <p class="text-2xl font-semibold tracking-tight text-[var(--ui-text)] mt-1">
@@ -104,7 +104,7 @@ const courseBars = computed<Array<{ label: string; value: number }>>(() =>
         </p>
       </div>
       <div>
-        <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+        <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
           Taux
         </p>
         <p class="text-2xl font-semibold tracking-tight text-[var(--ui-text)] mt-1">
@@ -117,7 +117,7 @@ const courseBars = computed<Array<{ label: string; value: number }>>(() =>
       v-if="generalComment"
       class="rounded-lg bg-[var(--ui-bg-muted)] p-4"
     >
-      <p class="text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide">
+      <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
         Appréciation
       </p>
       <p class="text-sm text-[var(--ui-text)] mt-1 whitespace-pre-line">

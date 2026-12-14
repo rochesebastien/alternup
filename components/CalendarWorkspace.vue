@@ -5,19 +5,17 @@
       :subtitle="isTutor ? 'Sessions et rendez-vous avec vos alternants.' : 'Vos cours et rendez-vous à venir.'"
     >
       <template v-if="isTutor" #actions>
-        <UButton color="neutral" icon="i-lucide-plus" @click="openCreate">
+        <Button @click="openCreate">
+          <Icon name="i-lucide-plus" />
           Nouvel événement
-        </UButton>
+        </Button>
       </template>
     </PageHeader>
 
-    <UAlert
-      v-if="loadError"
-      color="error"
-      variant="soft"
-      title="Erreur de chargement"
-      :description="loadError.message"
-    />
+    <Alert v-if="loadError" variant="destructive">
+      <AlertTitle>Erreur de chargement</AlertTitle>
+      <AlertDescription>{{ loadError.message }}</AlertDescription>
+    </Alert>
 
     <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] overflow-hidden flex flex-col h-[calc(100vh-13rem)] min-h-[560px]">
       <div class="px-4 pt-4 pb-3 border-b border-[var(--ui-border)]">
@@ -28,15 +26,18 @@
     </div>
 
     <!-- Détail / édition de note (session de cours) -->
-    <UModal v-model:open="noteModalOpen" :title="noteModalTitle">
-      <template #body>
+    <Dialog v-model:open="noteModalOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>{{ noteModalTitle }}</DialogTitle>
+        </DialogHeader>
         <div v-if="selectedEvent" class="space-y-4">
           <p class="text-sm text-[var(--ui-text-muted)]">
             {{ formatDate(selectedEvent.startTime) }} ·
             {{ formatTimeRange(selectedEvent.startTime, selectedEvent.endTime) }}
           </p>
 
-          <UForm
+          <Form
             v-if="selectedEvent.courseAssignmentId"
             :state="noteState"
             :schema="noteFormSchema"
@@ -44,81 +45,79 @@
             @submit="onNoteSubmit"
           >
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <UFormField label="Note /20" name="grade">
-                <UInput
-                  v-model="noteState.grade"
+              <FormField label="Note /20" name="grade">
+                <!-- Pas de `v-model` : un champ `number` rend un nombre, l'état et le schéma attendent une chaîne. -->
+                <Input
+                  :model-value="noteState.grade"
                   type="number"
                   min="0"
                   max="20"
                   step="0.25"
-                  class="w-full"
+                  @update:model-value="noteState.grade = String($event)"
                 />
-              </UFormField>
+              </FormField>
 
-              <UFormField label="Notions vues" name="notions" class="sm:col-span-2">
-                <UInput
+              <FormField label="Notions vues" name="notions" class="sm:col-span-2">
+                <Input
                   v-model="noteState.notions"
                   placeholder="Algèbre, Géométrie, …"
-                  class="w-full"
                 />
-              </UFormField>
+              </FormField>
             </div>
 
-            <UFormField label="Commentaire" name="comment">
-              <UTextarea v-model="noteState.comment" :rows="3" class="w-full" />
-            </UFormField>
+            <FormField label="Commentaire" name="comment">
+              <Textarea v-model="noteState.comment" :rows="3" />
+            </FormField>
 
-            <UAlert
-              v-if="noteError"
-              color="error"
-              variant="soft"
-              :title="noteError"
-            />
+            <Alert v-if="noteError" variant="destructive">
+              <AlertTitle class="line-clamp-none">{{ noteError }}</AlertTitle>
+            </Alert>
 
-            <div class="flex justify-end gap-2 pt-2">
-              <UButton color="neutral" variant="ghost" @click="noteModalOpen = false">
+            <DialogFooter class="pt-2">
+              <Button variant="ghost" @click="noteModalOpen = false">
                 Fermer
-              </UButton>
-              <UButton type="submit" color="neutral" :loading="notePending">
+              </Button>
+              <Button type="submit" :loading="notePending">
                 Enregistrer
-              </UButton>
-            </div>
-          </UForm>
+              </Button>
+            </DialogFooter>
+          </Form>
 
           <div v-else>
             <p class="text-sm text-[var(--ui-text-muted)]">{{ selectedEvent.title }}</p>
             <p v-if="selectedEvent.student" class="text-sm text-[var(--ui-text-muted)] mt-2">
               Avec {{ selectedEvent.student.firstName }} {{ selectedEvent.student.lastName }}
             </p>
-            <UBadge
+            <Badge
               v-if="selectedEvent.presenceRequired"
-              color="error"
-              variant="soft"
+              variant="destructive"
               class="mt-2"
             >
               Présence obligatoire
-            </UBadge>
-            <div v-if="isTutor" class="flex justify-end gap-2 mt-6">
-              <UButton color="neutral" variant="ghost" @click="noteModalOpen = false">
+            </Badge>
+            <DialogFooter v-if="isTutor" class="mt-6">
+              <Button variant="ghost" @click="noteModalOpen = false">
                 Fermer
-              </UButton>
-              <UButton
-                color="error"
-                variant="soft"
+              </Button>
+              <Button
+                variant="destructive-ghost"
                 :loading="deletePending"
                 @click="confirmDelete"
               >
                 Supprimer
-              </UButton>
-            </div>
+              </Button>
+            </DialogFooter>
           </div>
         </div>
-      </template>
-    </UModal>
+      </DialogContent>
+    </Dialog>
 
     <!-- Détail d'un pointage (lecture seule : géré depuis /presences) -->
-    <UModal v-model:open="presenceModalOpen" title="Pointage">
-      <template #body>
+    <Dialog v-model:open="presenceModalOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Pointage</DialogTitle>
+        </DialogHeader>
         <div v-if="selectedPresence" class="space-y-3">
           <p v-if="selectedPresence.student" class="font-medium">
             {{ selectedPresence.student.firstName }} {{ selectedPresence.student.lastName }}
@@ -128,96 +127,106 @@
             {{ selectedPresence.startTime }} – {{ selectedPresence.endTime }}
             ({{ formatDuration(selectedPresence.minutes) }})
           </p>
-          <UBadge color="primary" variant="soft">
+          <Badge variant="brand">
             {{ presenceKindLabel(selectedPresence.kind) }}
-          </UBadge>
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton color="neutral" variant="ghost" @click="presenceModalOpen = false">
+          </Badge>
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="presenceModalOpen = false">
               Fermer
-            </UButton>
-            <UButton color="neutral" :to="`${space}/presences`">
+            </Button>
+            <Button :to="`${space}/presences`">
               Voir les présences
-            </UButton>
-          </div>
+            </Button>
+          </DialogFooter>
         </div>
-      </template>
-    </UModal>
+      </DialogContent>
+    </Dialog>
 
     <!-- Création (tuteur) -->
-    <UModal v-if="isTutor" v-model:open="createOpen" title="Nouvel événement">
-      <template #body>
-        <UForm
+    <Dialog v-if="isTutor" v-model:open="createOpen">
+      <DialogContent :aria-describedby="undefined">
+        <DialogHeader>
+          <DialogTitle>Nouvel événement</DialogTitle>
+        </DialogHeader>
+        <Form
           :state="createState"
           :schema="createSchema"
           class="space-y-4"
           @submit="onCreateSubmit"
         >
-          <UFormField label="Titre" name="title" required>
-            <UInput v-model="createState.title" class="w-full" />
-          </UFormField>
+          <FormField label="Titre" name="title" required>
+            <Input v-model="createState.title" />
+          </FormField>
 
-          <UFormField
+          <FormField
             label="Alternant ou stagiaire"
             name="studentId"
             help="Optionnel : laissez vide pour un événement libre."
           >
-            <USelect
-              v-model="createState.studentId"
-              :items="learnerSelectItems"
-              value-key="value"
-              placeholder="Aucun"
-              class="w-full"
-            />
-          </UFormField>
+            <Select v-model="createState.studentId">
+              <SelectTrigger>
+                <SelectValue placeholder="Aucun" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in learnerSelectItems"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FormField>
 
-          <UFormField v-if="selectedStudentId" name="presenceRequired">
-            <UCheckbox
-              v-model="createState.presenceRequired"
-              label="Présence obligatoire"
-              description="La présence de l'alternant ou du stagiaire est attendue."
-            />
-          </UFormField>
+          <FormField v-if="selectedStudentId" name="presenceRequired">
+            <label class="flex items-start gap-2 text-sm">
+              <Checkbox v-model="createState.presenceRequired" class="mt-0.5" />
+              <span>
+                <span class="font-medium text-[var(--ui-text)]">Présence obligatoire</span>
+                <span class="block text-xs text-muted-foreground">
+                  La présence de l'alternant ou du stagiaire est attendue.
+                </span>
+              </span>
+            </label>
+          </FormField>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <UFormField label="Début" name="startTime" required>
-              <UInput
+            <FormField label="Début" name="startTime" required>
+              <Input
                 v-model="createState.startTime"
                 type="datetime-local"
-                class="w-full"
               />
-            </UFormField>
-            <UFormField label="Fin" name="endTime" required>
-              <UInput
+            </FormField>
+            <FormField label="Fin" name="endTime" required>
+              <Input
                 v-model="createState.endTime"
                 type="datetime-local"
-                class="w-full"
               />
-            </UFormField>
+            </FormField>
           </div>
 
-          <UAlert
-            v-if="createError"
-            color="error"
-            variant="soft"
-            :title="createError"
-          />
+          <Alert v-if="createError" variant="destructive">
+            <AlertTitle class="line-clamp-none">{{ createError }}</AlertTitle>
+          </Alert>
 
-          <div class="flex justify-end gap-2 pt-2">
-            <UButton color="neutral" variant="ghost" @click="createOpen = false">
+          <DialogFooter class="pt-2">
+            <Button variant="ghost" @click="createOpen = false">
               Annuler
-            </UButton>
-            <UButton type="submit" color="neutral" :loading="createPending">
+            </Button>
+            <Button type="submit" :loading="createPending">
               Créer
-            </UButton>
-          </div>
-        </UForm>
-      </template>
-    </UModal>
+            </Button>
+          </DialogFooter>
+        </Form>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { z } from 'zod'
+import { toast } from 'vue-sonner'
 import { addHours, format } from 'date-fns'
 import { Role } from '~/shared/utils/enums'
 import {
@@ -245,7 +254,6 @@ import { spacePrefixOf } from '~/shared/utils/auth-redirect'
 const route = useRoute()
 const space = computed<string>(() => spacePrefixOf(route.path) ?? '/alternant')
 
-const toast = useToast()
 const { user } = useUserSession()
 const isTutor = computed(() => user.value?.role === Role.Tutor)
 // Détermine le préfixe du titre des pointages dans le calendrier (voir
@@ -298,7 +306,7 @@ const learnerItems = computed(() =>
   }))
 )
 // « Aucun » en tête : l'alternant est optionnel à la création d'un événement.
-// Valeur sentinelle non vide : Reka (USelect) rejette les items à valeur ''.
+// Valeur sentinelle non vide : Reka (Select) rejette les items à valeur ''.
 const NO_STUDENT = 'none'
 const learnerSelectItems = computed(() => [
   { label: 'Aucun', value: NO_STUDENT },
@@ -364,13 +372,10 @@ async function onEventMove(event: CalendarDisplayEvent, start: Date, end: Date):
     calendarEvents.value = (calendarEvents.value ?? []).map((e) =>
       e.id === event.id ? { ...e, startTime, endTime } : e
     )
-    toast.add({ title: 'Événement déplacé', color: 'success' })
+    toast.success('Événement déplacé')
     return true
   } catch (err: unknown) {
-    toast.add({
-      title: readErrorMessage(err) ?? 'Impossible de déplacer l\'événement.',
-      color: 'error'
-    })
+    toast.error(readErrorMessage(err) ?? 'Impossible de déplacer l\'événement.')
     await refreshEvents()
     return false
   }
@@ -472,7 +477,7 @@ async function onNoteSubmit() {
       method: 'POST',
       body
     })
-    toast.add({ title: 'Note enregistrée', color: 'success' })
+    toast.success('Note enregistrée')
     noteModalOpen.value = false
     await Promise.all([refreshNotes(), refreshEvents()])
   } catch (err: unknown) {
@@ -489,7 +494,7 @@ async function confirmDelete() {
   try {
     await $fetch(`/api/calendar-events/${selectedEvent.value.id}`, { method: 'DELETE' })
     noteModalOpen.value = false
-    toast.add({ title: 'Événement supprimé', color: 'success' })
+    toast.success('Événement supprimé')
     await refreshEvents()
   } catch (err: unknown) {
     noteError.value = readErrorMessage(err) ?? 'Impossible de supprimer.'
@@ -591,7 +596,7 @@ async function onCreateSubmit() {
       }
     })
     createOpen.value = false
-    toast.add({ title: 'Événement créé', color: 'success' })
+    toast.success('Événement créé')
     await refreshEvents()
     // L'événement peut tomber hors de la période affichée : on s'y déplace.
     goTo(new Date(createdOn))

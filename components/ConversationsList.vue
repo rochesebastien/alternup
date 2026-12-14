@@ -88,14 +88,9 @@ function truncate(text: string, max = 80): string {
             </p>
           </div>
           <div class="flex shrink-0 flex-col items-end gap-1">
-            <UBadge
-              v-if="conv.unread > 0"
-              color="info"
-              variant="subtle"
-              class="font-normal"
-            >
+            <Badge v-if="conv.unread > 0" variant="info">
               {{ conv.unread }}
-            </UBadge>
+            </Badge>
             <span
               v-if="conv.lastMessage"
               class="text-xs text-[var(--ui-text-dimmed)]"

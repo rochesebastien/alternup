@@ -102,4 +102,14 @@ export default [
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
+
+  // components/ui/ : sources shadcn-vue copiées par la CLI. On garde leur forme
+  // d'origine (props `class` sans valeur par défaut) pour que les mises à jour
+  // du registre restent comparables.
+  {
+    files: ['components/ui/**/*.vue'],
+    rules: {
+      'vue/require-default-prop': 'off',
+    },
+  },
 ]

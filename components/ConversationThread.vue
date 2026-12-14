@@ -67,15 +67,10 @@ async function send(): Promise<void> {
 <template>
   <div class="w-full px-6 py-10 space-y-6">
     <div class="space-y-3">
-      <UButton
-        variant="link"
-        color="neutral"
-        icon="i-lucide-arrow-left"
-        :to="`${space}/messages`"
-        class="px-0"
-      >
+      <Button variant="link" :to="`${space}/messages`">
+        <Icon name="i-lucide-arrow-left" />
         Retour
-      </UButton>
+      </Button>
 
       <PageHeader
         v-if="data"
@@ -114,20 +109,15 @@ async function send(): Promise<void> {
     </div>
 
     <div class="flex items-end gap-2">
-      <UTextarea
+      <Textarea
         v-model="draft"
         :rows="2"
         placeholder="Votre message…"
-        class="w-full"
       />
-      <UButton
-        color="neutral"
-        icon="i-lucide-send"
-        :loading="pending"
-        @click="send"
-      >
+      <Button :loading="pending" @click="send">
+        <Icon name="i-lucide-send" />
         Envoyer
-      </UButton>
+      </Button>
     </div>
   </div>
 </template>

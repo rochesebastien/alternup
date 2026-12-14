@@ -1,26 +1,20 @@
 <template>
   <div class="w-full px-6 py-10 space-y-6">
-    <UButton
-      variant="link"
-      color="neutral"
-      icon="i-lucide-arrow-left"
-      to="/tuteur/alternants"
-      class="-ml-2 px-2 text-[var(--ui-text-muted)]"
-    >
+    <Button variant="link" to="/tuteur/alternants">
+      <Icon name="i-lucide-arrow-left" />
       Retour à la liste
-    </UButton>
+    </Button>
 
     <div v-if="status === 'pending'" class="flex justify-center py-12">
-      <UIcon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
+      <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
     </div>
 
-    <UAlert
-      v-else-if="error"
-      color="error"
-      variant="soft"
-      :title="error.statusMessage ?? 'Fiche introuvable'"
-      description="Cette personne n'existe pas ou n'est pas sous votre responsabilité."
-    />
+    <Alert v-else-if="error" variant="destructive">
+      <AlertTitle class="line-clamp-none">{{ error.statusMessage ?? 'Fiche introuvable' }}</AlertTitle>
+      <AlertDescription>
+        Cette personne n'existe pas ou n'est pas sous votre responsabilité.
+      </AlertDescription>
+    </Alert>
 
     <template v-else-if="overview">
       <PageHeader
@@ -29,18 +23,14 @@
       >
         <template #actions>
           <div class="flex items-center gap-2">
-            <UBadge color="neutral" variant="subtle" class="font-normal">
+            <Badge>
               {{ overview.student.role }}
-            </UBadge>
+            </Badge>
             <RiskBadge :level="overview.risk.level" :score="overview.risk.score" />
-            <UButton
-              color="neutral"
-              variant="outline"
-              icon="i-lucide-book-open"
-              :to="`/tuteur/alternants/${overview.student.id}/livret`"
-            >
+            <Button variant="outline" :to="`/tuteur/alternants/${overview.student.id}/livret`">
+              <Icon name="i-lucide-book-open" />
               Livret
-            </UButton>
+            </Button>
           </div>
         </template>
       </PageHeader>
@@ -55,12 +45,12 @@
         class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5"
       >
         <div class="flex items-center gap-2">
-          <UIcon name="i-lucide-route" class="size-4 text-[var(--ui-text-muted)]" />
+          <Icon name="i-lucide-route" class="size-4 text-[var(--ui-text-muted)]" />
           <h2 class="text-sm font-semibold text-[var(--ui-text)]">Parcours</h2>
         </div>
         <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-4">
           <div v-for="row in overview.parcours" :key="row.label">
-            <dt class="text-xs uppercase tracking-wide text-[var(--ui-text-dimmed)]">{{ row.label }}</dt>
+            <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">{{ row.label }}</dt>
             <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ row.value }}</dd>
           </div>
         </dl>
@@ -71,7 +61,7 @@
         class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5"
       >
         <div class="flex items-center gap-2">
-          <UIcon
+          <Icon
             name="i-lucide-triangle-alert"
             class="size-4"
             :class="overview.risk.level === 'alerte' ? 'text-[var(--ui-error)]' : 'text-[var(--ui-warning)]'"
@@ -156,7 +146,7 @@
                 :key="item.id"
                 class="flex gap-3"
               >
-                <UIcon
+                <Icon
                   :name="overviewUpcomingMeta(item.type).icon"
                   class="size-4 mt-0.5 shrink-0 text-[var(--ui-text-dimmed)]"
                 />
@@ -188,18 +178,16 @@
             </h2>
 
             <div class="mt-4 flex flex-col gap-1">
-              <UButton
+              <Button
                 v-for="shortcut in shortcuts"
                 :key="shortcut.to"
                 :to="shortcut.to"
-                :icon="shortcut.icon"
-                color="neutral"
                 variant="ghost"
-                class="justify-start"
-                block
+                class="w-full justify-start"
               >
+                <Icon :name="shortcut.icon" />
                 {{ shortcut.label }}
-              </UButton>
+              </Button>
             </div>
           </section>
         </div>

@@ -46,18 +46,14 @@ const visible = computed<boolean>(() => isTutor.value && learners.value.length >
 </script>
 
 <template>
-  <USelectMenu
+  <SearchSelect
     v-if="visible"
     v-model="selected"
-    value-key="value"
     :items="items"
-    color="neutral"
-    variant="outline"
     size="sm"
-    :search-input="{ placeholder: 'Rechercher un apprenant…' }"
+    search-placeholder="Rechercher un apprenant…"
     :aria-label="focus ? `Apprenant suivi : ${focus.firstName} ${focus.lastName}` : 'Choisir un apprenant à suivre'"
     :class="props.block ? 'w-full' : 'w-44 xl:w-52'"
-    :ui="{ base: 'rounded-md' }"
   >
     <template #leading>
       <span
@@ -67,7 +63,7 @@ const visible = computed<boolean>(() => isTutor.value && learners.value.length >
       >
         {{ initials }}
       </span>
-      <UIcon v-else name="i-lucide-users" class="size-4 text-[var(--ui-text-dimmed)]" />
+      <Icon v-else name="i-lucide-users" class="size-4 text-[var(--ui-text-dimmed)]" />
     </template>
-  </USelectMenu>
+  </SearchSelect>
 </template>

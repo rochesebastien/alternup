@@ -183,7 +183,7 @@ function fullName(person: Person): string {
               :key="index"
               class="flex gap-2 text-sm text-[var(--ui-text-muted)]"
             >
-              <UIcon
+              <Icon
                 name="i-lucide-dot"
                 class="mt-0.5 shrink-0 size-4"
               />

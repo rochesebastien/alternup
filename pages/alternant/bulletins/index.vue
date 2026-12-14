@@ -30,13 +30,10 @@ const { data: cards, error: cardsError } = await useFetch<ReportCardItem[]>(
       subtitle="Vos bulletins d'évaluation publiés."
     />
 
-    <UAlert
-      v-if="cardsError"
-      color="error"
-      variant="soft"
-      title="Erreur de chargement"
-      :description="cardsError.message"
-    />
+    <Alert v-if="cardsError" variant="destructive">
+      <AlertTitle>Erreur de chargement</AlertTitle>
+      <AlertDescription>{{ cardsError.message }}</AlertDescription>
+    </Alert>
 
     <div
       v-if="cards.length === 0"
@@ -58,14 +55,13 @@ const { data: cards, error: cardsError } = await useFetch<ReportCardItem[]>(
         />
 
         <div class="flex justify-end">
-          <UButton
-            color="neutral"
+          <Button
             variant="outline"
-            icon="i-lucide-pen-line"
             :to="`/alternant/bulletins/carte/${card.id}`"
           >
+            <Icon name="i-lucide-pen-line" />
             Consulter et signer
-          </UButton>
+          </Button>
         </div>
       </div>
     </div>

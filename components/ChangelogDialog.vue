@@ -1,18 +1,35 @@
 <template>
-  <UTooltip text="Nouveautés">
-    <UButton
-      icon="i-lucide-megaphone"
-      color="neutral"
-      variant="ghost"
-      size="sm"
-      class="rounded-full text-[var(--ui-text-muted)] hover:text-[var(--ui-text)]"
-      aria-label="Nouveautés de l'application"
-      @click="open = true"
-    />
-  </UTooltip>
+  <!-- Déclencheur : bouton à libellé dans l'en-tête des espaces connectés
+       (`labelled`), bouton-icône ailleurs. -->
+  <Button
+    v-if="labelled"
+    variant="secondary"
+    size="sm"
+    @click="open = true"
+  >
+    <Icon name="i-lucide-megaphone" />
+    Nouveautés
+  </Button>
+  <Tooltip v-else>
+    <TooltipTrigger as-child>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        class="text-muted-foreground"
+        aria-label="Nouveautés de l'application"
+        @click="open = true"
+      >
+        <Icon name="i-lucide-megaphone" />
+      </Button>
+    </TooltipTrigger>
+    <TooltipContent>Nouveautés</TooltipContent>
+  </Tooltip>
 
-  <UModal v-model:open="open" title="Nouveautés">
-    <template #body>
+  <Dialog v-model:open="open">
+    <DialogContent :aria-describedby="undefined">
+      <DialogHeader>
+        <DialogTitle>Nouveautés</DialogTitle>
+      </DialogHeader>
       <div class="space-y-6">
         <section v-for="entry in CHANGELOG" :key="entry.date">
           <div class="flex items-baseline justify-between gap-4">
@@ -30,18 +47,20 @@
               :key="item"
               class="flex gap-2 text-sm text-[var(--ui-text-muted)]"
             >
-              <UIcon name="i-lucide-check" class="size-4 shrink-0 mt-0.5 text-[var(--ui-text-dimmed)]" />
+              <Icon name="i-lucide-check" class="size-4 shrink-0 mt-0.5 text-[var(--ui-text-dimmed)]" />
               <span>{{ item }}</span>
             </li>
           </ul>
         </section>
       </div>
-    </template>
-  </UModal>
+    </DialogContent>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
 import { CHANGELOG } from '~/shared/utils/changelog'
+
+withDefaults(defineProps<{ labelled?: boolean }>(), { labelled: false })
 
 const open = ref(false)
 

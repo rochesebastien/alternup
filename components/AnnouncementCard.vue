@@ -31,23 +31,18 @@ const authorName = computed<string | null>(() =>
       <div class="min-w-0 space-y-1">
         <div
           v-if="pinned"
-          class="flex items-center gap-1 text-xs font-medium text-[var(--ui-text-dimmed)] uppercase tracking-wide"
+          class="flex items-center gap-1 text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]"
         >
-          <UIcon name="i-lucide-pin" class="size-3.5" />
+          <Icon name="i-lucide-pin" class="size-3.5" />
           <span>Épinglé</span>
         </div>
         <h3 class="text-base font-semibold text-[var(--ui-text)]">
           {{ title }}
         </h3>
       </div>
-      <UBadge
-        v-if="unread"
-        color="info"
-        variant="subtle"
-        class="font-normal shrink-0"
-      >
+      <Badge v-if="unread" variant="info">
         Nouveau
-      </UBadge>
+      </Badge>
     </div>
 
     <p class="mt-3 whitespace-pre-line text-sm text-[var(--ui-text-toned)]">

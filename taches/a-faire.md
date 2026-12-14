@@ -1597,3 +1597,246 @@ production l'heure affichée au premier rendu est fausse de 1 à 2 h. Pré-exist
 - [x] **Correctif au passage** : la page /notifications fixait le compteur de la cloche au
       rendu serveur, après le rendu de la nav → écart d'hydratation du badge ; compteur
       désormais synchronisé au montage.
+
+---
+
+## 2026-12-04 — Refonte visuelle « pixel » (style du portfolio, couleurs Alternup)
+
+> Demande : appliquer à Alternup le style du portfolio (grille fine, pixel, « Mistral ×
+> Firecrawl »), avec ses polices, en gardant les couleurs Alternup. Référence : `docs/design.md`.
+
+- [x] **Socle** : polices du portfolio copiées dans `public/fonts/` (Stack Sans Text / Headline /
+      Notch, Geist Pixel Circle, Geist Mono) et préchargées ; Mona Sans et `@fontsource-variable`
+      retirés. `--ui-radius: 0` (tout carré), classes de grille `.gsec` / `.gcol` + croix,
+      `px-label`, `.px-mark`, `.px-chip`, `.px-row`, `.px-cells`, icônes pixel `public/icons/`.
+- [x] **Thème Nuxt UI** : boutons à rayon 8/10 px et relief interne, badges et en-têtes de
+      tableau en police pixel capitales, cartes sans ombre.
+- [x] **Coquille** : nav en cellules de 64 px (`AppNavLink` + `NavPixelFill`, arc de pixels porté
+      du portfolio dans `shared/utils/nav-cells.ts`), page courante remplie de jaune, colonne
+      bordée sur toute la hauteur, pied de page en libellé pixel, menu mobile par paliers.
+- [x] **Pages applicatives** : `PageHeader` et `StatCard` refaits, 60 libellés capitales passés en
+      police pixel, tous les `rounded-full` retirés (sauf l'indicateur radio du questionnaire).
+- [x] **Pages publiques** : landing et Fonctionnalités refondues sur la grille (sous-agents),
+      authentification, onboarding, 403 et page d'erreur alignés.
+- [x] **Vérification** : eslint, `vue-tsc`, 493 tests, `nuxt build` (aucun `index-browser` Prisma
+      dans le bundle client) ; rendu contrôlé dans Chromium sur le build de production, clair,
+      sombre et 390 px, espaces tuteur et alternant avec deux apprenants créés par l'API réelle.
+
+### Revue
+
+- **Écart assumé avec le portfolio** : son orange sert de couleur de texte ; le jaune est
+  illisible sur fond clair, donc les mots accentués sont encadrés (`.px-mark`) et jamais jaunes.
+- **Pastilles déplaçables du hero supprimées** (et leur GSAP Draggable) : incompatibles avec une
+  grille à angle droit ; remplacées par un bandeau de cellules de modules.
+- **Correctif au passage** : l'icône lune/soleil était choisie en JS et différait à
+  l'hydratation quand le système est en sombre ; les deux sont rendues et permutées en CSS.
+- **Reste ouvert** : croix de grille jaunes peu contrastées en clair (`--px-cross` à passer sur
+  `--ui-text` si on les veut franches) ; émojis des maquettes de `features.vue` à remplacer par
+  des icônes ; Geist Pixel Circle est la version reconstruite du portfolio, à remplacer par le
+  fichier officiel le jour où il l'est là-bas.
+
+### Révision du même jour — hybride portfolio × herdr.dev
+
+Retour utilisateur : les éléments ronds rendus carrés (dock, avatars, boutons) sont laids, les
+boutons-icônes de la nav n'ont pas besoin de traits, et le bon rendu est un hybride des
+références (portfolio + herdr.dev). Les trois premières cases ci-dessus sont révisées ainsi :
+
+- [x] `--ui-radius: 0.3125rem` (cartes 10 px, champs et badges 7,5 px) au lieu de 0.
+- [x] Boutons en pilule plats (relief `.btn-relief` supprimé) ; `rounded-full` rétablis sur le
+      dock, les avatars, compteurs, points, barres de progression, chips du calendrier.
+- [x] Outils de droite de la nav : boutons ronds sans trait (`.nav-tools` supprimé) ;
+      « Créer un compte » redevient un bouton.
+- [x] Titres en deux tons (`.h-mute`) sur la landing et Fonctionnalités ; maquettes et fiche
+      du hero arrondies.
+- [x] Leçon consignée dans `taches/lecons.md`, `docs/design.md` et `AGENTS.md` réécrits.
+
+---
+
+## 2026-12-10 — Migration des composants : Nuxt UI → shadcn-vue
+
+> Branche : `claude/onboarding-system-ulxrt6`. Demande : changer toute la pile de composants
+> d'interface pour shadcn-vue. Les deux bibliothèques reposent sur Reka UI et Tailwind 4 :
+> elles cohabitent le temps de la migration, Nuxt UI n'est retiré qu'à la fin.
+
+Décisions prises en amont :
+
+- Les composants shadcn vivent dans `components/ui/` (sources du dépôt, importés sans
+  préfixe par `shadcn-nuxt`) et sont **stylés à la charte** (`docs/design.md`) : boutons en
+  pilule, badges en police pixel, alertes teintées, champs plats.
+- Les jetons `--ui-*` et les classes sémantiques de l'app (`text-muted`, `bg-elevated`…)
+  **restent** : le vocabulaire shadcn (`background`, `muted-foreground`, `border`…) est
+  branché dessus dans `main.css`. L'échelle de l'app (dimmed / muted / toned / highlighted)
+  est plus fine que celle de shadcn ; la renommer aurait changé le rendu sans rien apporter.
+- Formulaires : `Form` / `FormField` maison au-dessus des primitives `Field*` de shadcn,
+  validés par les schémas Zod existants. Pas de VeeValidate : aucune dépendance de plus
+  pour refaire ce que `safeParse` fait déjà.
+- Toasts : `vue-sonner`. Icônes : `<Icon>` de `@nuxt/icon` (collection lucide locale) dans
+  l'app, `@lucide/vue` dans les sources shadcn.
+
+Plan :
+
+- [x] Inventaire des usages Nuxt UI (482 occurrences, 51 fichiers, 23 composants)
+- [x] Installation : `components.json`, `shadcn-nuxt`, 24 composants du registre, `lib/utils.ts`
+- [x] Socle : jetons shadcn dans `main.css`, composants adaptés à la charte, `Form` /
+      `FormField`, `SearchSelect`, `TooltipProvider` + `Toaster` dans `app.vue`
+- [x] Pilote vérifié dans le navigateur : connexion (erreurs Zod, erreur serveur), barre de
+      navigation (menu du compte, infobulles), nouveautés (modale), cloche (popover),
+      sélecteur d'apprenant (liste avec recherche), thèmes clair et sombre
+- [x] Migration par lots (un agent par lot de fichiers disjoints, guide commun)
+- [x] Retrait de Nuxt UI : module, `app.config.ts`, `UApp`, jetons repris dans `main.css`
+- [x] Séquence CI complète + contrôle `index-browser` + captures clair / sombre / mobile
+- [x] Mise à jour de `docs/design.md`, `AGENTS.md`, `README.md`
+
+### Revue
+
+Fait : les 51 fichiers sont migrés (plus aucun `<U…>`, `useToast`, `defineShortcuts` ni
+import `@nuxt/ui`), Nuxt UI et `@nuxt/fonts` sont désinstallés, `app.config.ts` supprimé.
+`main.css` porte seul les jetons (`--ui-*` conservés, vocabulaire shadcn branché dessus).
+
+Contrôles passés sur l'état final : `prisma generate`, `nuxt prepare`, `vue-tsc --noEmit`
+(0 erreur), `eslint .` (rien), `npm test` (493 tests), `nuxt build`, et
+`grep index-browser .output/public/_nuxt/` vide. Sur le **build de production** : balayage
+de toutes les pages (tuteur 14, apprenant 15, publiques 6, onboarding) en clair et en
+sombre, sans erreur ni avertissement console ; scénarios d'interaction tuteur et apprenant
+(modales avec erreurs Zod, fermeture à la croix au premier clic, création de projet + toast,
+onglets, calendrier, popover de période, liste de villes avec recherche) ; balayage à
+390 px sans débordement horizontal.
+
+Corrigé en cours de route :
+
+- validation au `blur` retirée de `Form` : le message d'erreur apparaissait au `mousedown`,
+  décalait la mise en page et faisait rater le clic sur la croix ou le bouton d'envoi ;
+- `ComboboxInput` préremplie par la valeur sélectionnée (`:display-value="() => ''"`) ;
+- bouton `sm` en `text-xs` (le « Voir l'offre » du tableau débordait) ;
+- texte des badges / alertes `warning` en `yellow-800` en clair (le jaune n'est pas une
+  couleur de texte) ;
+- `/tuteur/alternants` à 390 px : barre d'actions et pied de carte passent à la ligne.
+
+Limites, à dire franchement :
+
+- 7 des 8 agents de lot ont été coupés par la limite d'usage avant de rendre leur compte
+  rendu. Leur code était complet (typecheck vert après 5 erreurs corrigées dans
+  `OffresBoard.vue`), mais leur vérification par lot n'a pas été rapportée ; elle est
+  remplacée par les balayages ci-dessus, moins profonds.
+- Non rejoués à la main : inscription et questionnaire d'onboarding jusqu'au bout, glisser-
+  déposer du calendrier, signature de documents, envoi de messages, menu mobile après le
+  pilote.
+- Écarts connus avec Nuxt UI : `Select` n'a pas de prop `loading` (spinner local dans
+  `competences`), boutons corbeille à 32 px au lieu de 24, le décalage anti-saut de
+  défilement des toasts n'est pas repris par Sonner.
+- `/alternant/offres` : avec cinq filtres, la case « Inclure les offres expirées » passe
+  encore à la ligne.
+
+## 2026-12-10 — Barre latérale pour les espaces connectés
+
+> Demande : « une fois connecté, une barre latérale gauche pour la liste des liens plutôt
+> que la barre en haut ».
+
+- [x] Composant `sidebar` de shadcn-vue (+ `sheet`, `skeleton`) ; existants non écrasés
+- [x] `SidebarProvider` : mode mobile seulement après montage (pas de divergence
+      d'hydratation), libellés en français ; état replié lu par `useCookie` au rendu serveur
+- [x] `useSpaceNav()` (liens par rôle, Suivi compris) et `useAccountMenu()` (partagé avec
+      la barre publique) ; `AppSidebar` + `AppSidebarShell` ; layouts tuteur, alternant et
+      default (connecté) branchés dessus
+- [x] Dock apprenant supprimé : ses sept liens et le sélecteur d'apprenant sont dans la
+      barre (`LearnerDock.vue`, `.dock-elevation`, `.scroll-lock-shift` retirés)
+- [x] Jetons `--sidebar-*` dans `main.css`, boutons de menu en pilule, page courante en jaune
+- [x] Docs : `docs/design.md`, `AGENTS.md`
+
+### Revue
+
+Vérifié sur le build de production, sans erreur console : tuteur en clair et en sombre
+(1440 px), barre repliée (infobulles, état conservé après rechargement), menu du compte,
+panneau de notifications ouvert à droite, apprenant (missions, `/account`), mobile
+(barre compacte, tiroir, fermeture à la navigation). Typecheck, lint, tests et build verts.
+
+## 2026-12-10 — Titre de page dans un bandeau
+
+> Demande : enlever le trait sous le titre et poser le titre dans un bandeau qui prolonge
+> le trait de l'en-tête de la barre latérale.
+
+- [x] `AppSidebarShell` : bandeau de 64 px en haut de la colonne, trait bas aligné sur
+      celui sous le logo, croix aux intersections
+- [x] `PageHeader` : titre positionné dans le bandeau (par rapport à `.gcol`), sans trait ;
+      sous-titre et actions dans le flux ; titre remis dans le flux à l'impression
+- [x] Correctif : la place réservée à la barre latérale restait à l'impression
+- [x] `PageHeader` slot `band` : fil d'Ariane de la page détail d'une offre dans le bandeau
+
+### Revue
+
+Mesuré sur le build de production : le H1 occupe le bandeau (haut 0, 64 px) sur les 14
+pages tuteur, 6 pages apprenant (sombre), 4 pages de détail (projet, rapport, fiche,
+livret) et sur mobile (sous la barre compacte), sans débordement ni erreur console.
+Impression du livret vérifiée (titre dans le flux, plus de marge gauche). Détail d'une
+offre : le fil d'Ariane occupe le bandeau (slot `band`), le titre complet reste le H1
+dessous, trop long pour être tronqué.
+
+## 2026-12-10 — Sélecteur d'apprenant en haut à droite
+
+- [x] `AppSidebarShell` : sélecteur dans le bandeau, à droite (desktop) ; le titre lui
+      laisse la place (`--band-end`, 15rem pour un tuteur)
+- [x] `AppSidebar` : le sélecteur n'y reste que sous `md` (tiroir mobile)
+
+### Revue
+
+Build de production, 1440 et 900 px : un seul sélecteur visible, en haut à droite ; choisir
+Léa Martin puis ouvrir Rapports garde le filtre (« Apprenant suivi : Léa Martin »). Mobile :
+absent de la barre compacte, présent dans le tiroir. Aucune erreur console.
+
+## 2026-12-12 — Barre latérale et en-tête façon Firecrawl, sélecteur en pastille
+
+> Demande : disposition de la barre latérale et de l'en-tête « comme sur la capture »
+> (tableau de bord Firecrawl) ; le sélecteur d'apprenant à la place du bouton de chat, en
+> bas à droite, avec le design rond d'avant.
+
+- [x] `AppSidebar` : logo + repli en tête, liens `rounded-lg`, page courante en teinte
+      jaune légère, carte « Onboarding à terminer », compte avec e-mail en pied
+- [x] En-tête : « Nouveautés », cloche et thème à droite du titre
+- [x] `LearnerDock` (nouveau) : pastille ronde jaune en bas à droite (tuteur, desktop),
+      panneau avec recherche ; `.dock-elevation` et `.scroll-lock-shift` rétablis
+- [x] Boutons-icônes laissés sans bordure (correction du 2026-12-04), contrairement à la capture
+
+### Revue
+
+Build de production, sans erreur console : tuteur en clair et sombre (1440 px), pastille
+ouverte, recherche « lea » puis choix de Léa Martin (libellé « Apprenant suivi : Léa
+Martin »), retour à « Tous les apprenants », dialogue Nouveautés, barre repliée. Apprenant :
+pas de pastille. Mobile : pas de pastille, sélecteur et outils dans le tiroir. Carte
+d'onboarding vérifiée en passant Léa en « reporté » le temps de la capture (état restauré
+ensuite), « Reprendre » mène à `/onboarding`.
+
+
+## 2026-12-12 Espaces connectés sans pied de page
+
+- [x] `AppSidebarShell` : pied de page (© et version) retiré ; il reste sur les pages publiques (`AppShell`)
+- [x] `docs/design.md` : section « Pied de page » mise à jour
+
+### Revue
+
+vue-tsc, ESLint et build verts, aucun `index-browser` dans le bundle. Plus de `footer` sur
+`/tuteur/alternants` et `/tuteur/calendar` (desktop et mobile), pas de débordement
+horizontal ; la page d'accueil publique garde le sien.
+
+## 2026-12-12 Boutons rectangulaires à petit rayon
+
+- [x] `Button` : `rounded-full` → `rounded-md` (7,5 px), marges latérales resserrées
+- [x] `Tabs` et bouton de fermeture des dialogues accordés
+- [x] En-tête : « Nouveautés », cloche et thème en aplat gris (`secondary`), comme la capture Firecrawl
+- [x] `docs/design.md` et `AGENTS.md` : la pilule n'est plus la règle des boutons
+
+### Revue
+
+vue-tsc, ESLint et build verts, aucun `index-browser`. Rayon calculé de 7,5 px sur les
+boutons de `/tuteur/alternants`, en clair et en sombre, sans erreur console. Restent ronds :
+avatars, pastilles, compteurs et le sélecteur d'apprenant en bas à droite.
+
+## 2026-12-14 Badges en vraies pastilles
+
+- [x] `Badge` : aplat plein à texte blanc (gris, vert, orange, rouge, bleu ; jaune à texte noir), `rounded-full`, Stack Sans Text, plus de capitales ni de police pixel
+- [x] `docs/design.md` et `taches/lecons.md` à jour
+
+### Revue
+
+vue-tsc et build verts, aucun `index-browser`. Police calculée « Stack Sans Text », texte
+blanc, sur `/tuteur/alternants`, `/tuteur/rapports`, `/tuteur/offres`, en clair et en
+sombre, sans erreur console.

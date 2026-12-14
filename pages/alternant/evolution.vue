@@ -4,19 +4,18 @@
       v-if="status === 'pending'"
       class="flex justify-center py-12"
     >
-      <UIcon
+      <Icon
         name="i-lucide-loader-2"
         class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]"
       />
     </div>
 
-    <UAlert
-      v-else-if="error"
-      color="error"
-      variant="soft"
-      :title="error.statusMessage ?? 'Chargement impossible'"
-      description="Votre synthèse d'évolution n'a pas pu être chargée. Réessayez plus tard."
-    />
+    <Alert v-else-if="error" variant="destructive">
+      <AlertTitle>{{ error.statusMessage ?? 'Chargement impossible' }}</AlertTitle>
+      <AlertDescription>
+        Votre synthèse d'évolution n'a pas pu être chargée. Réessayez plus tard.
+      </AlertDescription>
+    </Alert>
 
     <template v-else-if="overview">
       <PageHeader
@@ -103,7 +102,7 @@
                 :key="item.id"
                 class="flex gap-3"
               >
-                <UIcon
+                <Icon
                   :name="overviewUpcomingMeta(item.type).icon"
                   class="size-4 mt-0.5 shrink-0 text-[var(--ui-text-dimmed)]"
                 />
@@ -141,18 +140,16 @@
             </h2>
 
             <div class="mt-4 flex flex-col gap-1">
-              <UButton
+              <Button
                 v-for="shortcut in shortcuts"
                 :key="shortcut.to"
                 :to="shortcut.to"
-                :icon="shortcut.icon"
-                color="neutral"
                 variant="ghost"
-                class="justify-start"
-                block
+                class="w-full justify-start"
               >
+                <Icon :name="shortcut.icon" />
                 {{ shortcut.label }}
-              </UButton>
+              </Button>
             </div>
           </section>
         </div>

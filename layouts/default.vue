@@ -1,8 +1,14 @@
 <template>
-  <!-- Layout minimal des pages communes hors espace (/account, /notifications,
-       /forbidden) : nav sans liens de module — le dock et le menu du compte
-       suffisent pour revenir dans son espace. -->
-  <AppShell dock>
+  <!-- Pages communes hors espace (/account, /notifications, /forbidden) :
+       barre latérale de l'espace du rôle connecté, barre publique sinon. -->
+  <AppSidebarShell v-if="loggedIn">
+    <slot />
+  </AppSidebarShell>
+  <AppShell v-else>
     <slot />
   </AppShell>
 </template>
+
+<script setup lang="ts">
+const { loggedIn } = useUserSession()
+</script>
