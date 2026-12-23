@@ -2,12 +2,12 @@
   <!-- « Sans / Avec Alternup » : un interrupteur, deux scènes de câbles. Les deux
        panneaux sont superposés pour que la hauteur ne change pas. -->
   <section class="compare" :data-tab="tab">
-    <div class="grid items-center px-5">
+    <div data-reveal class="grid items-center px-5">
       <h2 class="title t-section" :class="{ off: tab !== 0 }">Le suivi est éparpillé entre trois outils</h2>
       <h2 class="title t-section text-white" :class="{ off: tab !== 1 }">Alternup relie tout votre suivi</h2>
     </div>
 
-    <div class="bar" role="tablist" aria-label="Comparer le suivi" @keydown.left.prevent="toggle" @keydown.right.prevent="toggle">
+    <div data-reveal class="bar" role="tablist" aria-label="Comparer le suivi" @keydown.left.prevent="toggle" @keydown.right.prevent="toggle">
       <span class="thumb" aria-hidden="true" />
       <button
         v-for="(label, i) in ['Sans Alternup', 'Avec Alternup']"
@@ -26,7 +26,7 @@
       </button>
     </div>
 
-    <div class="mt-3 grid md:mt-4">
+    <div data-reveal class="mt-3 grid md:mt-4">
       <div
         v-for="(scene, i) in scenes"
         :id="`compare-panel-${i}`"

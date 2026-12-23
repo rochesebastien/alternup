@@ -128,7 +128,15 @@ suit jusqu'à votre diplôme ». Un bouton annonce la page où il mène.
 ## Mouvement
 
 Transitions courtes (0,15 s) ou par paliers. Toute animation respecte
-`prefers-reduced-motion` (règle globale dans `main.css`, garde à prévoir côté GSAP).
+`prefers-reduced-motion` (règle globale dans `main.css`, `gsap.matchMedia` côté GSAP).
+
+L'accueil est animé par GSAP (`composables/useHomeMotion.ts`), à partir d'attributs posés
+dans le gabarit : `data-intro` (cascade au chargement), `data-trace` et `data-node` (traits
+de construction), `data-stairs` (cases qui montent), `data-drop` (pictogrammes qui tombent
+sur les marches, ordre et rebonds tirés au sort), `data-reveal` (apparition au défilement,
+`"wipe"` pour les panneaux). La classe `motion-wait` masque ces éléments dès le rendu
+serveur, avec un affichage de secours à 4 s. Les cellules et leurs traits restent en place :
+seul leur contenu apparaît.
 
 ## Composants d'interface (shadcn-vue)
 

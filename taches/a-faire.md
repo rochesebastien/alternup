@@ -1903,3 +1903,20 @@ jaunes d'ici là.
 - Changements de comportement : filtres d'offres à choix unique avec compteurs, « Rejetée »
   devient « Sans suite », sessions de cours repliées, longues listes tronquées avec
   « Afficher la suite ».
+
+## 2026-12-23 Animations de l'accueil
+
+> Demande : animations d'apparition avec GSAP, et les six pictogrammes des escaliers du hero
+> qui « tombent du ciel de façon irrégulière ».
+
+- [x] Hero : texte en cascade, « mieux » dévoilé, traits qui se dessinent, escaliers qui montent
+- [x] Pictogrammes : hauteur, ordre, inclinaison et rebonds tirés au sort à chaque visite
+- [x] Sections suivantes : apparition au défilement (`ScrollTrigger.batch`)
+- [x] Pas de flash au rendu serveur, animations réduites, sans JavaScript, script bloqué
+
+### Revue
+
+`composables/useHomeMotion.ts`, attributs `data-*` dans le gabarit, classe `motion-wait`.
+Vérifié sur le build de production : 1887 px clair, 390 px sombre, navigation interne depuis
+une page défilée, départ de la page pendant l'intro. Aucun élément ne reste masqué et aucun
+style résiduel.

@@ -727,6 +727,22 @@ html, body {
   }
 }
 
+/* Éléments animés de l'accueil, masqués du rendu serveur jusqu'à ce que GSAP prenne la main
+   (useHomeMotion retire la classe). Sans JavaScript ou en animations réduites, rien n'est
+   masqué ; si le script tarde plus de 4 s, tout s'affiche. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .motion-wait :is([data-intro], [data-trace], [data-node], [data-stairs], [data-drop], [data-reveal]) {
+    opacity: 0;
+    animation: motion-fallback 0.3s 4s forwards;
+  }
+}
+
+@keyframes motion-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
