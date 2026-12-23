@@ -180,8 +180,7 @@ Le `docker-compose.yml` du repo n'est **utilisé qu'en dev local** — ne pas l'
 
 ## Contribuer
 
-- `main` est la branche de release, `dev` la branche d'intégration : **toutes les PR ciblent `dev`**.
-- Les branches feature partent de `dev` et suivent le format `<numéro>-<slug>`.
+- `main` est la seule branche permanente : les branches feature en partent et y reviennent par PR.
 - Conventions de code et règles issues d'incidents passés : [`CLAUDE.md`](CLAUDE.md) et [`taches/lecons.md`](taches/lecons.md).
 
 ## License
