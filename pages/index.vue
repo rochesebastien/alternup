@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div ref="root" class="motion-wait">
     <!-- ============== HERO ============== -->
     <section class="relative min-h-[850px] overflow-hidden border-b sm:min-h-[760px] lg:min-h-[720px]">
       <!-- Traits de construction : la verticale prolonge le bord de la cellule du
@@ -7,26 +7,26 @@
            (144,5 + 370 = 514,5). Voir les largeurs fixes de SiteHeader. -->
       <div class="hidden lg:block" aria-hidden="true">
         <svg class="absolute inset-0 size-full" fill="none" stroke="var(--ui-border)">
-          <path d="M144.5 0v900M0 240.5h144.5" />
-          <circle cx="144.5" cy="-.5" r="370" />
+          <path data-trace d="M144.5 0v900M0 240.5h144.5" />
+          <circle data-trace cx="144.5" cy="-.5" r="370" />
         </svg>
-        <span class="px-node top-[238px] left-[142px]" />
-        <span class="px-node top-[367px] left-[142px]" />
+        <span data-node class="px-node top-[238px] left-[142px]" />
+        <span data-node class="px-node top-[367px] left-[142px]" />
       </div>
 
       <div class="relative flex flex-col items-center px-5 pt-16 text-center lg:px-10 lg:pt-26">
-        <p class="px-label flex items-center gap-2.5 !text-[var(--ui-text)]">
+        <p data-intro class="px-label flex items-center gap-2.5 !text-[var(--ui-text)]">
           <span class="px-bullet" aria-hidden="true" />
           Créé par un alternant pour les alternants
         </p>
-        <h1 class="t-hero mt-5 max-w-[340px] sm:max-w-[980px] lg:mt-7">
+        <h1 data-intro class="t-hero mt-5 max-w-[340px] sm:max-w-[980px] lg:mt-7">
           Le suivi d’alternance mérite <span class="px-mark">mieux</span> qu’un Excel.
         </h1>
-        <p class="mt-5 max-w-[560px] text-base text-pretty text-muted lg:mt-7 lg:text-lg">
+        <p data-intro class="mt-5 max-w-[560px] text-base text-pretty text-muted lg:mt-7 lg:text-lg">
           Alternup réunit les visites, les rapports, les notes et les messages entre un
           tuteur et son alternant.
         </p>
-        <div class="mt-6 flex flex-wrap justify-center gap-3 lg:mt-7">
+        <div data-intro class="mt-6 flex flex-wrap justify-center gap-3 lg:mt-7">
           <SiteButton :to="entry.to">{{ entry.label }}</SiteButton>
           <SiteButton to="/features" variant="secondary">Voir les fonctionnalités</SiteButton>
         </div>
@@ -58,7 +58,7 @@
     <!-- ============== FONCTIONNALITÉS ============== -->
     <section>
       <div class="border-b px-5 pt-14 pb-7 lg:px-10 lg:pt-26 lg:pb-10">
-        <h2 class="t-section">Votre dossier vous suit jusqu’à votre diplôme</h2>
+        <h2 data-reveal class="t-section">Votre dossier vous suit jusqu’à votre diplôme</h2>
       </div>
       <div class="xl:grid xl:grid-cols-[280px_minmax(0,1fr)]">
         <div class="hidden p-10 xl:block">
@@ -76,14 +76,14 @@
             class="flex scroll-mt-14 flex-col border-b lg:flex-row lg:even:flex-row-reverse"
           >
             <div class="flex flex-col items-start justify-between gap-5 px-5 py-7 lg:flex-[1_1_260px] lg:p-10">
-              <div>
+              <div data-reveal>
                 <h3 class="text-[26px] leading-[1.18] font-medium text-balance lg:text-[32px]">{{ item.title }}</h3>
                 <p class="mt-3 text-pretty text-muted">{{ item.text }}</p>
               </div>
-              <SiteButton :to="`/features#${item.target}`" variant="secondary">{{ item.link }}</SiteButton>
+              <SiteButton data-reveal :to="`/features#${item.target}`" variant="secondary">{{ item.link }}</SiteButton>
             </div>
             <div class="flex min-w-0 lg:flex-[2.1_1_420px] lg:p-10">
-              <SitePanel :seed="item.seed" :tone="item.tone" class="min-h-[300px] flex-1 lg:min-h-[380px]">
+              <SitePanel data-reveal="wipe" :seed="item.seed" :tone="item.tone" class="min-h-[300px] flex-1 lg:min-h-[380px]">
                 <SiteMock :name="item.mock" />
               </SitePanel>
             </div>
@@ -95,12 +95,12 @@
     <!-- ============== DEUX ESPACES ============== -->
     <section>
       <div class="flex flex-wrap items-end justify-between gap-5 border-b px-5 pt-14 pb-7 lg:px-10 lg:pt-26 lg:pb-10">
-        <h2 class="t-section">Chacun a son espace</h2>
-        <p class="max-w-[380px] text-pretty text-muted">Le tuteur et l’apprenant consultent le même dossier.</p>
+        <h2 data-reveal class="t-section">Chacun a son espace</h2>
+        <p data-reveal class="max-w-[380px] text-pretty text-muted">Le tuteur et l’apprenant consultent le même dossier.</p>
       </div>
       <div class="flex flex-col gap-5 border-b p-5 lg:gap-10 lg:p-10">
         <div v-for="space in spaces" :key="space.title">
-          <h3 class="mb-4 flex items-center gap-2.5 font-sans text-base font-medium tracking-normal">
+          <h3 data-reveal class="mb-4 flex items-center gap-2.5 font-sans text-base font-medium tracking-normal">
             <span class="px-bullet" aria-hidden="true" />
             {{ space.title }}
           </h3>
@@ -110,8 +110,8 @@
               :key="tile.title"
               class="relative flex min-h-[190px] flex-col justify-between gap-7 bg-muted p-5 first-tab lg:min-h-[250px] lg:p-7"
             >
-              <PixelIcon :name="tile.icon" :size="38" />
-              <div>
+              <PixelIcon data-reveal :name="tile.icon" :size="38" />
+              <div data-reveal>
                 <h4 class="font-display text-xl leading-[1.18] font-medium tracking-[-0.025em]">{{ tile.title }}</h4>
                 <p class="mt-2 text-[15px] text-pretty text-muted lg:min-h-[45px]">{{ tile.text }}</p>
               </div>
@@ -125,8 +125,8 @@
     <!-- Bandeau sombre dans les deux thèmes : ses couleurs sont fixes. -->
     <section class="offers on-ink">
       <div class="flex flex-wrap items-end justify-between gap-6 px-5 pt-14 pb-7 lg:px-10 lg:pt-18 lg:pb-10">
-        <h2 class="t-section max-w-[700px]">Trouvez votre prochaine alternance</h2>
-        <SiteButton :to="offersLink" variant="brand" class="focus-visible:ring-white focus-visible:ring-offset-[#161615]">
+        <h2 data-reveal class="t-section max-w-[700px]">Trouvez votre prochaine alternance</h2>
+        <SiteButton data-reveal :to="offersLink" variant="brand" class="focus-visible:ring-white focus-visible:ring-offset-[#161615]">
           Voir les offres
         </SiteButton>
       </div>
@@ -137,8 +137,8 @@
             :key="point.title"
             class="flex min-h-[200px] flex-col justify-between gap-8 border-t px-5 py-7 first:border-t-0 lg:min-h-[300px] lg:border-t-0 lg:border-l lg:p-10 lg:first:border-l-0"
           >
-            <PixelIcon :name="point.icon" :size="42" />
-            <div>
+            <PixelIcon data-reveal :name="point.icon" :size="42" />
+            <div data-reveal>
               <h3 class="text-2xl leading-[1.18] font-medium text-balance">{{ point.title }}</h3>
               <p class="mt-2.5 text-pretty text-muted lg:min-h-12">{{ point.text }}</p>
             </div>
@@ -160,6 +160,8 @@ definePageMeta({ auth: false })
 useHead({ title: 'Alternup, le suivi d’alternance et de stage' })
 
 const { entry, user } = useAccountEntry()
+
+useHomeMotion(useTemplateRef<HTMLElement>('root'))
 
 // Un visiteur passe par la connexion, puis arrive sur les offres.
 const offersLink = computed(() => (user.value?.role === Role.Tutor ? '/tuteur/offres' : '/alternant/offres'))

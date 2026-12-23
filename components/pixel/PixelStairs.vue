@@ -6,7 +6,7 @@
     class="relative"
     :style="{ width: `calc(var(--u) * ${steps.length})`, height: `calc(var(--u) * ${top})` }"
   >
-    <svg class="absolute inset-0 size-full" shape-rendering="crispEdges" :viewBox="`0 0 ${steps.length} ${top}`">
+    <svg data-stairs class="absolute inset-0 size-full" shape-rendering="crispEdges" :viewBox="`0 0 ${steps.length} ${top}`">
       <rect
         v-for="tile in tiles"
         :key="`${tile.x}-${tile.y}`"
@@ -17,17 +17,19 @@
         :fill="tile.fill"
       />
     </svg>
-    <PixelIcon
+    <!-- Le centrage est porté par l'enveloppe : le pictogramme reste libre de ses
+         transformations (chute de l'accueil, voir useHomeMotion). -->
+    <span
       v-for="item in icons"
       :key="item.name"
-      :name="item.name"
-      :size="`calc(var(--u) * ${RATIO[item.name] ?? 0.6})`"
       class="absolute -translate-x-1/2"
       :style="{
         left: `calc(var(--u) * ${item.step + 0.5})`,
         bottom: `calc(var(--u) * ${steps[item.step] ?? 0})`
       }"
-    />
+    >
+      <PixelIcon data-drop :name="item.name" :size="`calc(var(--u) * ${RATIO[item.name] ?? 0.6})`" />
+    </span>
   </div>
 </template>
 

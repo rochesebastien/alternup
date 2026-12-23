@@ -182,10 +182,9 @@ Ces règles viennent d'incidents réels — le détail et la cause racine sont d
 
 ## Workflow Git
 
-- **`main`** : branche de release. **Ne jamais y pousser ni ouvrir une PR directe** (sauf cas exceptionnel explicitement demandé par l'utilisateur).
-- **`dev`** : branche d'intégration. Toutes les PRs feature ciblent `dev`.
-- **`<numéro>-<slug>`** : branches feature, partent de `dev`, mergent vers `dev`.
-- Promotion `dev → main` : décidée par l'utilisateur au moment d'une release. Ne pas la déclencher de soi-même.
+- **`main`** : seule branche permanente. Ne jamais y pousser directement : tout passe par une PR.
+- **Branches feature** : partent de `main` et y reviennent par PR.
+- La fusion d'une PR est décidée par l'utilisateur. Ne pas la déclencher de soi-même.
 
 ## Commandes utiles
 
