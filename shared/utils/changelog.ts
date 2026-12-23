@@ -12,6 +12,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-23',
+    title: 'Nouveau site public',
+    items: [
+      'Nouvelles pages d\'accueil, de connexion et d\'inscription.',
+      'La page Fonctionnalités se filtre par profil.'
+    ]
+  },
+  {
     date: '2026-08-10',
     title: 'Calendrier plus flexible et nouvelle page de connexion',
     items: [

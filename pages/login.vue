@@ -1,59 +1,41 @@
 <template>
-  <AuthShell>
-    <div>
-      <div class="mb-8">
-        <h1 class="text-4xl font-medium tracking-[-0.035em] text-[var(--ui-text)]">Connexion</h1>
-        <p class="text-sm text-[var(--ui-text-muted)] mt-1.5">
-          Accédez à votre espace Alternup.
-        </p>
-      </div>
+  <AuthShell title="Connexion" subtitle="Accédez à votre espace Alternup.">
+    <Alert v-if="serverError" variant="destructive" class="mb-5">
+      <AlertTitle>{{ serverError }}</AlertTitle>
+    </Alert>
 
-      <Alert v-if="serverError" variant="destructive" class="mb-5">
-        <AlertTitle>{{ serverError }}</AlertTitle>
-      </Alert>
-
-      <Form
-        :state="state"
-        :schema="loginInputSchema"
-        class="space-y-4"
-        @submit="onSubmit"
-      >
-        <FormField label="Email" name="email" required>
-          <Input
-            v-model="state.email"
-            type="email"
-            placeholder="vous@exemple.com"
-            autocomplete="email"
-            size="lg"
-          />
-        </FormField>
-
-        <FormField label="Mot de passe" name="password" required>
-          <Input
-            v-model="state.password"
-            type="password"
-            autocomplete="current-password"
-            size="lg"
-          />
-        </FormField>
-
-        <Button
-          type="submit"
+    <Form
+      :state="state"
+      :schema="loginInputSchema"
+      class="space-y-5"
+      @submit="onSubmit"
+    >
+      <FormField label="Email" name="email" required>
+        <Input
+          v-model="state.email"
+          type="email"
+          placeholder="vous@exemple.com"
+          autocomplete="email"
           size="lg"
-          class="mt-2 w-full"
-          :loading="pending"
-        >
-          Se connecter
-        </Button>
-      </Form>
+        />
+      </FormField>
 
-      <p class="text-sm text-[var(--ui-text-muted)] mt-6">
-        Pas encore de compte ?
-        <NuxtLink to="/register" class="font-medium text-[var(--ui-text)] underline underline-offset-4 hover:no-underline">
-          S'inscrire
-        </NuxtLink>
-      </p>
-    </div>
+      <FormField label="Mot de passe" name="password" required>
+        <Input
+          v-model="state.password"
+          type="password"
+          autocomplete="current-password"
+          size="lg"
+        />
+      </FormField>
+
+      <SiteButton type="submit" class="mt-2 w-full" :loading="pending">Se connecter</SiteButton>
+    </Form>
+
+    <template #footer>
+      Pas encore de compte&nbsp;?
+      <NuxtLink to="/register" class="font-medium underline underline-offset-4 hover:no-underline">S’inscrire</NuxtLink>
+    </template>
   </AuthShell>
 </template>
 
@@ -63,6 +45,7 @@ import { loginInputSchema, type LoginInput } from '~/shared/utils/auth-credentia
 import { resolvePostLoginPath } from '~/shared/utils/auth-redirect'
 
 definePageMeta({ auth: false })
+useHead({ title: 'Connexion - Alternup' })
 
 const route = useRoute()
 const { fetch: refreshSession, user } = useUserSession()

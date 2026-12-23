@@ -58,9 +58,14 @@ Le rendu suit `docs/design.md`, hybride de trois références aux couleurs Alter
 **grille** du portfolio de l'auteur (traits 1 px avec croix, `.gsec > .gcol`, nav en
 cellules, libellés `px-label` / `font-pixel`, mot mis en avant en `.px-mark`) et les
 **formes douces** de herdr.dev (boutons rectangulaires plats à petit rayon, avatars / pastilles / points
-ronds, cartes à ~10 px de rayon, titres en deux tons `.h-mute`). Ne pas rendre carré un
+ronds, cartes à ~10 px de rayon). Ne pas rendre carré un
 élément rond, ni encadrer de traits un groupe de boutons-icônes. Le jaune de marque n'est
 **jamais une couleur de texte** (illisible sur fond clair) : aplat à texte noir ou trait.
+
+Le **site public** (accueil, fonctionnalités, connexion, inscription) a sa propre grammaire :
+section « Site public » de `docs/design.md` (cellules bord à bord, mosaïques et pictogrammes
+en pixels, règles de rédaction). Composants dans `components/site/` et `components/pixel/`,
+logique pure dans `shared/utils/` (`pixels.ts`, `cables.ts`, `site-features.ts`).
 
 Les composants d'interface sont ceux de **shadcn-vue** : leurs sources vivent dans
 `components/ui/` (importées sans préfixe : `<Button>`, `<Dialog>`, `<FormField>`…) et sont

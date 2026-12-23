@@ -1840,3 +1840,36 @@ avatars, pastilles, compteurs et le sélecteur d'apprenant en bas à droite.
 vue-tsc et build verts, aucun `index-browser`. Police calculée « Stack Sans Text », texte
 blanc, sur `/tuteur/alternants`, `/tuteur/rapports`, `/tuteur/offres`, en clair et en
 sombre, sans erreur console.
+
+## 2026-12-23 Refonte du site public
+
+> Demande : « Implémenter le site », d'après les maquettes validées (style de page de
+> mistral.ai, polices et couleurs Alternup). Périmètre : accueil, fonctionnalités, connexion,
+> inscription, navigation et pied de page publics. Les espaces connectés sont hors lot.
+
+- [x] `shared/utils/pixels.ts` (pictogrammes, mosaïques, vague) et `shared/utils/cables.ts`
+      (scènes et physique des câbles), purs et testés
+- [x] Composants `Pixel*` et `Site*` ; `AppShell` réécrit (nav de 56 px, menu mobile, pied de page)
+- [x] Accueil, avec l'interrupteur « Sans / Avec Alternup » et ses éléments à attraper
+- [x] Fonctionnalités : filtre par profil porté par l'URL, sommaire qui suit la lecture
+- [x] Connexion et inscription (`AuthShell`)
+- [x] Contrôle réel : clair, sombre, 390 / 768 / 1024 / 1440 / 1920 px, câbles, connexion, console
+- [x] `docs/design.md`, `AGENTS.md`, `taches/lecons.md`, séquence CI
+
+### Revue
+
+Écarts avec les maquettes, faute de page à montrer sans compte : « Voir l'appli » devient
+« Voir les fonctionnalités », et les boutons des quatre extraits mènent à la fonctionnalité
+correspondante (`/features#alertes`…). « Tuteurs » et « Apprenants » ouvrent la page
+Fonctionnalités filtrée. La page 404 suit le même style.
+
+eslint, vue-tsc, 527 tests et build verts, aucun `index-browser` dans le bundle. Sur le build
+de production : accueil, fonctionnalités, connexion et inscription à 390, 768, 1024, 1440 et
+1920 px (sombre à 390 et 1440), sans débordement ni erreur console. Câbles attrapés à la
+souris à 390, 768 et 1440 px : retour en place à moins de 0,1 px, arrêt au bord de l'écran.
+Interrupteur au clavier, animations réduites, menu mobile, filtre, sommaire, connexion juste
+et fausse, inscription : vérifiés.
+
+Reste à faire : essai des câbles sur un vrai téléphone (le doigt posé sur un élément
+l'attrape au lieu de faire défiler) ; refonte des espaces connectés, qui gardent les croix
+jaunes d'ici là.

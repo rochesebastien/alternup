@@ -53,11 +53,11 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      title: "Manage internships and apprenticeships - Alternup",
+      title: "Alternup, le suivi d'alternance et de stage",
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: "alternup centralise le suivi de tes alternants et stagiaires : visites, livrables, rapports, compétences." },
+        { name: 'description', content: "Alternup réunit les visites, les rapports, les notes et les messages entre un tuteur et son alternant." },
         { name: 'theme-color', content: '#F1DE02' }
       ],
       link: [

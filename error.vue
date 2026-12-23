@@ -1,85 +1,40 @@
 <template>
   <!-- Page d'erreur globale (404 et erreurs fatales) : rendue à la place de
-       app.vue, elle recompose un shell minimal (logo + footer) cohérent avec
+       app.vue, elle recompose un shell minimal (logo et message) cohérent avec
        AppShell sans en dépendre. -->
-  <TooltipProvider :delay-duration="200" :skip-delay-duration="300">
-    <div class="min-h-screen flex flex-col bg-[var(--ui-bg)]">
-      <header class="border-b border-[var(--ui-border)]">
-        <div class="gsec border-t-0">
-          <div class="gcol gcol--plain px-cross-b h-16 flex items-stretch">
-            <NuxtLink
-              :to="homePath"
-              class="flex items-center px-5 border-r border-[var(--ui-border)]"
-              aria-label="alternup, accueil"
-            >
-              <!-- Même permutation CSS light/dark que AppShell : le logo est visible
-                   dès le premier rendu, sans attendre l'hydratation. -->
-              <img
-                src="/images/logo_nav_light.png"
-                alt="alternup"
-                width="110"
-                height="24"
-                class="h-6 w-auto dark:hidden"
-              >
-              <img
-                src="/images/logo_nav_dark.png"
-                alt="alternup"
-                width="110"
-                height="24"
-                class="h-6 w-auto hidden dark:block"
-              >
-            </NuxtLink>
-          </div>
+  <div class="site flex min-h-screen flex-col bg-[var(--ui-bg)] text-[var(--ui-text)]">
+    <header class="border-b">
+      <div class="flex h-14">
+        <NuxtLink :to="homePath" class="nav-cell w-[145px] justify-center" aria-label="Alternup, accueil">
+          <SiteLogo class="h-[22px]" />
+        </NuxtLink>
+      </div>
+    </header>
+
+    <main class="relative flex grow flex-col overflow-hidden px-5 pt-16 pb-[260px] lg:px-10 lg:pt-26">
+      <div class="flex max-w-xl flex-col items-start gap-6">
+        <p class="px-label flex items-center gap-2.5 !text-[var(--ui-text)]">
+          <span class="px-bullet" aria-hidden="true" />
+          Erreur {{ code }}
+        </p>
+        <h1 class="t-page">{{ is404 ? 'Page introuvable' : 'Une erreur est survenue' }}</h1>
+        <p class="text-lg text-pretty text-muted">
+          {{ is404
+            ? 'Cette page n’existe pas ou a été déplacée.'
+            : 'Réessayez dans un instant.' }}
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <SiteButton @click="goHome">Retour à l’accueil</SiteButton>
+          <SiteButton variant="secondary" @click="goBack">Page précédente</SiteButton>
         </div>
-      </header>
-
-      <main class="flex-1 flex flex-col px-4">
-        <!-- Colonne de la grille sur fond quadrillé ; le code en très grand,
-             encadré de jaune : c'est lui le visuel de la page. -->
-        <div class="gcol gcol--plain px-cells flex-1 flex items-center px-[var(--px-pad)] py-16">
-          <div class="flex flex-col items-start gap-6 max-w-xl">
-            <p
-              aria-hidden="true"
-              class="px-mark select-none text-[clamp(6rem,20vw,11rem)] font-medium leading-[0.95] tracking-[-0.045em]"
-            >
-              {{ code }}
-            </p>
-
-            <h1 class="text-[clamp(28px,3.2vw,44px)] font-medium leading-[1.1] tracking-[-0.03em] text-[var(--ui-text)]">
-              {{ is404 ? 'Page introuvable' : 'Une erreur est survenue' }}
-            </h1>
-            <p class="text-[17px] text-[var(--ui-text-muted)]">
-              <template v-if="is404">
-                Cette page n'existe pas ou a été déplacée. Vérifiez l'adresse,
-                ou repartez de l'accueil.
-              </template>
-              <template v-else>
-                Quelque chose s'est mal passé de notre côté. Réessayez dans un
-                instant, ou repartez de l'accueil.
-              </template>
-            </p>
-
-            <div class="mt-2 flex flex-wrap items-center gap-3">
-              <Button variant="brand" size="lg" @click="goHome">
-                <Icon name="i-lucide-house" />
-                Retour à l'accueil
-              </Button>
-              <Button variant="ghost" size="lg" @click="goBack">
-                <Icon name="i-lucide-arrow-left" />
-                Page précédente
-              </Button>
-            </div>
-          </div>
-        </div>
-      </main>
-
-      <footer class="gsec">
-        <div class="gcol px-[var(--px-pad)] py-5">
-          <span class="px-label">© 2026 Alternup</span>
-        </div>
-      </footer>
-    </div>
-  </TooltipProvider>
+      </div>
+      <PixelStairs
+        class="!absolute right-0 bottom-0 [--u:62px] lg:[--u:92px]"
+        :steps="[1, 2, 3]"
+        :icons="[{ name: 'doc', step: 0 }, { name: 'case', step: 1 }, { name: 'cap', step: 2 }]"
+      />
+    </main>
+  </div>
 </template>
 
 <script setup lang="ts">

@@ -1,5 +1,3 @@
-import { landingPageFor } from '~/shared/utils/auth-redirect'
-
 export interface AccountMenuItem {
   label: string
   icon: string
@@ -10,13 +8,11 @@ export interface AccountMenuItem {
 }
 
 /**
- * Menu du compte, partagé par la barre du haut (pages vitrines) et la barre
- * latérale (espaces connectés) : onboarding à terminer, profil, bascule
- * vitrine / tableau de bord, puis déconnexion.
+ * Menu du compte de la barre latérale (espaces connectés) : onboarding à terminer,
+ * profil, page vitrine, puis déconnexion.
  */
 export function useAccountMenu() {
   const { user, clear: clearSession } = useUserSession()
-  const route = useRoute()
   const loggingOut = ref(false)
 
   async function logout() {
@@ -29,10 +25,6 @@ export function useAccountMenu() {
       loggingOut.value = false
     }
   }
-
-  // Depuis une page vitrine, on propose de rejoindre le tableau de bord du rôle
-  // connecté ; depuis l'espace applicatif, de revenir à la page vitrine.
-  const isShowcasePage = computed(() => route.path === '/' || route.path === '/features')
 
   const items = computed<AccountMenuItem[][]>(() => [
     [
@@ -48,9 +40,7 @@ export function useAccountMenu() {
           }]
         : []),
       { label: 'Mon compte', icon: 'i-lucide-user', to: '/account' },
-      isShowcasePage.value
-        ? { label: 'Tableau de bord', icon: 'i-lucide-layout-dashboard', to: user.value ? landingPageFor(user.value.role) : '/' }
-        : { label: 'Page vitrine', icon: 'i-lucide-globe', to: '/' }
+      { label: 'Page vitrine', icon: 'i-lucide-globe', to: '/' }
     ],
     [{ label: 'Déconnexion', icon: 'i-lucide-log-out', destructive: true, onSelect: () => logout() }]
   ])

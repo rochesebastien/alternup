@@ -3,16 +3,13 @@
  * portfolio) : 7 lignes × 22 colonnes de 10 px, centrées en bas du lien, rangées
  * colonne par colonne (index % 7 = ligne depuis le haut).
  *
- * Au survol, un arc de pixels jaunes monte du centre-bas, rien sur les bords.
- * Sur la page courante, le lien se remplit entièrement, l'arc s'étendant vers
- * l'extérieur. Le tirage est à graine fixe : même dessin au rendu serveur et au
- * rendu client (pas d'écart d'hydratation), à chaque visite et sur chaque lien.
+ * Au survol, un arc de pixels jaunes monte du centre-bas, rien sur les bords. Le
+ * tirage est à graine fixe : même dessin au rendu serveur et au rendu client (pas
+ * d'écart d'hydratation), à chaque visite et sur chaque lien.
  */
 export interface NavCell {
   /** Délai d'apparition au survol. */
   d: string
-  /** Délai du remplissage de la page courante. */
-  fd: string
   /** Part de jaune de la cellule, par paliers. */
   lv: string
 }
@@ -51,7 +48,6 @@ export function buildNavCells(): NavCell[] {
     const r = Math.hypot(dx, fromBottom)
     return {
       d: `${Math.round(r * 26 + rnd() * 40)}ms`,
-      fd: `${Math.round(150 + r * 42 + rnd() * 60)}ms`,
       lv: `${lv}%`
     }
   })
