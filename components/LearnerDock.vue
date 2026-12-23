@@ -2,11 +2,10 @@
 import { Role } from '~/shared/utils/enums'
 
 /**
- * Sélecteur d'apprenant flottant (tuteur, desktop) : pastille ronde en bas à
+ * Sélecteur d'apprenant flottant (tuteur) : pastille ronde en bas à
  * droite, qui affiche la personne suivie et ouvre la liste des apprenants,
  * avec recherche. Le choix filtre toutes les pages de Suivi
- * (`useLearnerFocus`). Sous `md`, le même choix vit dans le tiroir de la barre
- * latérale (`LearnerFocusSwitcher`).
+ * (`useLearnerFocus`).
  */
 const { isTutor, learners, focus, setFocus } = useLearnerFocus()
 
@@ -47,7 +46,7 @@ function pick(id: string | null) {
   <!-- `scroll-lock-shift` : la pastille est calée sur le viewport ; sans cette
        marge elle sauterait de la largeur de la scrollbar quand une modale
        verrouille le défilement (voir assets/css/main.css). -->
-  <div v-if="visible" class="scroll-lock-shift fixed right-5 bottom-5 z-40 hidden md:block print:hidden">
+  <div v-if="visible" class="scroll-lock-shift fixed right-4 bottom-4 z-20 md:right-7 md:bottom-7 md:z-40 print:hidden">
     <Popover v-model:open="open">
       <PopoverTrigger as-child>
         <!-- Au repos, aplat jaune de marque (texte noir) ; ouverte, la

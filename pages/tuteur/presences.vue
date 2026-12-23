@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
+import { formatHourFr } from '~/shared/utils/dates'
 import type { AttendanceStatus } from '~/shared/utils/enums'
 import {
   DEFAULT_PRESENCE_KIND,
@@ -22,20 +23,6 @@ const { user } = useUserSession()
 // Apprenant suivi (sélecteur de la barre de navigation) : quand il est défini,
 // la vue ne montre que ses journées et ses sessions.
 const { focus, focusName, filterByFocus } = useLearnerFocus()
-
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' })
-const timeFormatter = new Intl.DateTimeFormat('fr-FR', {
-  hour: '2-digit',
-  minute: '2-digit'
-})
-
-function formatDate(value: string): string {
-  return dateFormatter.format(new Date(value))
-}
-
-function formatTime(value: string): string {
-  return timeFormatter.format(new Date(value))
-}
 
 function readErrorMessage(err: unknown): string | null {
   const e = err as {
@@ -248,10 +235,15 @@ const upcomingSessions = computed<TutorSession[]>(() =>
     .slice()
     .reverse()
 )
+
+const toRecord = computed(() => pastSessions.value.filter((s) => !s.attendance).length)
+const { shown: entryRows, rest: entryRest, showAll: showAllEntries } = useShowMore(() => visibleEntries.value, 8)
+const { shown: pastRows, rest: pastRest, showAll: showAllPast } = useShowMore(() => pastSessions.value)
+const { shown: upcomingRows, rest: upcomingRest, showAll: showAllUpcoming } = useShowMore(() => upcomingSessions.value, 6)
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Présences"
       subtitle="Pointez l'assiduité de vos sessions et les journées de vos apprenants."
@@ -264,38 +256,34 @@ const upcomingSessions = computed<TutorSession[]>(() =>
       </template>
     </PageHeader>
 
-    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <div class="app-kpis">
       <StatCard
         label="Heures cette semaine"
         :value="formatDuration(networkWeekMinutes)"
         :hint="focusName ? `${focusName}, depuis lundi` : 'Tous les apprenants, depuis lundi'"
-        icon="i-lucide-hourglass"
       />
       <StatCard
         label="Journées pointées"
         :value="visibleEntries.length"
         :hint="focusName ?? 'Toutes personnes'"
-        icon="i-lucide-calendar-check"
       />
       <StatCard
         label="Sessions à pointer"
-        :value="pastSessions.filter((s) => !s.attendance).length"
-        icon="i-lucide-clipboard-check"
+        :value="toRecord"
+        :highlight="toRecord > 0"
       />
-      <StatCard label="Sessions à venir" :value="upcomingSessions.length" icon="i-lucide-calendar-clock" />
+      <StatCard label="Sessions à venir" :value="upcomingSessions.length" />
     </div>
 
     <!-- Journées déclarées par les alternants / stagiaires -->
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold text-[var(--ui-text)]">Journées pointées</h2>
-      <div
+    <AppSection title="Journées pointées">
+      <EmptyState
         v-if="visibleEntries.length === 0"
-        class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-      >
-        {{ focusName ? `Aucune journée pointée pour ${focusName}.` : "Aucune journée pointée pour l'instant." }}
-      </div>
+        :text="focusName ? `Aucune journée pointée pour ${focusName}.` : `Aucune journée pointée pour l'instant.`"
+        icon="cal"
+      />
       <PresenceEntryCard
-        v-for="entry in visibleEntries"
+        v-for="entry in entryRows"
         :key="entry.id"
         :entry="entry"
         show-student
@@ -304,35 +292,26 @@ const upcomingSessions = computed<TutorSession[]>(() =>
         @remove="askRemove"
         @history="openHistory"
       />
-    </section>
+      <ShowMore :rest="entryRest" @show="showAllEntries" />
+    </AppSection>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold text-[var(--ui-text)]">Sessions passées</h2>
-      <div
-        v-if="pastSessions.length === 0"
-        class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-      >
-        Aucune session passée à pointer.
-      </div>
-      <div
-        v-for="session in pastSessions"
-        :key="session.id"
-        class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-3"
-      >
-        <div class="flex items-start justify-between gap-4 flex-wrap">
-          <div class="min-w-0">
-            <p class="text-base font-semibold text-[var(--ui-text)]">{{ session.title }}</p>
-            <p class="text-sm text-[var(--ui-text-muted)] mt-1">
-              {{ formatDate(session.startTime) }} · {{ formatTime(session.startTime) }}
-            </p>
-            <p class="text-sm text-[var(--ui-text-toned)] mt-0.5">
-              {{ session.student.firstName }} {{ session.student.lastName }}
-            </p>
-          </div>
-          <AttendanceBadge
-            :status="session.attendance?.status ?? null"
-            :minutes-late="session.attendance?.minutesLate ?? null"
-          />
+    <AppSection title="Sessions passées">
+      <EmptyState v-if="pastSessions.length === 0" text="Aucune session passée à pointer." icon="check" />
+      <div v-for="session in pastRows" :key="session.id" class="app-row flex-wrap">
+        <DateTile :date="session.startTime" />
+        <div class="min-w-0 flex-1 basis-48">
+          <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-medium">
+            {{ session.title }}
+            <!-- Le statut se lit déjà sur les boutons : badge seulement s'il en dit plus. -->
+            <AttendanceBadge
+              v-if="!session.attendance || session.attendance.minutesLate"
+              :status="session.attendance?.status ?? null"
+              :minutes-late="session.attendance?.minutesLate ?? null"
+            />
+          </p>
+          <p class="text-[15px] text-muted">
+            {{ session.student.firstName }} {{ session.student.lastName }}, {{ formatHourFr(session.startTime) }}
+          </p>
         </div>
         <AttendanceControl
           :event-id="session.id"
@@ -341,35 +320,22 @@ const upcomingSessions = computed<TutorSession[]>(() =>
           @saved="refreshTutor"
         />
       </div>
-    </section>
+      <ShowMore :rest="pastRest" @show="showAllPast" />
+    </AppSection>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold text-[var(--ui-text)]">Sessions à venir</h2>
-      <div
-        v-if="upcomingSessions.length === 0"
-        class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-      >
-        Aucune session à venir.
-      </div>
-      <div
-        v-for="session in upcomingSessions"
-        :key="session.id"
-        class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 flex items-start justify-between gap-4 flex-wrap"
-      >
+    <AppSection title="Sessions à venir" note="Pointage possible une fois la session commencée">
+      <EmptyState v-if="upcomingSessions.length === 0" text="Aucune session à venir." icon="cal" />
+      <div v-for="session in upcomingRows" :key="session.id" class="app-row">
+        <DateTile :date="session.startTime" />
         <div class="min-w-0">
-          <p class="text-base font-semibold text-[var(--ui-text)]">{{ session.title }}</p>
-          <p class="text-sm text-[var(--ui-text-muted)] mt-1">
-            {{ formatDate(session.startTime) }} · {{ formatTime(session.startTime) }}
-          </p>
-          <p class="text-sm text-[var(--ui-text-toned)] mt-0.5">
-            {{ session.student.firstName }} {{ session.student.lastName }}
+          <p class="text-base font-medium">{{ session.title }}</p>
+          <p class="text-[15px] text-muted">
+            {{ session.student.firstName }} {{ session.student.lastName }}, {{ formatHourFr(session.startTime) }}
           </p>
         </div>
-        <Badge>
-          Pointage indisponible
-        </Badge>
       </div>
-    </section>
+      <ShowMore :rest="upcomingRest" @show="showAllUpcoming" />
+    </AppSection>
 
     <!-- Pointer une journée pour un apprenant -->
     <Dialog v-model:open="formOpen">

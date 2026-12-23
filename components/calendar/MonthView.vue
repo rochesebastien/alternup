@@ -4,17 +4,18 @@
       <div
         v-for="(weekday, index) in weekdays"
         :key="weekday + index"
-        class="px-2 py-1.5 text-center text-xs font-medium text-[var(--ui-text-muted)] capitalize"
+        class="px-2 py-2.5 text-center text-sm font-medium text-muted capitalize"
       >
         {{ weekday }}
       </div>
     </div>
 
-    <div class="grid grid-rows-6 flex-1 min-h-0">
+    <div ref="rows" class="grid grid-rows-6 flex-1 min-h-0">
       <CalendarMonthWeek
         v-for="weekStart in weekStarts"
         :key="weekStart.getTime()"
         :week-start="weekStart"
+        :slots="slots"
       />
     </div>
   </div>
@@ -31,6 +32,18 @@ import { formatWeekday } from '~/shared/utils/calendar-dates'
  */
 
 const { range } = useCalendarContext()
+
+// Hauteurs dans une cellule : numéro du jour et marges, puis un chip et son écart.
+const CELL_HEADER = 40
+const CHIP_HEIGHT = 24
+
+// Le nombre de chips suit la hauteur de l'écran : une ligne coupée en deux ne se lit pas,
+// et le « +N » doit toujours rester visible.
+const rows = useTemplateRef<HTMLElement>('rows')
+const { height } = useElementSize(rows)
+const slots = computed(() =>
+  height.value ? Math.max(1, Math.floor((height.value / 6 - CELL_HEADER) / CHIP_HEIGHT)) : 2
+)
 
 const weekdays = computed(() => Array.from({ length: 7 }, (_, index) => formatWeekday(addDays(range.value.start, index))))
 

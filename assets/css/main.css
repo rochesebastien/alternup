@@ -76,7 +76,6 @@
   /* Noir des textes posés sur le jaune, identique dans les deux thèmes. */
   --px-ink: #0c0c0d;
   /* Couleur des croix de grille. */
-  --px-cross: var(--ui-primary);
 
   --ui-bg: #F9F9F9;
   --ui-bg-muted: #F1F1EE;
@@ -308,69 +307,6 @@ html, body {
 }
 
 @layer components {
-  /* ── Grille ──────────────────────────────────────────────────────────────────
-     Un bloc de page = `.gsec` (trait haut, 16 px de marge latérale) contenant une
-     `.gcol` (colonne centrée, traits gauche et droit) : les croix se posent aux
-     coins hauts de la colonne, là où ses bords croisent le trait de la section.
-     `--gcol-max` règle la largeur (80rem sur les pages vitrines, plus large dans
-     l'application). */
-  .gsec {
-    border-top: 1px solid var(--ui-border);
-    padding: 0 16px;
-  }
-
-  .gcol {
-    position: relative;
-    width: 100%;
-    max-width: var(--gcol-max, 80rem);
-    margin: 0 auto;
-    border-left: 1px solid var(--ui-border);
-    border-right: 1px solid var(--ui-border);
-  }
-
-  .gcol::before,
-  .gcol::after,
-  .px-cross-b::before,
-  .px-cross-b::after {
-    content: '';
-    position: absolute;
-    top: -5px;
-    z-index: 2;
-    width: 10px;
-    height: 10px;
-    pointer-events: none;
-    background:
-      linear-gradient(var(--px-cross), var(--px-cross)) center / 2px 100% no-repeat,
-      linear-gradient(var(--px-cross), var(--px-cross)) center / 100% 2px no-repeat;
-  }
-
-  .gcol::before,
-  .px-cross-b::before {
-    left: -6px;
-  }
-
-  .gcol::after,
-  .px-cross-b::after {
-    right: -6px;
-  }
-
-  /* Colonne sans croix (nav : les siennes sont en bas, portées par `.px-cross-b`). */
-  .gcol--plain:not(.px-cross-b)::before,
-  .gcol--plain:not(.px-cross-b)::after {
-    display: none;
-  }
-
-  /* Croix aux coins BAS d'un bloc (la nav est fixe : ses croix la suivent). */
-  .px-cross-b {
-    position: relative;
-  }
-
-  .px-cross-b::before,
-  .px-cross-b::after {
-    top: auto;
-    bottom: -6px;
-  }
-
   /* ── Navigation en cellules ──────────────────────────────────────────────────
      Chaque lien est une cellule de la hauteur de la barre, séparée de la suivante
      par un trait. Au survol, un arc de pixels jaunes monte du centre-bas
@@ -504,7 +440,7 @@ html, body {
   .pxi-l { fill: var(--color-brand-200); }
   .pxi-d { fill: var(--color-brand-600); }
 
-  /* Site public en sombre : les traits portent la mise en page, ils doivent se voir. */
+  /* Site public et espaces connectés en sombre : les traits portent la mise en page, ils doivent se voir. */
   .dark .site {
     --border: var(--ui-border-accented);
     --ui-border: var(--ui-border-accented);
@@ -582,6 +518,182 @@ html, body {
     height: 4px;
     background: var(--ui-primary);
   }
+}
+
+@layer components {
+  /* ── Espaces connectés ───────────────────────────────────────────────────────
+     Tout est bord à bord : `.app-x` donne la marge latérale commune, les rangées et les
+     cellules se séparent par un trait de 1 px. */
+  .app-x {
+    padding-inline: 20px;
+  }
+
+  .app-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    text-align: left;
+  }
+
+  a.app-row,
+  button.app-row {
+    transition: background-color 0.15s;
+  }
+
+  a.app-row:hover,
+  button.app-row:hover {
+    background: var(--ui-bg-muted);
+  }
+
+  .app-row:focus-visible,
+  .app-cells > a:focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: -2px;
+  }
+
+  /* Deux colonnes, 5/3, séparées par un trait. */
+  .app-split {
+    display: grid;
+  }
+
+  /* Cellules : traits à droite et en bas de chacune, ceux du bord sont rognés. Marche
+     quel que soit le nombre de colonnes et sans case grise en fin de rangée. */
+  .app-kpis,
+  .app-cells {
+    display: grid;
+    overflow: clip;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .app-kpis > *,
+  .app-cells > * {
+    box-shadow: 1px 0 0 var(--border), 0 1px 0 var(--border);
+  }
+
+  .app-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  /* Bloc noir, dans les deux thèmes. */
+  .app-ink {
+    --border: #3a3a39;
+    --ui-text-muted: #a8a8a6;
+    background: #161615;
+    color: #ffffff;
+  }
+
+  /* Pictogramme lucide d'une rangée. */
+  .app-tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    background: var(--ui-bg-muted);
+  }
+
+  /* Alerte posée entre deux sections. */
+  .app-alert {
+    width: auto;
+    margin: 20px;
+  }
+
+  /* Libellé et valeur d'une fiche. */
+  .app-dl dt {
+    font-size: 14px;
+    color: var(--ui-text-muted);
+  }
+
+  .app-dl dd {
+    margin-top: 2px;
+    font-size: 16px;
+    font-weight: 500;
+    overflow-wrap: break-word;
+  }
+
+  /* Onglets et filtres en cellules de 52 px. */
+  .app-tabs {
+    display: flex;
+    height: 52px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+
+  .app-tab {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 24px;
+    border-right: 1px solid var(--border);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ui-text-muted);
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .app-tab:hover,
+  .app-tab.on,
+  .app-tab[data-state='active'] {
+    background: var(--ui-bg-muted);
+    color: var(--ui-text);
+  }
+
+  .app-tab.on::before,
+  .app-tab[data-state='active']::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 40px;
+    height: 4px;
+    background: var(--ui-primary);
+  }
+
+  .app-tab:focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: -2px;
+  }
+
+  @media (width >= 48rem) {
+    .app-x,
+    .app-row {
+      padding-inline: 32px;
+    }
+
+    .app-alert {
+      margin: 24px 32px;
+    }
+
+    .app-kpis {
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    }
+  }
+
+  /* Deux colonnes à partir de 1200 px : en dessous, la barre latérale laisse trop peu de
+     place à la petite. */
+  @media (width >= 75rem) {
+    .app-split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+    }
+
+    .app-split > :first-child {
+      border-right: 1px solid var(--border);
+    }
+  }
+}
+
+/* Boutons de la cellule d'action d'un en-tête de page : 44 px. Hors couche, pour passer
+   devant la taille du bouton. */
+.app-actions :is(button, a[data-slot='button']) {
+  height: 44px;
+  padding-inline: 16px;
+  font-size: 15px;
 }
 
 @layer components {
@@ -742,6 +854,17 @@ summary {
 
   .print-only {
     display: block !important;
+  }
+
+  /* Pages documentaires : pas de marge de page, la feuille a la sienne. */
+  .app-x,
+  .app-row {
+    padding-inline: 0 !important;
+  }
+
+  .app-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
+    padding-block: 12px;
   }
 
   /* Une section documentaire ne doit pas être coupée en deux pages. */

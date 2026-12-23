@@ -20,16 +20,37 @@ export interface FocusLearner {
 const FOCUS_COOKIE = 'alternup-focus'
 const FOCUS_MAX_AGE = 60 * 60 * 24 * 180
 
+/**
+ * Une seule ref par application (donc par requête au rendu serveur) : deux `useCookie`
+ * distincts relisent chacun l'en-tête de la requête, et le second ignorerait une valeur
+ * posée par le premier pendant le même rendu.
+ */
+const focusRefs = new WeakMap<object, Ref<string | null>>()
+
+/** Identifiant de l'apprenant suivi, sans la liste : utilisable dans un middleware. */
+export function useLearnerFocusId(): Ref<string | null> {
+  const app = useNuxtApp()
+  let focusId = focusRefs.get(app)
+  if (!focusId) {
+    // Portée détachée : la ref survit au composant qui l'a créée.
+    focusId = effectScope(true).run(() =>
+      useCookie<string | null>(FOCUS_COOKIE, {
+        default: () => null,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: FOCUS_MAX_AGE
+      })
+    ) as Ref<string | null>
+    focusRefs.set(app, focusId)
+  }
+  return focusId
+}
+
 export function useLearnerFocus() {
   const { user } = useUserSession()
   const isTutor = computed<boolean>(() => user.value?.role === Role.Tutor)
 
-  const focusId = useCookie<string | null>(FOCUS_COOKIE, {
-    default: () => null,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: FOCUS_MAX_AGE
-  })
+  const focusId = useLearnerFocusId()
 
   // Clef fixe : la liste est partagée entre la barre de navigation et les pages,
   // une seule requête est émise même si plusieurs composants l'utilisent.

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
+import { formatHourFr } from '~/shared/utils/dates'
 import type { AttendanceStatus } from '~/shared/utils/enums'
 import {
   DEFAULT_PRESENCE_KIND,
@@ -21,25 +22,12 @@ import {
 
 const { user } = useUserSession()
 
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' })
-const timeFormatter = new Intl.DateTimeFormat('fr-FR', {
-  hour: '2-digit',
-  minute: '2-digit'
-})
 const fullDayFormatter = new Intl.DateTimeFormat('fr-FR', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',
   year: 'numeric'
 })
-
-function formatDate(value: string): string {
-  return dateFormatter.format(new Date(value))
-}
-
-function formatTime(value: string): string {
-  return timeFormatter.format(new Date(value))
-}
 
 function readErrorMessage(err: unknown): string | null {
   const e = err as {
@@ -62,7 +50,7 @@ const today = ref<string>(toDateKey(new Date()))
 const weekStart = ref<string>(startOfWeekKey(new Date()))
 
 const todayLabel = computed<string>(() =>
-  fullDayFormatter.format(new Date(`${today.value}T00:00:00`))
+  fullDayFormatter.format(new Date(`${today.value}T00:00:00`)).replace(/^./, (c) => c.toUpperCase())
 )
 
 const myEntries = computed<PresenceEntry[]>(() =>
@@ -226,105 +214,71 @@ const {
 
 const learnerRate = computed<string>(() => {
   const rate = learnerData.value?.summary.rate
-  return rate != null ? `${rate}%` : '-'
+  return rate != null ? `${rate} %` : '-'
 })
+
+const { shown: entryRows, rest: entryRest, showAll: showAllEntries } = useShowMore(() => myEntries.value)
+const { shown: sessionRows, rest: sessionRest, showAll: showAllSessions } = useShowMore(() => learnerData.value?.items ?? [])
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Présences"
       subtitle="Pointez votre journée et suivez votre assiduité."
     />
 
     <!-- Pointage du jour -->
-    <section
-      class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-6 space-y-5"
-    >
-      <div class="flex items-start justify-between gap-4 flex-wrap">
-        <div class="min-w-0">
-          <p class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">
-            Pointage du jour
-          </p>
-          <p class="text-lg font-semibold text-[var(--ui-text)] mt-1 first-letter:uppercase">
-            {{ todayLabel }}
-          </p>
-        </div>
-        <Badge
-          :variant="todayEntry ? 'success' : 'secondary'"
-          class="font-normal shrink-0"
-        >
+    <AppSection title="Pointage du jour" :description="todayLabel">
+      <template #aside>
+        <Badge :variant="todayEntry ? 'success' : 'secondary'">
           {{ todayEntry ? 'Journée pointée' : 'Pas encore pointé' }}
         </Badge>
-      </div>
+      </template>
 
       <!-- État pointé -->
-      <div
-        v-if="todayEntry && !formOpen"
-        class="flex items-center justify-between gap-4 flex-wrap rounded-lg border border-[var(--ui-border)] p-4"
-      >
-        <div class="min-w-0 space-y-1">
-          <p class="text-base font-semibold text-[var(--ui-text)]">
-            {{ todayEntry.startTime }} → {{ todayEntry.endTime }}
-            <span class="text-[var(--ui-text-muted)] font-normal">
-              · {{ formatDuration(todayEntry.minutes) }}
-            </span>
+      <div v-if="todayEntry && !formOpen" class="app-row flex-wrap">
+        <span class="app-tile" aria-hidden="true">
+          <Icon :name="presenceKindIcon(todayEntry.kind)" class="size-[18px]" />
+        </span>
+        <div class="min-w-0 flex-1 basis-56">
+          <p class="text-lg font-medium">
+            De {{ todayEntry.startTime }} à {{ todayEntry.endTime }}, {{ formatDuration(todayEntry.minutes) }}
           </p>
-          <p class="text-sm text-[var(--ui-text-toned)] flex items-center gap-1.5">
-            <Icon :name="presenceKindIcon(todayEntry.kind)" class="size-3.5 shrink-0" />
-            {{ presenceKindLabel(todayEntry.kind) }}
-          </p>
-          <p v-if="todayEntry.recordedBy" class="text-xs text-[var(--ui-text-dimmed)]">
-            Pointé par {{ todayEntry.recordedBy.firstName }} {{ todayEntry.recordedBy.lastName }}
+          <p class="text-[15px] text-muted">
+            {{ presenceKindLabel(todayEntry.kind) }}<template v-if="todayEntry.recordedBy">, pointé par {{ todayEntry.recordedBy.firstName }} {{ todayEntry.recordedBy.lastName }}</template>
           </p>
         </div>
-        <div v-if="!todayEntry.locked" class="flex items-center gap-2 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            @click="openEdit(todayEntry)"
-          >
+        <div v-if="!todayEntry.locked" class="flex items-center gap-2">
+          <Button variant="outline" @click="openEdit(todayEntry)">
             <Icon name="i-lucide-pencil" />
             Modifier
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            @click="askRemove(todayEntry)"
-          >
+          <Button variant="ghost" @click="askRemove(todayEntry)">
             <Icon name="i-lucide-trash-2" />
             Annuler
           </Button>
         </div>
-        <p v-else class="text-xs text-[var(--ui-text-dimmed)] flex items-center gap-1.5 shrink-0">
+        <p v-else class="flex items-center gap-2 text-[15px] text-muted">
           <Icon name="i-lucide-lock" class="size-4 shrink-0" />
-          Pointage verrouillé — seul votre tuteur peut le corriger.
+          Seul votre tuteur peut corriger ce pointage.
         </p>
       </div>
 
       <!-- Invitation à pointer -->
-      <div
-        v-else-if="!formOpen"
-        class="flex items-center justify-between gap-4 flex-wrap rounded-lg border border-dashed border-[var(--ui-border)] p-5"
-      >
-        <p class="text-sm text-[var(--ui-text-muted)]">
-          Déclarez votre présence du jour : heure d'arrivée et heure de départ.
-        </p>
-        <Button
-          class="shrink-0"
-          @click="openCheckIn"
-        >
+      <EmptyState v-else-if="!formOpen" text="Indiquez votre heure d'arrivée et votre heure de départ." icon="cal">
+        <Button size="xl" class="px-4 text-[15px]" @click="openCheckIn">
           <Icon name="i-lucide-clock" />
           Je suis là aujourd'hui
         </Button>
-      </div>
+      </EmptyState>
 
       <!-- Formulaire -->
       <Form
         v-else
         :state="dayForm"
         :schema="presenceEntryDaySchema"
-        class="space-y-4"
+        class="app-x max-w-[860px] space-y-4 pb-7"
         @submit="submitDay"
       >
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -368,60 +322,46 @@ const learnerRate = computed<string>(() => {
           <AlertTitle class="line-clamp-none">{{ formError }}</AlertTitle>
         </Alert>
       </Form>
-    </section>
+    </AppSection>
 
-    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <div class="app-kpis">
       <StatCard
         label="Heures cette semaine"
         :value="formatDuration(weekMinutes)"
+        highlight
         :hint="`${weekDays} jour${weekDays > 1 ? 's' : ''} pointé${weekDays > 1 ? 's' : ''}`"
-        icon="i-lucide-hourglass"
       />
-      <StatCard label="Taux de présence" :value="learnerRate" hint="Sessions" icon="i-lucide-percent" />
-      <StatCard label="Absences" :value="learnerData?.summary.absent ?? 0" icon="i-lucide-user-x" />
-      <StatCard label="Retards" :value="learnerData?.summary.retard ?? 0" icon="i-lucide-timer" />
+      <StatCard label="Taux de présence" :value="learnerRate" hint="Sessions" />
+      <StatCard label="Absences" :value="learnerData?.summary.absent ?? 0" />
+      <StatCard label="Retards" :value="learnerData?.summary.retard ?? 0" />
     </div>
 
-    <!-- Historique des journées -->
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold text-[var(--ui-text)]">Mes journées</h2>
-      <div
-        v-if="myEntries.length === 0"
-        class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-      >
-        Aucune journée pointée pour l'instant.
-      </div>
-      <PresenceEntryCard
-        v-for="entry in myEntries"
-        :key="entry.id"
-        :entry="entry"
-        @edit="openEdit"
-        @remove="askRemove"
-      />
-    </section>
+    <div class="app-split">
+      <AppSection title="Mes journées">
+        <EmptyState v-if="myEntries.length === 0" text="Aucune journée pointée pour l'instant." icon="cal" />
+        <PresenceEntryCard
+          v-for="entry in entryRows"
+          :key="entry.id"
+          :entry="entry"
+          @edit="openEdit"
+          @remove="askRemove"
+        />
+        <ShowMore :rest="entryRest" @show="showAllEntries" />
+      </AppSection>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold text-[var(--ui-text)]">Sessions</h2>
-      <div
-        v-if="(learnerData?.items.length ?? 0) === 0"
-        class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-      >
-        Aucune session enregistrée.
-      </div>
-      <div
-        v-for="item in learnerData?.items ?? []"
-        :key="item.eventId"
-        class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 flex items-start justify-between gap-4 flex-wrap"
-      >
-        <div class="min-w-0">
-          <p class="text-base font-semibold text-[var(--ui-text)]">{{ item.title }}</p>
-          <p class="text-sm text-[var(--ui-text-muted)] mt-1">
-            {{ formatDate(item.startTime) }} · {{ formatTime(item.startTime) }}
-          </p>
+      <AppSection title="Sessions">
+        <EmptyState v-if="!learnerData?.items.length" text="Aucune session enregistrée." icon="book" />
+        <div v-for="item in sessionRows" :key="item.eventId" class="app-row">
+          <DateTile :date="item.startTime" />
+          <div class="min-w-0 flex-1">
+            <p class="text-base font-medium">{{ item.title }}</p>
+            <p class="text-[15px] text-muted">{{ formatHourFr(item.startTime) }}</p>
+          </div>
+          <AttendanceBadge :status="item.status" :minutes-late="item.minutesLate" />
         </div>
-        <AttendanceBadge :status="item.status" :minutes-late="item.minutesLate" />
-      </div>
-    </section>
+        <ShowMore :rest="sessionRest" @show="showAllSessions" />
+      </AppSection>
+    </div>
 
     <!-- Confirmation de suppression -->
     <Dialog v-model:open="removeOpen">

@@ -1,43 +1,30 @@
 <template>
-  <div class="flex flex-col gap-3">
-    <div class="flex items-center gap-2 sm:gap-4">
-      <h2 class="flex items-baseline gap-1.5 min-w-0 flex-1">
-        <span class="text-xl sm:text-2xl font-bold text-[var(--ui-text)] truncate capitalize">
-          {{ title.months }}
-        </span>
-        <span class="text-sm font-normal text-[var(--ui-text-muted)] hidden sm:inline">
-          {{ title.year }}
-        </span>
+  <div class="border-b">
+    <div class="flex h-14 items-stretch">
+      <h2 class="app-x flex min-w-0 flex-1 items-center gap-2 text-[22px] font-medium">
+        <span class="truncate first-letter:uppercase">{{ title.months }}</span>
+        <span class="text-muted max-lg:hidden">{{ title.year }}</span>
       </h2>
 
-      <Tabs
-        :model-value="view"
-        class="w-24 sm:w-48 shrink-0"
-        @update:model-value="onViewChange"
-      >
-        <!-- `flex-auto` : largeur selon le libellé (« Semaine » déborderait d'un tiers fixe). -->
-        <TabsList class="h-8 w-full" aria-label="Vue du calendrier">
-          <TabsTrigger
-            v-for="item in viewItems"
-            :key="item.value"
-            :value="item.value"
-            class="flex-auto px-0 sm:px-2.5 text-xs"
-          >
-            <span class="sm:hidden">{{ item.label.charAt(0) }}</span>
-            <span class="hidden sm:inline">{{ item.label }}</span>
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <div class="app-tabs !h-auto shrink-0 !border-b-0 border-l" role="group" aria-label="Vue du calendrier">
+        <button
+          v-for="item in viewItems"
+          :key="item.value"
+          type="button"
+          class="app-tab max-lg:!px-4"
+          :class="{ on: view === item.value }"
+          :aria-pressed="view === item.value"
+          @click="onViewChange(item.value)"
+        >
+          <span class="lg:hidden" aria-hidden="true">{{ item.label.charAt(0) }}</span>
+          <span class="max-lg:sr-only">{{ item.label }}</span>
+        </button>
+      </div>
 
-      <div class="flex items-center gap-1 shrink-0">
+      <div class="flex shrink-0 items-center gap-1 px-2 sm:px-4">
         <Tooltip>
           <TooltipTrigger as-child>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Période précédente"
-              @click="prev()"
-            >
+            <Button variant="ghost" size="icon" aria-label="Période précédente" @click="prev()">
               <Icon name="i-lucide-chevron-left" />
             </Button>
           </TooltipTrigger>
@@ -45,25 +32,13 @@
         </Tooltip>
         <Tooltip>
           <TooltipTrigger as-child>
-            <Button
-              variant="ghost"
-              size="sm"
-              class="hidden sm:inline-flex"
-              @click="today()"
-            >
-              Aujourd'hui
-            </Button>
+            <Button variant="ghost" class="text-[15px] max-lg:hidden" @click="today()">Aujourd'hui</Button>
           </TooltipTrigger>
           <TooltipContent>Aujourd'hui <Kbd>T</Kbd></TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger as-child>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Période suivante"
-              @click="next()"
-            >
+            <Button variant="ghost" size="icon" aria-label="Période suivante" @click="next()">
               <Icon name="i-lucide-chevron-right" />
             </Button>
           </TooltipTrigger>
@@ -71,18 +46,14 @@
         </Tooltip>
       </div>
 
-      <div v-if="$slots.actions" class="shrink-0">
+      <div v-if="$slots.actions" class="flex shrink-0 items-center pr-4">
         <slot name="actions" />
       </div>
     </div>
 
-    <div class="hidden sm:flex items-center gap-4">
-      <span
-        v-for="category in categories"
-        :key="category.id"
-        class="flex items-center gap-1.5 text-xs text-[var(--ui-text-muted)]"
-      >
-        <span class="size-2 rounded-full shrink-0" :class="calendarDotClasses[category.id]" />
+    <div class="app-x hidden h-10 items-center gap-5 border-t sm:flex">
+      <span v-for="category in categories" :key="category.id" class="flex items-center gap-2 text-sm text-muted">
+        <span class="size-2 shrink-0 rounded-full" :class="calendarDotClasses[category.id]" />
         {{ category.label }}
       </span>
     </div>

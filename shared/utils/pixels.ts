@@ -224,12 +224,14 @@ export function pixelIcon(name: PixelIconName): PixelDrawing {
 
 // ── Mosaïques ────────────────────────────────────────────────────────────────
 
-export type MosaicTone = 'yellow' | 'pale' | 'ink'
+export type MosaicTone = 'yellow' | 'pale' | 'ink' | 'grey'
 
 const MOSAICS: Record<MosaicTone, { base: string; tiles: string[]; line: string; density: number }> = {
   yellow: { base: '#F1DE02', tiles: ['#F9EA1A', '#FFF34D', '#FFF780', '#DCC900'], line: '#0C0C0D14', density: 0.34 },
   pale: { base: '#FFF780', tiles: ['#FFFBB3', '#FFF34D', '#F1DE02', '#FFFEE5'], line: '#0C0C0D10', density: 0.34 },
-  ink: { base: '#161615', tiles: ['#1F1F1E', '#2B2B29', '#24240F', '#F1DE02'], line: '#FFFFFF12', density: 0.26 }
+  ink: { base: '#161615', tiles: ['#1F1F1E', '#2B2B29', '#24240F', '#F1DE02'], line: '#FFFFFF12', density: 0.26 },
+  // Suit le thème : seul ton posé derrière du texte de l'application.
+  grey: { base: 'var(--ui-bg-muted)', tiles: ['var(--ui-bg-accented)', 'var(--ui-bg-elevated)'], line: 'var(--ui-border)', density: 0.4 }
 }
 
 export interface MosaicOptions {

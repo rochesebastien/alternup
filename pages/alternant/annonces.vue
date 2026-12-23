@@ -33,27 +33,19 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
-    <PageHeader title="Annonces" />
+  <div>
+    <PageHeader title="Annonces" subtitle="Les consignes envoyées par votre tuteur." />
 
-    <div
-      v-if="(learnerAnnouncements ?? []).length === 0"
-      class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-    >
-      Vous n'avez reçu aucune annonce.
-    </div>
-
-    <div v-else class="space-y-4">
-      <AnnouncementCard
-        v-for="item in learnerAnnouncements"
-        :key="item.id"
-        :title="item.title"
-        :body="item.body"
-        :author="item.author"
-        :created-at="item.createdAt"
-        :pinned="item.pinned"
-        :unread="!item.readAt"
-      />
-    </div>
+    <EmptyState v-if="!learnerAnnouncements.length" class="border-t-0 border-b" text="Vous n'avez reçu aucune annonce." icon="chat" />
+    <AnnouncementCard
+      v-for="item in learnerAnnouncements"
+      :key="item.id"
+      :title="item.title"
+      :body="item.body"
+      :author="item.author"
+      :created-at="item.createdAt"
+      :pinned="item.pinned"
+      :unread="!item.readAt"
+    />
   </div>
 </template>

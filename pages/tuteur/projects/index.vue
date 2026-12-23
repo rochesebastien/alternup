@@ -1,8 +1,8 @@
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Projets"
-      :subtitle="`${projects.length} projet${projects.length > 1 ? 's' : ''}`"
+      subtitle="Les projets confiés à vos alternants et leurs missions."
     >
       <template #actions>
         <Button @click="openCreate">
@@ -12,12 +12,13 @@
       </template>
     </PageHeader>
 
-    <Alert v-if="error" variant="destructive">
+    <Alert v-if="error" variant="destructive" class="app-alert">
       <AlertTitle>Erreur de chargement</AlertTitle>
       <AlertDescription>{{ error.message }}</AlertDescription>
     </Alert>
 
-    <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] overflow-hidden">
+    <EmptyState v-if="projects.length === 0" class="border-t-0 border-b" text="Créez un premier projet pour y répartir des missions." icon="case" />
+    <div v-else class="border-b">
       <Table :aria-busy="status === 'pending'">
         <!-- Chargement (rafraîchissement après une action) : filet animé sous
              l'en-tête, les lignes déjà affichées restent en place. -->
@@ -27,10 +28,10 @@
             : undefined"
         >
           <TableRow class="hover:bg-transparent">
-            <TableHead class="h-11 px-4">Titre</TableHead>
-            <TableHead class="h-11 px-4">Type</TableHead>
-            <TableHead class="h-11 px-4">Créé le</TableHead>
-            <TableHead class="h-11 px-4"><span class="sr-only">Actions</span></TableHead>
+            <TableHead>Titre</TableHead>
+            <TableHead>Type</TableHead>
+            <TableHead class="max-sm:hidden">Créé le</TableHead>
+            <TableHead><span class="sr-only">Actions</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -39,25 +40,24 @@
           <TableRow
             v-for="project in projects"
             :key="project.id"
-            class="hover:bg-[var(--ui-bg-muted)]"
           >
-            <TableCell class="p-4">
+            <TableCell>
               <NuxtLink
                 :to="`/tuteur/projects/${project.id}`"
-                class="font-medium text-[var(--ui-text)] hover:underline underline-offset-4"
+                class="text-base font-medium whitespace-normal underline-offset-4 hover:underline sm:text-lg"
               >
                 {{ project.title }}
               </NuxtLink>
             </TableCell>
-            <TableCell class="p-4">
+            <TableCell>
               <Badge>
                 {{ project.internal ? 'Interne' : 'Externe' }}
               </Badge>
             </TableCell>
-            <TableCell class="p-4">
-              <span class="text-sm text-[var(--ui-text-muted)]">{{ formatDate(project.createdAt) }}</span>
+            <TableCell class="max-sm:hidden">
+              <span class="text-muted">{{ formatDayLong(project.createdAt) }}</span>
             </TableCell>
-            <TableCell class="p-4">
+            <TableCell>
               <div class="flex justify-end gap-1">
                 <Tooltip>
                   <TooltipTrigger as-child>
@@ -88,13 +88,6 @@
               </div>
             </TableCell>
           </TableRow>
-          <TableEmpty
-            v-if="projects.length === 0"
-            :colspan="4"
-            class="text-[var(--ui-text-muted)]"
-          >
-            Aucun projet pour le moment. Créez-en un pour commencer.
-          </TableEmpty>
         </TableBody>
       </Table>
     </div>
@@ -173,6 +166,7 @@
 
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
+import { formatDayLong } from '~/shared/utils/dates'
 import {
   projectCreateSchema,
   type ProjectCreateInput
@@ -195,16 +189,6 @@ const {
 } = await useFetch<ProjectListItem[]>('/api/projects', { default: () => [] })
 
 const projects = computed(() => data.value ?? [])
-
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric'
-})
-
-function formatDate(value: string): string {
-  return dateFormatter.format(new Date(value))
-}
 
 const formOpen = ref(false)
 const editing = ref<ProjectListItem | null>(null)

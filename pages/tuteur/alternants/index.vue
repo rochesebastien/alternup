@@ -1,76 +1,101 @@
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
-      title="Alternants & stagiaires"
-      :subtitle="`${learners.length} ${learners.length > 1 ? 'personnes' : 'personne'} sous votre responsabilité`"
+      title="Alternants et stagiaires"
+      :subtitle="`${learners.length} ${learners.length > 1 ? 'personnes' : 'personne'} sous votre responsabilité.`"
     >
       <template #actions>
-        <div class="flex flex-wrap items-center gap-2">
-          <Tabs :model-value="viewMode" @update:model-value="viewMode = $event as ViewMode">
-            <TabsList class="h-8" aria-label="Mode d'affichage">
-              <TabsTrigger
-                v-for="tab in viewTabs"
-                :key="tab.value"
-                :value="tab.value"
-                :aria-label="tab.label"
-                class="px-3 text-xs"
-              >
-                <Icon :name="tab.icon" />
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-          <Button variant="outline" @click="openAdd">
-            <Icon name="i-lucide-user-plus" /> Attribution
-          </Button>
-          <Button @click="openInvite">
-            <Icon name="i-lucide-plus" /> Ajouter
-          </Button>
-        </div>
+        <Button @click="openInvite">
+          <Icon name="i-lucide-plus" /> Ajouter
+        </Button>
+        <Button variant="outline" @click="openAdd">
+          <Icon name="i-lucide-user-plus" /> Attribution
+        </Button>
       </template>
     </PageHeader>
 
-    <Alert v-if="error" variant="destructive">
+    <Alert v-if="error" variant="destructive" class="app-alert">
       <AlertTitle class="line-clamp-none">{{ error.statusMessage ?? 'Erreur de chargement' }}</AlertTitle>
       <AlertDescription v-if="errorDetail(error)">{{ errorDetail(error) }}</AlertDescription>
     </Alert>
 
-    <!-- Vue cards (par défaut) : adaptée aux petits effectifs d'un tuteur. -->
-    <div v-if="viewMode === 'cards'">
-      <div
-        v-if="learners.length === 0"
-        class="rounded-lg border border-dashed border-[var(--ui-border)] p-10 text-center text-sm text-[var(--ui-text-muted)]"
-      >
-        Aucun alternant sous votre responsabilité pour le moment.
+    <EmptyState
+      v-if="!learners.length"
+      class="border-t-0 border-b"
+      text="Aucun alternant sous votre responsabilité pour le moment."
+      icon="cap"
+    />
+    <template v-else>
+      <div class="app-tabs">
+        <button
+          v-for="item in filters"
+          :key="item.value"
+          type="button"
+          class="app-tab"
+          :class="{ on: filter === item.value }"
+          :aria-pressed="filter === item.value"
+          @click="filter = item.value"
+        >
+          {{ item.label }} <span class="font-normal text-muted">{{ item.count }}</span>
+        </button>
+        <span class="flex-1" />
+        <button
+          v-for="tab in viewTabs"
+          :key="tab.value"
+          type="button"
+          class="grid w-13 shrink-0 place-items-center border-l focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          :class="viewMode === tab.value ? 'bg-muted' : 'text-muted hover:bg-muted'"
+          :aria-label="tab.label"
+          :aria-pressed="viewMode === tab.value"
+          @click="viewMode = tab.value"
+        >
+          <Icon :name="tab.icon" class="size-[18px]" />
+        </button>
       </div>
-      <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+
+      <EmptyState v-if="!shown.length" class="border-t-0 border-b" text="Personne dans ce filtre." icon="check" />
+
+      <!-- Vue cellules (par défaut) : adaptée aux petits effectifs d'un tuteur. -->
+      <div v-else-if="viewMode === 'cards'" class="app-cells sm:grid-cols-2 xl:grid-cols-3">
+        <!-- Toute la cellule ouvre la fiche (lien étiré) ; « Retirer » passe au-dessus. -->
         <div
-          v-for="learner in learners"
+          v-for="learner in shown"
           :key="learner.id"
-          class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 flex flex-col gap-4 transition-colors hover:border-[var(--ui-border-accented)]"
+          class="app-x relative flex flex-col pt-7 pb-5 transition-colors hover:bg-muted"
         >
           <div class="flex items-start justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div
-                class="size-10 shrink-0 rounded-full bg-[var(--ui-bg-accented)] flex items-center justify-center text-sm font-semibold text-[var(--ui-text)]"
-                aria-hidden="true"
-              >
-                {{ initialsOf(learner) }}
-              </div>
-              <div class="min-w-0">
-                <NuxtLink
-                  :to="`/tuteur/alternants/${learner.id}`"
-                  class="block font-medium text-[var(--ui-text)] truncate hover:underline underline-offset-4"
-                >
-                  {{ learner.firstName }} {{ learner.lastName }}
-                </NuxtLink>
-                <p class="text-sm text-[var(--ui-text-muted)] truncate">{{ learner.email }}</p>
-              </div>
-            </div>
+            <UserAvatar :person="learner" size="lg" />
+            <RiskBadge
+              v-if="riskOf(learner.id)"
+              :level="riskOf(learner.id)!.level"
+              :score="riskOf(learner.id)!.score"
+            />
+          </div>
+          <h2 class="mt-8 text-2xl leading-tight font-medium">
+            <NuxtLink
+              :to="`/tuteur/alternants/${learner.id}`"
+              class="outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
+            >
+              {{ learner.firstName }} {{ learner.lastName }}
+            </NuxtLink>
+          </h2>
+          <p class="mt-1 mb-4 line-clamp-2 text-base text-muted">{{ situationOf(learner) }}</p>
+          <div class="mt-auto flex min-h-13 items-center justify-between gap-3 border-t pt-3 text-[15px] text-muted">
+            <p class="flex flex-wrap gap-x-6 gap-y-1">
+              <span v-if="learner.avgGrade !== null">
+                <strong class="font-semibold text-[var(--ui-text)]">{{ learner.avgGrade.toLocaleString('fr-FR') }}</strong> de moyenne
+              </span>
+              <span v-if="learner.attendanceRate !== null">
+                <strong class="font-semibold text-[var(--ui-text)]">{{ learner.attendanceRate }} %</strong> de présence
+              </span>
+              <span v-if="learner.avgGrade === null && learner.attendanceRate === null">Ni note ni présence pointée</span>
+            </p>
             <Tooltip>
               <TooltipTrigger as-child>
                 <Button
                   variant="ghost"
                   size="icon-sm"
+                  class="relative z-10 -mr-2 text-muted"
                   :aria-label="`Retirer ${learner.firstName} ${learner.lastName}`"
                   @click="openRemove(learner)"
                 >
@@ -80,74 +105,46 @@
               <TooltipContent>Retirer de mon suivi</TooltipContent>
             </Tooltip>
           </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 mt-auto">
-            <div class="flex flex-wrap items-center gap-2">
-              <Badge>
-                {{ learner.role }}
-              </Badge>
-              <RiskBadge
-                v-if="riskOf(learner.id)"
-                :level="riskOf(learner.id)!.level"
-                :score="riskOf(learner.id)!.score"
-              />
-            </div>
-            <span class="text-xs text-[var(--ui-text-dimmed)]">
-              Ajouté le {{ formatDate(learner.addedAt) }}
-            </span>
-          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Vue tableau -->
-    <div v-else class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] overflow-hidden">
-      <Table>
-        <!-- Chargement : filet animé sous l'en-tête, la liste reste affichée. -->
-        <TableHeader
-          :class="status === 'pending' && 'relative after:absolute after:inset-x-0 after:bottom-0 after:h-px after:animate-pulse after:bg-[var(--ui-primary)]'"
-        >
-          <TableRow class="border-[var(--ui-border-accented)] hover:bg-transparent">
-            <TableHead class="h-11 px-4">Nom</TableHead>
-            <TableHead class="h-11 px-4">Email</TableHead>
-            <TableHead class="h-11 px-4">Rôle</TableHead>
-            <TableHead class="h-11 px-4">Risque</TableHead>
-            <TableHead class="h-11 px-4">Ajouté le</TableHead>
-            <TableHead class="h-11 px-4" />
+      <!-- Vue tableau -->
+      <Table v-else class="border-b">
+        <TableHeader>
+          <TableRow class="hover:bg-transparent">
+            <TableHead>Nom</TableHead>
+            <TableHead>Rôle</TableHead>
+            <TableHead>Risque</TableHead>
+            <TableHead>Moyenne</TableHead>
+            <TableHead>Présence</TableHead>
+            <TableHead>Ajouté le</TableHead>
+            <TableHead><span class="sr-only">Actions</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          <!-- Survol de ligne (celui de `TableRow`, neutralisé sur l'en-tête) pour
-               relier visuellement une personne à ses actions de fin de ligne. -->
-          <TableRow v-for="learner in learners" :key="learner.id">
-            <TableCell class="p-4">
+          <TableRow v-for="learner in shown" :key="learner.id">
+            <TableCell>
               <NuxtLink
                 :to="`/tuteur/alternants/${learner.id}`"
-                class="font-medium text-[var(--ui-text)] hover:underline underline-offset-4"
+                class="text-base font-medium hover:underline hover:underline-offset-4"
               >
                 {{ learner.firstName }} {{ learner.lastName }}
               </NuxtLink>
+              <span class="block text-muted">{{ learner.email }}</span>
             </TableCell>
-            <TableCell class="p-4 text-[var(--ui-text-muted)]">
-              {{ learner.email }}
-            </TableCell>
-            <TableCell class="p-4">
-              <Badge>
-                {{ learner.role }}
-              </Badge>
-            </TableCell>
-            <TableCell class="p-4">
+            <TableCell>{{ learner.role }}</TableCell>
+            <TableCell>
               <RiskBadge
                 v-if="riskOf(learner.id)"
                 :level="riskOf(learner.id)!.level"
                 :score="riskOf(learner.id)!.score"
               />
-              <span v-else class="text-sm text-[var(--ui-text-muted)]">-</span>
+              <span v-else class="text-muted">-</span>
             </TableCell>
-            <TableCell class="p-4">
-              <span class="text-sm text-[var(--ui-text-muted)]">{{ formatDate(learner.addedAt) }}</span>
-            </TableCell>
-            <TableCell class="p-4">
+            <TableCell>{{ learner.avgGrade?.toLocaleString('fr-FR') ?? '-' }}</TableCell>
+            <TableCell>{{ learner.attendanceRate === null ? '-' : `${learner.attendanceRate} %` }}</TableCell>
+            <TableCell class="text-muted">{{ formatDay(learner.addedAt) }}</TableCell>
+            <TableCell class="text-right">
               <Tooltip>
                 <TooltipTrigger as-child>
                   <Button
@@ -163,77 +160,73 @@
               </Tooltip>
             </TableCell>
           </TableRow>
-          <TableEmpty v-if="learners.length === 0" :colspan="6" class="text-muted-foreground">
-            Aucun alternant sous votre responsabilité pour le moment.
-          </TableEmpty>
         </TableBody>
       </Table>
-    </div>
+    </template>
 
     <!-- Suivi des invitations : qui a accepté, qui est en attente, qui a expiré. -->
-    <section v-if="invitations.length" class="space-y-3">
-      <h2 class="text-sm font-semibold text-[var(--ui-text)]">Invitations</h2>
-      <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] divide-y divide-[var(--ui-border)]">
-        <div
-          v-for="inv in invitations"
-          :key="inv.id"
-          class="p-4 flex items-center justify-between gap-4 flex-wrap"
-        >
-          <div class="min-w-0">
-            <p class="text-sm font-medium text-[var(--ui-text)] truncate">
-              {{ inv.firstName || inv.lastName ? `${inv.firstName ?? ''} ${inv.lastName ?? ''}`.trim() : inv.email }}
-            </p>
-            <p class="text-xs text-[var(--ui-text-muted)] truncate">
-              {{ inv.email }} · {{ inv.role }} · Créée le {{ formatDate(inv.createdAt) }}
-            </p>
-          </div>
+    <AppSection v-if="invitations.length" title="Invitations">
+      <div v-for="inv in invitations" :key="inv.id" class="app-row flex-wrap justify-between">
+        <div class="min-w-0">
+          <p class="truncate text-base font-medium">
+            {{ inv.firstName || inv.lastName ? `${inv.firstName ?? ''} ${inv.lastName ?? ''}`.trim() : inv.email }}
+          </p>
+          <p class="truncate text-[15px] text-muted">
+            {{ inv.email }}, {{ inv.role }}, créée le {{ formatDay(inv.createdAt) }}
+          </p>
+        </div>
 
-          <div class="flex items-center gap-2 shrink-0">
-            <Badge v-if="statusOf(inv) === 'accepted'" variant="success">
-              <Icon name="i-lucide-user-check" />
-              Acceptée le {{ formatDate(inv.acceptedAt!) }}
-            </Badge>
-            <Badge v-else-if="statusOf(inv) === 'pending'" variant="warning">
-              <Icon name="i-lucide-clock" />
-              En attente — expire le {{ formatDate(inv.expiresAt) }}
-            </Badge>
-            <Badge v-else>
-              <Icon name="i-lucide-clock-alert" />
-              Expirée
-            </Badge>
+        <div class="flex shrink-0 items-center gap-2">
+          <Badge v-if="statusOf(inv) === 'accepted'" variant="success">
+            Acceptée le {{ formatDay(inv.acceptedAt!) }}
+          </Badge>
+          <Badge v-else-if="statusOf(inv) === 'pending'" variant="warning">
+            Expire le {{ formatDay(inv.expiresAt) }}
+          </Badge>
+          <Badge v-else>Expirée</Badge>
 
-            <Tooltip v-if="statusOf(inv) === 'pending'">
-              <TooltipTrigger as-child>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  :aria-label="`Copier le lien d'invitation de ${inv.email}`"
-                  @click="copyLink(inv.inviteUrl)"
-                >
-                  <Icon name="i-lucide-copy" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Copier le lien</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger as-child>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  :aria-label="`Supprimer l'invitation de ${inv.email}`"
-                  @click="deleteInvitation(inv)"
-                >
-                  <Icon name="i-lucide-x" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                {{ statusOf(inv) === 'pending' ? 'Révoquer le lien' : 'Supprimer du suivi' }}
-              </TooltipContent>
-            </Tooltip>
-          </div>
+          <Tooltip v-if="statusOf(inv) === 'pending'">
+            <TooltipTrigger as-child>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                :aria-label="`Copier le lien d'invitation de ${inv.email}`"
+                @click="copyLink(inv.inviteUrl)"
+              >
+                <Icon name="i-lucide-copy" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Copier le lien</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger as-child>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                :aria-label="`Supprimer l'invitation de ${inv.email}`"
+                @click="deleteInvitation(inv)"
+              >
+                <Icon name="i-lucide-x" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              {{ statusOf(inv) === 'pending' ? 'Révoquer le lien' : 'Supprimer du suivi' }}
+            </TooltipContent>
+          </Tooltip>
         </div>
       </div>
-    </section>
+    </AppSection>
+
+    <button type="button" class="group relative block w-full overflow-hidden border-b text-left" @click="openInvite">
+      <PixelMosaic :seed="12" tone="grey" :cols="28" :rows="4" />
+      <span class="app-x relative block py-12">
+        <span class="inline-flex items-center gap-4 font-display text-2xl font-medium tracking-[-0.025em]">
+          Ajoutez un alternant à votre équipe
+          <i class="px-ic px-ic--next text-base transition-transform group-hover:translate-x-1" aria-hidden="true" />
+        </span>
+        <span class="mt-1.5 block text-base text-muted">Envoyez-lui un lien pour créer son compte.</span>
+      </span>
+    </button>
 
     <!-- Attribution : rattacher un compte apprenant existant à son réseau. -->
     <Dialog v-model:open="addOpen">
@@ -417,6 +410,7 @@
 <script setup lang="ts">
 import { z } from 'zod'
 import { toast } from 'vue-sonner'
+import { formatDay } from '~/shared/utils/dates'
 import {
   invitationCreateSchema,
   invitationStatus,
@@ -431,6 +425,8 @@ interface Learner {
   lastName: string
   role: 'Alternant' | 'Stagiaire'
   addedAt: string
+  avgGrade: number | null
+  attendanceRate: number | null
 }
 
 const { user } = useUserSession()
@@ -439,7 +435,6 @@ const tutorId = computed(() => user.value?.id)
 
 const {
   data,
-  status,
   error,
   refresh
 } = await useFetch<Learner[]>(
@@ -449,18 +444,14 @@ const {
 
 const learners = computed(() => data.value ?? [])
 
-// Bascule cards / tableau — cards par défaut : un tuteur suit peu de personnes.
+// Bascule cellules / tableau, cellules par défaut : un tuteur suit peu de personnes.
 type ViewMode = 'cards' | 'table'
 
 const viewMode = ref<ViewMode>('cards')
 const viewTabs: { value: ViewMode; icon: string; label: string }[] = [
-  { value: 'cards', icon: 'i-lucide-layout-grid', label: 'Vue cartes' },
+  { value: 'cards', icon: 'i-lucide-layout-grid', label: 'Vue en cellules' },
   { value: 'table', icon: 'i-lucide-table', label: 'Vue tableau' }
 ]
-
-function initialsOf(learner: { firstName: string; lastName: string }): string {
-  return `${learner.firstName[0] ?? ''}${learner.lastName[0] ?? ''}`.toUpperCase()
-}
 
 interface RiskEntry {
   student: { id: string; firstName: string; lastName: string }
@@ -482,15 +473,25 @@ function riskOf(studentId: string): RiskEntry | undefined {
   return riskByStudent.value.get(studentId)
 }
 
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric'
-})
-
-function formatDate(value: string): string {
-  return dateFormatter.format(new Date(value))
+/** « Alternant, 2 absences non excusées… » : le rôle, puis le premier signal. */
+function situationOf(learner: Learner): string {
+  const reason = riskOf(learner.id)?.reasons[0]
+  if (!reason) return learner.role
+  return `${learner.role}, ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`
 }
+
+// ─── Filtre par niveau de risque ────────────────────────────────────────────
+type RiskFilter = 'all' | RiskEntry['level']
+const filter = ref<RiskFilter>('all')
+
+const levelOf = (learner: Learner) => riskOf(learner.id)?.level ?? 'ok'
+const matches = (learner: Learner, value: RiskFilter) => value === 'all' || levelOf(learner) === value
+
+const filters = computed(() =>
+  ([['all', 'Tous'], ['alerte', 'Alerte'], ['vigilance', 'Vigilance'], ['ok', 'Aucun signal']] as [RiskFilter, string][])
+    .map(([value, label]) => ({ value, label, count: learners.value.filter((l) => matches(l, value)).length }))
+)
+const shown = computed(() => learners.value.filter((l) => matches(l, filter.value)))
 
 function errorDetail(err: { data?: { statusMessage?: string }; message?: string }): string | undefined {
   return err.data?.statusMessage || err.message

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
 import { spacePrefixOf } from '~/shared/utils/auth-redirect'
+import { formatDayLong } from '~/shared/utils/dates'
 import type { ReportCardSnapshot } from '~/shared/utils/report-periods'
 import type { SignatureBlock } from '~/shared/utils/signatures'
 
@@ -62,23 +63,22 @@ const tutorName = computed<string>(() =>
 )
 
 /* --- Dates --- */
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric'
-})
-
 function formatDate(value: string | null): string {
-  if (!value) return '-'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '-' : dateFormatter.format(date)
+  return value ? formatDayLong(value) : '-'
 }
 
 const periodRange = computed<string>(() =>
   card.value
-    ? `du ${formatDate(card.value.period.startDate)} au ${formatDate(card.value.period.endDate)}`
+    ? `Du ${formatDate(card.value.period.startDate)} au ${formatDate(card.value.period.endDate)}`
     : ''
 )
+
+const identity = computed(() => [
+  ['Alternant', studentName.value],
+  ['Tuteur', tutorName.value],
+  ['Période', card.value?.period.label ?? ''],
+  ['Publié le', formatDate(card.value?.publishedAt ?? null)]
+] as const)
 
 /* --- Signature --- */
 const signPending = ref(false)
@@ -111,31 +111,26 @@ function readErrorMessage(err: unknown): string | null {
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6 print:px-0 print:py-0">
-    <Button variant="link" :to="`${space}/bulletins`" class="print:hidden">
-      <Icon name="i-lucide-arrow-left" />
-      Retour aux bulletins
-    </Button>
+  <div>
+    <PageLoader v-if="status === 'pending'" />
 
-    <div v-if="status === 'pending'" class="flex justify-center py-12">
-      <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
-    </div>
-
-    <Alert v-else-if="error" variant="destructive">
+    <Alert v-else-if="error" variant="destructive" class="app-alert">
       <AlertTitle>Bulletin introuvable</AlertTitle>
       <AlertDescription>Ce bulletin n'existe pas ou ne vous est pas accessible.</AlertDescription>
     </Alert>
 
     <template v-else-if="card">
       <!-- En-tête imprimé (masqué à l'écran) -->
-      <div class="print-only border-b border-[var(--ui-border)] pb-3 mb-6">
+      <div class="print-only border-b pb-3 mb-6">
         <p class="text-lg font-extrabold tracking-tight">alternup</p>
-        <p class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-muted)]">
-          Bulletin périodique
-        </p>
+        <p class="text-xs text-muted">Bulletin périodique</p>
       </div>
 
-      <PageHeader :title="`Bulletin ${card.period.label}`" :subtitle="periodRange">
+      <PageHeader
+        :title="`Bulletin ${card.period.label}`"
+        :subtitle="periodRange"
+        :parent="{ label: 'Bulletins', to: `${space}/bulletins` }"
+      >
         <template #actions>
           <Button variant="outline" class="print:hidden" @click="onPrint">
             <Icon name="i-lucide-printer" />
@@ -145,45 +140,14 @@ function readErrorMessage(err: unknown): string | null {
       </PageHeader>
 
       <!-- Identité -->
-      <dl
-        class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 text-sm print-avoid-break"
-      >
-        <div>
-          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
-            Alternant
-          </dt>
-          <dd class="text-[var(--ui-text-toned)] mt-0.5">{{ studentName }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
-            Tuteur
-          </dt>
-          <dd class="text-[var(--ui-text-toned)] mt-0.5">{{ tutorName }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
-            Période
-          </dt>
-          <dd class="text-[var(--ui-text-toned)] mt-0.5">{{ periodRange }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
-            Publié le
-          </dt>
-          <dd class="text-[var(--ui-text-toned)] mt-0.5">
-            {{ formatDate(card.publishedAt) }}
-          </dd>
+      <dl class="app-dl app-x grid grid-cols-2 gap-x-6 gap-y-5 border-b py-6 print-avoid-break sm:grid-cols-4 print:grid-cols-4">
+        <div v-for="[label, value] in identity" :key="label">
+          <dt>{{ label }}</dt>
+          <dd>{{ value }}</dd>
         </div>
       </dl>
 
-      <div
-        class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 print:border-0 print:p-0"
-      >
-        <ReportCardDocument
-          :snapshot="snapshot"
-          :general-comment="card.generalComment"
-        />
-      </div>
+      <ReportCardDocument :snapshot="snapshot" :general-comment="card.generalComment" />
 
       <DocumentSignatures
         :block="card.signatures"
@@ -193,7 +157,7 @@ function readErrorMessage(err: unknown): string | null {
         @sign="onSign"
       />
 
-      <p class="print-only text-xs text-[var(--ui-text-dimmed)] pt-4">
+      <p class="print-only pt-4 text-xs text-muted">
         Document généré par Alternup. Les signatures ci-dessus sont horodatées
         et conservées en base.
       </p>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatDayLong } from '~/shared/utils/dates'
+
 interface Props {
   title: string
   body: string
@@ -11,49 +13,25 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'medium',
-  timeStyle: 'short'
-})
-
-const formattedDate = computed<string>(() =>
-  dateFormatter.format(new Date(props.createdAt))
-)
-
 const authorName = computed<string | null>(() =>
   props.author ? `${props.author.firstName} ${props.author.lastName}` : null
 )
 </script>
 
 <template>
-  <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5">
-    <div class="flex items-start justify-between gap-3">
-      <div class="min-w-0 space-y-1">
-        <div
-          v-if="pinned"
-          class="flex items-center gap-1 text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]"
-        >
-          <Icon name="i-lucide-pin" class="size-3.5" />
-          <span>Épinglé</span>
-        </div>
-        <h3 class="text-base font-semibold text-[var(--ui-text)]">
-          {{ title }}
-        </h3>
-      </div>
-      <Badge v-if="unread" variant="info">
-        Nouveau
-      </Badge>
+  <article class="app-x grid gap-x-8 gap-y-2 border-b py-6 lg:grid-cols-[180px_minmax(0,680px)]">
+    <div class="text-[15px] text-muted">
+      <p>{{ formatDayLong(createdAt) }}</p>
+      <p v-if="authorName">{{ authorName }}</p>
+      <p v-if="readInfo">{{ readInfo }}</p>
     </div>
-
-    <p class="mt-3 whitespace-pre-line text-sm text-[var(--ui-text-toned)]">
-      {{ body }}
-    </p>
-
-    <div class="mt-4 flex items-center justify-between gap-3 text-xs text-[var(--ui-text-muted)]">
-      <span>
-        <template v-if="authorName">{{ authorName }} · </template>{{ formattedDate }}
-      </span>
-      <span v-if="readInfo" class="shrink-0">{{ readInfo }}</span>
+    <div class="min-w-0">
+      <h2 class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xl leading-tight font-medium">
+        {{ title }}
+        <Badge v-if="pinned" variant="secondary"><Icon name="i-lucide-pin" />Épinglée</Badge>
+        <Badge v-if="unread" variant="brand">Nouveau</Badge>
+      </h2>
+      <p class="mt-2 text-base whitespace-pre-line text-muted">{{ body }}</p>
     </div>
-  </div>
+  </article>
 </template>

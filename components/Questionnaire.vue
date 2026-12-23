@@ -5,15 +5,15 @@
        directionnelles et focus déplacé sur la nouvelle question. La logique de
        navigation (branchement, complétude) vient de shared/utils/questionnaire.ts. -->
   <div v-if="current" class="questionnaire">
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-4" :class="{ invisible: !progressLabel }">
       <p
-        class="px-label min-w-[16ch] tabular-nums"
+        class="min-w-[15ch] text-[15px] text-muted tabular-nums"
         aria-live="polite"
       >
         {{ progressLabel }}
       </p>
       <div
-        class="h-1 max-w-xs flex-1 overflow-hidden rounded-full bg-[var(--ui-bg-accented)]"
+        class="h-1.5 max-w-xs flex-1 bg-accented"
         role="progressbar"
         aria-label="Progression du questionnaire"
         :aria-valuemin="0"
@@ -21,7 +21,7 @@
         :aria-valuenow="progress.index"
       >
         <div
-          class="h-full rounded-full bg-[var(--ui-primary)] transition-[width] duration-300 ease-out"
+          class="h-full bg-[var(--ui-primary)] transition-[width] duration-300 ease-out"
           :style="{ width: `${progressPercent}%` }"
         />
       </div>
@@ -37,16 +37,16 @@
           class="mt-8"
           :aria-labelledby="`q-title-${current.id}`"
         >
-          <h2
+          <h1
             :id="`q-title-${current.id}`"
             tabindex="-1"
-            class="text-3xl font-medium tracking-[-0.035em] leading-[1.1] text-[var(--ui-text)] outline-none sm:text-[40px]"
+            class="text-4xl leading-[1.08] font-medium text-balance outline-none sm:text-[44px]"
           >
             {{ current.title }}
-          </h2>
+          </h1>
           <p
             v-if="current.description"
-            class="mt-3 text-base text-[var(--ui-text-muted)]"
+            class="mt-3 text-[17px] text-pretty text-muted"
           >
             {{ current.description }}
           </p>
@@ -85,7 +85,7 @@
             </div>
           </div>
 
-          <p v-if="error" role="alert" class="mt-4 text-sm text-[var(--ui-error)]">
+          <p v-if="error" role="alert" class="mt-4 text-[15px] text-[var(--ui-error)]">
             {{ error }}
           </p>
         </section>
@@ -114,7 +114,8 @@
           </Button>
           <Button
             type="submit"
-            size="lg"
+            size="xl"
+            class="px-4 text-[15px]"
             :loading="submitting"
           >
             {{ nextLabel }}
@@ -272,7 +273,7 @@ function focusCurrent() {
   const root = panel.value
   if (!root) return
   const input = root.querySelector<HTMLElement>('input, textarea, select')
-  const target = input ?? root.querySelector<HTMLElement>('h2[tabindex="-1"]')
+  const target = input ?? root.querySelector<HTMLElement>('h1[tabindex="-1"]')
   target?.focus({ preventScroll: true })
 }
 

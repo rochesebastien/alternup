@@ -1,198 +1,148 @@
-<script setup lang="ts">
-interface TrendPoint {
-  label: string
-  value: number | null
-}
-
-const props = withDefaults(
-  defineProps<{
-    data: TrendPoint[]
-    height?: number
-    suffix?: string
-  }>(),
-  {
-    height: 200,
-    suffix: '',
-  },
-)
-
-const W = 800
-const PAD_TOP = 8
-const PAD_BOTTOM = 24
-const PAD_X = 4
-
-interface ScaledPoint {
-  x: number
-  y: number
-  value: number
-}
-
-const hasData = computed<boolean>(() =>
-  props.data.some((p) => p.value !== null && Number.isFinite(p.value as number)),
-)
-
-const bounds = computed<{ min: number; max: number }>(() => {
-  const values = props.data
-    .map((p) => p.value)
-    .filter((v): v is number => v !== null && Number.isFinite(v))
-  if (values.length === 0) return { min: 0, max: 1 }
-  let min = Math.min(...values)
-  let max = Math.max(...values)
-  min = min - 1
-  max = max + 1
-  if (min === max) {
-    min -= 1
-    max += 1
-  }
-  return { min, max }
-})
-
-// Coordonnées X/Y de chaque point non-null, avec l'index d'origine conservé.
-const scaledPoints = computed<Array<ScaledPoint | null>>(() => {
-  const h = props.height
-  const { min, max } = bounds.value
-  const n = props.data.length
-  const usableW = W - PAD_X * 2
-  const usableH = h - PAD_TOP - PAD_BOTTOM
-  const denom = max - min || 1
-  const step = n > 1 ? usableW / (n - 1) : 0
-
-  return props.data.map((p, i) => {
-    if (p.value === null || !Number.isFinite(p.value)) return null
-    const x = PAD_X + (n > 1 ? step * i : usableW / 2)
-    const ratio = (p.value - min) / denom
-    const y = PAD_TOP + usableH * (1 - ratio)
-    return { x, y, value: p.value }
-  })
-})
-
-// Regroupe les points contigus non-null en segments séparés (casse sur les null).
-const segments = computed<ScaledPoint[][]>(() => {
-  const result: ScaledPoint[][] = []
-  let current: ScaledPoint[] = []
-  for (const pt of scaledPoints.value) {
-    if (pt === null) {
-      if (current.length > 0) {
-        result.push(current)
-        current = []
-      }
-    } else {
-      current.push(pt)
-    }
-  }
-  if (current.length > 0) result.push(current)
-  return result
-})
-
-// Construit un path lissé (Catmull-Rom -> Bézier cubique) pour une liste de points.
-function buildSmoothPath(pts: ScaledPoint[]): string {
-  if (pts.length === 0) return ''
-  if (pts.length === 1) {
-    const p = pts[0]!
-    return `M ${p.x.toFixed(2)} ${p.y.toFixed(2)} L ${p.x.toFixed(2)} ${p.y.toFixed(2)}`
-  }
-  let d = `M ${pts[0]!.x.toFixed(2)} ${pts[0]!.y.toFixed(2)}`
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] ?? pts[i]!
-    const p1 = pts[i]!
-    const p2 = pts[i + 1]!
-    const p3 = pts[i + 2] ?? p2
-    const c1x = p1.x + (p2.x - p0.x) / 6
-    const c1y = p1.y + (p2.y - p0.y) / 6
-    const c2x = p2.x - (p3.x - p1.x) / 6
-    const c2y = p2.y - (p3.y - p1.y) / 6
-    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`
-  }
-  return d
-}
-
-const linePaths = computed<string[]>(() =>
-  segments.value.map((seg) => buildSmoothPath(seg)).filter((d) => d.length > 0),
-)
-
-// Aire sous la courbe: reprend le tracé lissé puis referme jusqu'au bas.
-const areaPaths = computed<string[]>(() => {
-  const baseY = props.height - PAD_BOTTOM
-  return segments.value
-    .filter((seg) => seg.length > 0)
-    .map((seg) => {
-      const line = buildSmoothPath(seg)
-      const first = seg[0]!
-      const last = seg[seg.length - 1]!
-      return `${line} L ${last.x.toFixed(2)} ${baseY.toFixed(2)} L ${first.x.toFixed(2)} ${baseY.toFixed(2)} Z`
-    })
-})
-
-const dots = computed<ScaledPoint[]>(() =>
-  scaledPoints.value.filter((p): p is ScaledPoint => p !== null),
-)
-
-// useId() = identifiant stable entre SSR et client (évite un mismatch d'hydratation).
-const gradientId = `trend-fill-${useId()}`
-
-const viewBox = computed<string>(() => `0 0 ${W} ${props.height}`)
-</script>
-
 <template>
-  <div class="w-full text-[var(--ui-text)]">
+  <!-- Courbe d'une seule série, sur 20. Le dernier point est mis en avant et étiqueté ;
+       les autres valeurs se lisent au survol, au clavier (flèches) et dans le tableau
+       réservé aux lecteurs d'écran. -->
+  <p v-if="!points.length" class="py-6 text-[15px] text-muted">Aucune note pour le moment.</p>
+  <div v-else ref="box" class="relative text-[var(--ui-text)]">
     <svg
-      class="w-full"
-      :viewBox="viewBox"
-      preserveAspectRatio="none"
-      aria-hidden="true"
+      class="block w-full touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      :height="height"
+      :viewBox="`0 0 ${width} ${height}`"
+      tabindex="0"
+      role="img"
+      :aria-label="`${label}, dernière valeur ${format(last.value)}. Flèches pour parcourir les mois.`"
+      @pointermove="onMove"
+      @pointerleave="active = null"
+      @blur="active = null"
+      @keydown.left.prevent="step(-1)"
+      @keydown.right.prevent="step(1)"
     >
-      <defs>
-        <linearGradient :id="gradientId" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="currentColor" stop-opacity="0.12" />
-          <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
-        </linearGradient>
-      </defs>
-
-      <template v-if="hasData">
-        <path
-          v-for="(area, i) in areaPaths"
-          :key="`area-${i}`"
-          :d="area"
-          :fill="`url(#${gradientId})`"
-          stroke="none"
-        />
-        <path
-          v-for="(line, i) in linePaths"
-          :key="`line-${i}`"
-          :d="line"
-          fill="none"
+      <g v-for="tick in ticks" :key="tick">
+        <line :x1="LEFT" :x2="width - RIGHT" :y1="y(tick)" :y2="y(tick)" stroke="var(--ui-border)" />
+        <text x="0" :y="y(tick) + 4.5" font-size="13.5" fill="var(--ui-text-muted)">{{ format(tick) }}</text>
+      </g>
+      <line v-if="current" :x1="current.x" :x2="current.x" :y1="TOP" :y2="height - BOTTOM" stroke="var(--ui-text-dimmed)" />
+      <path :d="path" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      <template v-for="point in points" :key="point.index">
+        <rect
+          v-if="point === last"
+          :x="point.x - 6"
+          :y="point.y - 6"
+          width="12"
+          height="12"
+          fill="var(--ui-primary)"
           stroke="currentColor"
           stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          vector-effect="non-scaling-stroke"
         />
-        <circle
-          v-for="(dot, i) in dots"
-          :key="`dot-${i}`"
-          :cx="dot.x"
-          :cy="dot.y"
-          r="3"
-          fill="var(--ui-bg-elevated)"
-          stroke="currentColor"
-          stroke-width="2"
-          vector-effect="non-scaling-stroke"
-        />
+        <rect v-else :x="point.x - 4" :y="point.y - 4" width="8" height="8" fill="currentColor" stroke="var(--ui-bg)" />
       </template>
+      <text
+        v-if="!current"
+        :x="Math.min(last.x, width - 22)"
+        :y="last.y - 17"
+        text-anchor="middle"
+        font-size="14.5"
+        font-weight="600"
+        fill="currentColor"
+      >{{ format(last.value) }}</text>
+      <text
+        v-for="(item, i) in data"
+        :key="i"
+        :x="x(i)"
+        :y="height - 6"
+        :text-anchor="i === data.length - 1 && data.length > 1 ? 'end' : i === 0 && data.length > 1 ? 'start' : 'middle'"
+        font-size="13.5"
+        :fill="current?.index === i ? 'currentColor' : 'var(--ui-text-muted)'"
+      >{{ item.label }}</text>
     </svg>
-
     <p
-      v-if="!hasData"
-      class="mt-2 text-center text-xs text-[var(--ui-text-dimmed)]"
+      v-if="current"
+      class="pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded-md bg-inverted px-2.5 py-1.5 text-sm whitespace-nowrap text-inverted"
+      :style="{ left: `${Math.min(Math.max(current.x, 44), width - 44)}px`, top: `${current.y - 14}px` }"
+      aria-live="polite"
     >
-      Aucune donnée disponible
+      <strong class="font-semibold">{{ format(current.value) }}</strong> · {{ data[current.index]?.label }}
     </p>
-
-    <div
-      v-if="data.length > 0"
-      class="mt-2 flex justify-between text-xs text-[var(--ui-text-dimmed)]"
-    >
-      <span v-for="(point, i) in data" :key="`lbl-${i}`">{{ point.label }}</span>
-    </div>
+    <table class="sr-only">
+      <caption>{{ label }}</caption>
+      <tbody>
+        <tr v-for="(item, i) in data" :key="i">
+          <th scope="row">{{ item.label }}</th>
+          <td>{{ item.value === null ? 'aucune note' : format(item.value) }}</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </template>
+
+<script setup lang="ts">
+const props = withDefaults(
+  defineProps<{
+    data: { label: string; value: number | null }[]
+    label?: string
+    height?: number
+    /** Plafond de l'échelle : une note ne dépasse pas 20. */
+    max?: number
+  }>(),
+  { label: 'Moyenne mensuelle', height: 236, max: 20 }
+)
+
+const LEFT = 40
+const RIGHT = 16
+const TOP = 24
+const BOTTOM = 36
+
+const numberFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
+const format = (value: number) => numberFormat.format(value)
+
+// Largeur réelle : les repères restent carrés. Valeur fixe au rendu serveur.
+const box = useTemplateRef('box')
+const { width: measured } = useElementSize(box)
+const width = computed(() => Math.round(measured.value) || 640)
+
+// Échelle calée sur des entiers, à trois traits : bas, milieu, haut.
+const scale = computed(() => {
+  const values = props.data.flatMap((d) => (d.value === null ? [] : [d.value]))
+  let low = Math.max(0, Math.floor(Math.min(...values) - 2))
+  const high = Math.min(props.max, Math.ceil(Math.max(...values) + 2))
+  if ((high - low) % 2) low = low > 0 ? low - 1 : low + 1
+  return { low, high }
+})
+const ticks = computed(() => [scale.value.high, (scale.value.high + scale.value.low) / 2, scale.value.low])
+
+const x = (i: number) =>
+  props.data.length > 1
+    ? LEFT + (i * (width.value - LEFT - RIGHT)) / (props.data.length - 1)
+    : (LEFT + width.value - RIGHT) / 2
+const y = (value: number) =>
+  TOP + ((scale.value.high - value) / (scale.value.high - scale.value.low || 1)) * (props.height - TOP - BOTTOM)
+
+const points = computed(() =>
+  props.data.flatMap((d, index) => (d.value === null ? [] : [{ index, value: d.value, x: x(index), y: y(d.value) }]))
+)
+const last = computed(() => points.value.at(-1)!)
+
+// Un mois sans note coupe la ligne : la relier inventerait une valeur.
+const path = computed(() =>
+  points.value
+    .map((p, i) => `${i && points.value[i - 1]?.index === p.index - 1 ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    .join('')
+)
+
+const active = ref<number | null>(null)
+const current = computed(() => (active.value === null ? null : points.value[active.value] ?? null))
+
+function onMove(event: PointerEvent) {
+  const left = (event.currentTarget as Element).getBoundingClientRect().left
+  const at = event.clientX - left
+  active.value = points.value.reduce(
+    (best, p, i) => (Math.abs(p.x - at) < Math.abs(points.value[best]!.x - at) ? i : best),
+    0
+  )
+}
+
+function step(delta: number) {
+  const from = active.value ?? points.value.length - 1 - delta
+  active.value = Math.min(Math.max(from + delta, 0), points.value.length - 1)
+}
+</script>

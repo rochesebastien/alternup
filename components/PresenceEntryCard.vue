@@ -38,38 +38,24 @@ const isRevised = computed(() => props.entry.revisionCount > 1)
 </script>
 
 <template>
-  <div
-    class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-4 flex items-center justify-between gap-4 flex-wrap"
-  >
-    <div class="min-w-0 space-y-1">
-      <div class="flex items-center gap-2 flex-wrap">
-        <p class="text-sm font-semibold text-[var(--ui-text)] first-letter:uppercase">
-          {{ dayLabel }}
-        </p>
-        <Badge v-if="showStudent && entry.student">
-          {{ entry.student.firstName }} {{ entry.student.lastName }}
-        </Badge>
-        <Badge>
-          <Icon :name="presenceKindIcon(entry.kind)" />
-          {{ presenceKindShortLabel(entry.kind) }}
-        </Badge>
-        <Badge v-if="showHistory && isRevised" variant="warning">
-          Modifié
-        </Badge>
-      </div>
-      <p class="text-sm text-[var(--ui-text-muted)] flex items-center gap-1.5">
-        <Icon name="i-lucide-clock" class="size-3.5 shrink-0" />
-        {{ entry.startTime }} → {{ entry.endTime }}
+  <div class="app-row flex-wrap">
+    <UserAvatar v-if="showStudent && entry.student" :person="entry.student" />
+    <span v-else class="app-tile" aria-hidden="true">
+      <Icon :name="presenceKindIcon(entry.kind)" class="size-[18px]" />
+    </span>
+    <div class="min-w-0 flex-1 basis-56">
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-medium">
+        <template v-if="showStudent && entry.student">{{ entry.student.firstName }} {{ entry.student.lastName }}, {{ dayLabel }}</template>
+        <span v-else class="first-letter:uppercase">{{ dayLabel }}</span>
+        <Badge v-if="showHistory && isRevised" variant="warning">Modifié</Badge>
       </p>
-      <p v-if="entry.recordedBy" class="text-xs text-[var(--ui-text-dimmed)]">
-        Pointé par {{ entry.recordedBy.firstName }} {{ entry.recordedBy.lastName }}
+      <p class="text-[15px] text-muted">
+        {{ presenceKindShortLabel(entry.kind) }}, de {{ entry.startTime }} à {{ entry.endTime }}<template v-if="entry.recordedBy">, pointé par {{ entry.recordedBy.firstName }} {{ entry.recordedBy.lastName }}</template>
       </p>
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <Badge v-if="countsAsWorked(entry.kind)">
-        {{ durationLabel }}
-      </Badge>
+      <span v-if="countsAsWorked(entry.kind)" class="mr-2 font-display text-lg font-medium">{{ durationLabel }}</span>
       <Button
         v-if="showHistory"
         variant="ghost"

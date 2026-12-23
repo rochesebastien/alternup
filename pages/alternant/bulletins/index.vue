@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDayLong } from '~/shared/utils/dates'
 import type { ReportCardSnapshot } from '~/shared/utils/report-periods'
 
 interface ReportCardItem {
@@ -24,46 +25,31 @@ const { data: cards, error: cardsError } = await useFetch<ReportCardItem[]>(
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Bulletins"
       subtitle="Vos bulletins d'évaluation publiés."
     />
 
-    <Alert v-if="cardsError" variant="destructive">
+    <Alert v-if="cardsError" variant="destructive" class="app-alert">
       <AlertTitle>Erreur de chargement</AlertTitle>
       <AlertDescription>{{ cardsError.message }}</AlertDescription>
     </Alert>
 
-    <div
-      v-if="cards.length === 0"
-      class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
+    <EmptyState v-if="cards.length === 0" class="border-t-0 border-b" text="Vous n'avez pas encore de bulletin publié." icon="cap" />
+    <AppSection
+      v-for="card in cards"
+      :key="card.id"
+      :title="card.period.label"
+      :description="`Du ${formatDayLong(card.period.startDate)} au ${formatDayLong(card.period.endDate)}`"
     >
-      Vous n'avez pas encore de bulletin publié.
-    </div>
-
-    <div v-else class="space-y-6">
-      <div
-        v-for="card in cards"
-        :key="card.id"
-        class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-4"
-      >
-        <ReportCardView
-          :snapshot="card.snapshot"
-          :general-comment="card.generalComment"
-          :period-label="card.period.label"
-        />
-
-        <div class="flex justify-end">
-          <Button
-            variant="outline"
-            :to="`/alternant/bulletins/carte/${card.id}`"
-          >
-            <Icon name="i-lucide-pen-line" />
-            Consulter et signer
-          </Button>
-        </div>
-      </div>
-    </div>
+      <template #aside>
+        <Button :to="`/alternant/bulletins/carte/${card.id}`" class="h-11 px-4 text-[15px]">
+          <Icon name="i-lucide-pen-line" />
+          Consulter et signer
+        </Button>
+      </template>
+      <ReportCardView :snapshot="card.snapshot" :general-comment="card.generalComment" />
+    </AppSection>
   </div>
 </template>

@@ -1,56 +1,39 @@
 <template>
-  <div class="w-full max-w-3xl mx-auto px-6 py-10 space-y-6">
-    <PageHeader title="Mon compte" subtitle="Informations de votre profil Alternup." />
+  <div>
+    <PageHeader title="Mon compte" subtitle="Votre identité, votre parcours et votre mot de passe." />
 
     <!-- Identité : lecture + édition du prénom / nom -->
-    <section
-      v-if="user"
-      class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-6 space-y-5"
-    >
-      <div class="flex items-start justify-between gap-4">
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-          <span
-            class="size-11 shrink-0 rounded-full bg-[var(--ui-bg-accented)] text-[var(--ui-text)] text-sm font-semibold flex items-center justify-center"
-          >
-            {{ initials }}
-          </span>
-          <div class="min-w-0">
-            <p class="text-base font-semibold text-[var(--ui-text)] truncate">
-              {{ user.firstName }} {{ user.lastName }}
-            </p>
-            <p class="text-sm text-[var(--ui-text-muted)] truncate">{{ user.email }}</p>
-          </div>
-        </div>
-        <Button
-          v-if="!editing"
-          variant="outline"
-          size="sm"
-          @click="openEdit"
-        >
+    <section v-if="user" class="app-x grid gap-x-12 gap-y-6 border-b py-8 lg:grid-cols-[300px_minmax(0,680px)]">
+      <div>
+        <h2 class="text-[22px] leading-[1.15] font-medium">Identité</h2>
+        <Button v-if="!editing" variant="outline" class="mt-4 h-11 px-4 text-[15px]" @click="openEdit">
           <Icon name="i-lucide-pencil" />
           Modifier
         </Button>
       </div>
 
       <!-- Lecture -->
-      <dl v-if="!editing" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
-        <div>
-          <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">Prénom</dt>
-          <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ user.firstName }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">Nom</dt>
-          <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ user.lastName }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">Email</dt>
-          <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ user.email }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">Rôle</dt>
-          <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ roleLabel }}</dd>
-        </div>
-      </dl>
+      <div v-if="!editing" class="flex flex-wrap items-start gap-x-6 gap-y-4">
+        <UserAvatar :person="user" size="xl" tone="brand" />
+        <dl class="app-dl grid min-w-0 flex-1 basis-64 gap-x-8 gap-y-5 sm:grid-cols-2">
+          <div>
+            <dt>Prénom</dt>
+            <dd>{{ user.firstName }}</dd>
+          </div>
+          <div>
+            <dt>Nom</dt>
+            <dd>{{ user.lastName }}</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd class="break-all">{{ user.email }}</dd>
+          </div>
+          <div>
+            <dt>Rôle</dt>
+            <dd>{{ roleLabel }}</dd>
+          </div>
+        </dl>
+      </div>
 
       <!-- Édition -->
       <Form
@@ -69,7 +52,7 @@
           </FormField>
         </div>
 
-        <p class="text-xs text-[var(--ui-text-muted)]">
+        <p class="text-[15px] text-muted">
           L'adresse e-mail et le rôle ne sont pas modifiables ici : contactez votre tuteur si
           l'un des deux est incorrect.
         </p>
@@ -90,54 +73,39 @@
     </section>
 
     <!-- Parcours : réponses au questionnaire de bienvenue (/onboarding) -->
-    <section
-      v-if="user"
-      class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-6 space-y-5"
-    >
-      <div class="flex items-start justify-between gap-4">
-        <div class="flex-1 min-w-0">
-          <h2 class="text-base font-semibold text-[var(--ui-text)]">Mon parcours</h2>
-          <p class="text-sm text-[var(--ui-text-muted)] mt-1">
-            {{
-              user.role === Role.Tutor
-                ? 'Votre rôle, votre organisation et vos attentes, tels que renseignés à votre arrivée.'
-                : 'Votre formation, votre entreprise et vos attentes, tels que renseignés à votre arrivée.'
-            }}
-          </p>
-        </div>
-        <Button variant="outline" size="sm" to="/onboarding?again=1">
+    <section v-if="user" class="app-x grid gap-x-12 gap-y-6 border-b py-8 lg:grid-cols-[300px_minmax(0,680px)]">
+      <div>
+        <h2 class="text-[22px] leading-[1.15] font-medium">Mon parcours</h2>
+        <p class="mt-2 text-[15px] text-muted">
+          {{
+            user.role === Role.Tutor
+              ? 'Votre rôle, votre organisation et vos attentes.'
+              : 'Votre formation, votre entreprise et vos attentes.'
+          }}
+        </p>
+        <Button variant="outline" class="mt-4 h-11 px-4 text-[15px]" to="/onboarding?again=1">
           <Icon :name="parcours.length ? 'i-lucide-pencil' : 'i-lucide-sparkles'" />
           {{ parcours.length ? 'Modifier' : 'Répondre' }}
         </Button>
       </div>
 
-      <dl v-if="parcours.length" class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
+      <dl v-if="parcours.length" class="app-dl grid gap-x-8 gap-y-5 sm:grid-cols-2">
         <div v-for="row in parcours" :key="row.label">
-          <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">{{ row.label }}</dt>
-          <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ row.value }}</dd>
+          <dt>{{ row.label }}</dt>
+          <dd>{{ row.value }}</dd>
         </div>
       </dl>
-      <p v-else class="text-sm text-[var(--ui-text-muted)]">
+      <p v-else class="text-base text-muted">
         Vous n'avez pas encore répondu au questionnaire de bienvenue. Deux minutes suffisent.
       </p>
     </section>
 
     <!-- Mot de passe -->
-    <section class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-6 space-y-5">
-      <div class="flex items-start justify-between gap-4">
-        <div class="flex-1 min-w-0">
-          <h2 class="text-base font-semibold text-[var(--ui-text)]">Mot de passe</h2>
-          <p class="text-sm text-[var(--ui-text-muted)] mt-1">
-            {{ MIN_PASSWORD_LENGTH }} caractères minimum. Votre mot de passe actuel est demandé
-            pour confirmer le changement.
-          </p>
-        </div>
-        <Button
-          v-if="!changingPassword"
-          variant="outline"
-          size="sm"
-          @click="openPassword"
-        >
+    <section class="app-x grid gap-x-12 gap-y-6 border-b py-8 lg:grid-cols-[300px_minmax(0,680px)]">
+      <div>
+        <h2 class="text-[22px] leading-[1.15] font-medium">Mot de passe</h2>
+        <p class="mt-2 text-[15px] text-muted">{{ MIN_PASSWORD_LENGTH }} caractères minimum.</p>
+        <Button v-if="!changingPassword" variant="outline" class="mt-4 h-11 px-4 text-[15px]" @click="openPassword">
           <Icon name="i-lucide-key-round" />
           Changer
         </Button>
@@ -210,12 +178,6 @@ const ROLE_LABELS: Record<string, string> = {
   [Role.Stagiaire]: 'Stagiaire'
 }
 const roleLabel = computed(() => (user.value ? ROLE_LABELS[user.value.role] ?? user.value.role : ''))
-
-const initials = computed(() =>
-  user.value
-    ? `${user.value.firstName.charAt(0)}${user.value.lastName.charAt(0)}`.toUpperCase()
-    : ''
-)
 
 // --- Parcours (questionnaire de bienvenue) ---------------------------------
 const { data: onboarding } = await useFetch<OnboardingProfileView | null>('/api/onboarding', {

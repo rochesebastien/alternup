@@ -81,18 +81,18 @@ watch(open, (value) => {
       >
         Aucun historique disponible pour ce pointage.
       </div>
-      <ul v-else class="space-y-3">
+      <ul v-else class="divide-y border-y">
         <li
           v-for="revision in revisions"
           :key="revision.id"
-          class="rounded-lg border border-[var(--ui-border)] p-3 space-y-1"
+          class="py-3"
         >
-          <p class="text-sm text-[var(--ui-text)]">
-            <span class="font-semibold">{{ revision.changedBy.firstName }} {{ revision.changedBy.lastName }}</span>
-            {{ actionLabel(revision) }} — {{ revision.startTime }} → {{ revision.endTime }}
-            · {{ presenceKindLabel(revision.kind) }}
+          <p class="text-base">
+            <span class="font-medium">{{ revision.changedBy.firstName }} {{ revision.changedBy.lastName }}</span>
+            {{ actionLabel(revision) }} : de {{ revision.startTime }} à {{ revision.endTime }},
+            {{ presenceKindLabel(revision.kind) }}
           </p>
-          <p class="text-xs text-[var(--ui-text-dimmed)]">
+          <p class="text-sm text-muted">
             {{ changedAtFormatter.format(new Date(revision.changedAt)) }}
           </p>
         </li>

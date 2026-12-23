@@ -139,12 +139,14 @@ const learnerItems = computed<Array<{ label: string; value: string }>>(() =>
 // Un seul choix d'apprenant dans l'application : le sélecteur de cette page et
 // celui de la barre de navigation pilotent la même valeur. Une pré-sélection
 // par l'URL (?student=<id>, depuis la fiche 360°) l'emporte au chargement et
-// devient l'apprenant suivi.
-const route = useRoute()
+// devient l'apprenant suivi. Elle est posée en middleware : le layout, et sa pastille
+// d'apprenant, sont rendus avant le setup de la page.
+definePageMeta({
+  middleware: (to) => {
+    if (typeof to.query.student === 'string') useLearnerFocusId().value = to.query.student
+  }
+})
 const { focusId, setFocus } = useLearnerFocus()
-
-const queryStudent = typeof route.query.student === 'string' ? route.query.student : undefined
-if (queryStudent) setFocus(queryStudent)
 
 const selectedId = computed<string | undefined>({
   get: () => focusId.value ?? undefined,
@@ -197,193 +199,104 @@ async function assess(competencyId: string, level: CompetencyLevel) {
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
-    <PageHeader title="Compétences" subtitle="Référentiel et évaluation." />
+  <div>
+    <PageHeader title="Compétences" subtitle="Votre référentiel et le niveau de chaque alternant." />
 
-    <!-- Bloc Référentiel -->
-    <section class="space-y-4">
-      <h2 class="text-base font-semibold text-[var(--ui-text)]">Référentiel</h2>
-
-      <div
-        v-if="(framework?.length ?? 0) === 0"
-        class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-      >
-        Aucun domaine défini. Ajoutez-en un ci-dessous.
-      </div>
-
-      <div
-        v-for="domain in framework ?? []"
-        :key="domain.id"
-        class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-4"
-      >
-        <div class="flex items-center justify-between gap-4">
-          <h3 class="text-base font-semibold text-[var(--ui-text)]">
-            {{ domain.label }}
-          </h3>
-          <Tooltip>
-            <TooltipTrigger as-child>
-              <Button
-                variant="destructive-ghost"
-                size="icon-sm"
-                aria-label="Supprimer le domaine"
-                @click="removeDomain(domain.id)"
-              >
-                <Icon name="i-lucide-trash-2" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Supprimer le domaine</TooltipContent>
-          </Tooltip>
+    <div class="app-split">
+      <!-- Évaluation -->
+      <AppSection title="Évaluation" description="Le niveau est enregistré dès que vous le choisissez.">
+        <div class="app-x pb-6">
+          <FormField label="Alternant">
+            <SearchSelect v-model="selectedId" :items="learnerItems" placeholder="Sélectionner un alternant…" />
+          </FormField>
         </div>
-
-        <ul class="space-y-2">
-          <li
-            v-for="c in domain.competencies"
-            :key="c.id"
-            class="flex items-center justify-between gap-4"
-          >
-            <span class="text-sm text-[var(--ui-text)]">{{ c.label }}</span>
-            <Tooltip>
-              <TooltipTrigger as-child>
-                <Button
-                  variant="destructive-ghost"
-                  size="icon-sm"
-                  aria-label="Supprimer la compétence"
-                  @click="removeCompetency(c.id)"
-                >
-                  <Icon name="i-lucide-trash-2" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Supprimer la compétence</TooltipContent>
-            </Tooltip>
-          </li>
-          <li
-            v-if="domain.competencies.length === 0"
-            class="text-sm text-[var(--ui-text-muted)]"
-          >
-            Aucune compétence dans ce domaine.
-          </li>
-        </ul>
-
-        <div class="flex items-center gap-2 pt-1">
-          <Input
-            v-model="newCompetencyLabel[domain.id]"
-            placeholder="Nouvelle compétence…"
-            class="flex-1"
-            @keydown.enter="addCompetency(domain.id)"
-          />
-          <Button
-            :loading="competencyPending[domain.id]"
-            @click="addCompetency(domain.id)"
-          >
-            Ajouter
-          </Button>
-        </div>
-      </div>
-
-      <div
-        class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5"
-      >
-        <p
-          class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-3"
-        >
-          Ajouter un domaine
-        </p>
-        <div class="flex items-center gap-2">
-          <Input
-            v-model="newDomainLabel"
-            placeholder="Nom du domaine…"
-            class="flex-1"
-            @keydown.enter="addDomain"
-          />
-          <Button :loading="domainPending" @click="addDomain">
-            Ajouter
-          </Button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bloc Évaluation -->
-    <section class="space-y-4">
-      <h2 class="text-base font-semibold text-[var(--ui-text)]">Évaluation</h2>
-
-      <div
-        class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-4"
-      >
-        <FormField label="Alternant">
-          <SearchSelect
-            v-model="selectedId"
-            :items="learnerItems"
-            placeholder="Sélectionner un alternant…"
-          />
-        </FormField>
-
-        <div
-          v-if="!selectedId"
-          class="text-sm text-[var(--ui-text-muted)]"
-        >
-          Choisissez un alternant pour évaluer ses compétences.
-        </div>
-
+        <EmptyState v-if="!selectedId" text="Choisissez un alternant pour évaluer ses compétences." icon="target" />
+        <PageLoader v-else-if="evalPending" />
+        <EmptyState v-else-if="!evalMap?.domains.length" text="Aucun domaine dans le référentiel." icon="target" />
         <template v-else>
-          <div
-            v-if="evalPending"
-            class="text-sm text-[var(--ui-text-muted)]"
-          >
-            Chargement…
-          </div>
-
-          <div
-            v-else-if="(evalMap?.domains.length ?? 0) === 0"
-            class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-          >
-            Aucun domaine dans le référentiel.
-          </div>
-
-          <div
-            v-for="domain in evalMap?.domains ?? []"
-            v-else
-            :key="domain.id"
-            class="space-y-3"
-          >
-            <h3 class="text-sm font-semibold text-[var(--ui-text)]">
-              {{ domain.label }}
-            </h3>
-            <div
-              v-for="c in domain.competencies"
-              :key="c.id"
-              class="flex items-center justify-between gap-4"
-            >
-              <span class="text-sm text-[var(--ui-text)]">{{ c.label }}</span>
+          <section v-for="domain in evalMap.domains" :key="domain.id" class="border-t">
+            <h3 class="app-x bg-muted py-3 text-base font-medium">{{ domain.label }}</h3>
+            <div v-for="c in domain.competencies" :key="c.id" class="app-row">
+              <span class="min-w-0 flex-1 text-base">{{ c.label }}</span>
               <Select
                 :model-value="cellLevel(c.level)"
                 @update:model-value="assess(c.id, $event as CompetencyLevel)"
               >
                 <!-- Enregistrement en cours : le spinner prend la place du chevron. -->
                 <SelectTrigger
-                  :class="['w-44', assessPending[c.id] && '[&>svg:last-child]:hidden']"
+                  :class="['w-40 shrink-0 sm:w-44', assessPending[c.id] && '[&>svg:last-child]:hidden']"
                   :aria-label="`Niveau : ${c.label}`"
                 >
                   <SelectValue placeholder="Niveau…" />
-                  <Icon
-                    v-if="assessPending[c.id]"
-                    name="i-lucide-loader-circle"
-                    class="animate-spin opacity-50"
-                  />
+                  <Icon v-if="assessPending[c.id]" name="i-lucide-loader-circle" class="animate-spin opacity-50" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem
-                    v-for="option in COMPETENCY_LEVEL_OPTIONS"
-                    :key="option.value"
-                    :value="option.value"
-                  >
+                  <SelectItem v-for="option in COMPETENCY_LEVEL_OPTIONS" :key="option.value" :value="option.value">
                     {{ option.label }}
                   </SelectItem>
                 </SelectContent>
               </Select>
             </div>
-          </div>
+          </section>
         </template>
-      </div>
-    </section>
+      </AppSection>
+
+      <!-- Référentiel -->
+      <AppSection title="Référentiel" description="Les compétences évaluées, rangées par domaine.">
+        <section v-for="domain in framework ?? []" :key="domain.id" class="border-t">
+          <div class="app-x flex items-center justify-between gap-4 bg-muted py-2">
+            <h3 class="text-base font-medium">{{ domain.label }}</h3>
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <Button
+                  variant="destructive-ghost"
+                  size="icon-sm"
+                  :aria-label="`Supprimer le domaine ${domain.label}`"
+                  @click="removeDomain(domain.id)"
+                >
+                  <Icon name="i-lucide-trash-2" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Supprimer le domaine</TooltipContent>
+            </Tooltip>
+          </div>
+          <ul>
+            <li v-for="c in domain.competencies" :key="c.id" class="app-row !py-1.5">
+              <span class="min-w-0 flex-1 text-base">{{ c.label }}</span>
+              <Tooltip>
+                <TooltipTrigger as-child>
+                  <Button
+                    variant="destructive-ghost"
+                    size="icon-sm"
+                    :aria-label="`Supprimer la compétence ${c.label}`"
+                    @click="removeCompetency(c.id)"
+                  >
+                    <Icon name="i-lucide-trash-2" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Supprimer la compétence</TooltipContent>
+              </Tooltip>
+            </li>
+          </ul>
+          <form class="app-x flex items-center gap-2 border-t py-3" @submit.prevent="addCompetency(domain.id)">
+            <Input
+              v-model="newCompetencyLabel[domain.id]"
+              placeholder="Nouvelle compétence…"
+              :aria-label="`Nouvelle compétence dans ${domain.label}`"
+              class="flex-1"
+            />
+            <Button type="submit" variant="outline" :loading="competencyPending[domain.id]">Ajouter</Button>
+          </form>
+        </section>
+        <form class="app-x border-t py-5" @submit.prevent="addDomain">
+          <FormField label="Ajouter un domaine">
+            <div class="flex items-center gap-2">
+              <Input v-model="newDomainLabel" placeholder="Nom du domaine…" class="flex-1" />
+              <Button type="submit" :loading="domainPending">Ajouter</Button>
+            </div>
+          </FormField>
+        </form>
+      </AppSection>
+    </div>
   </div>
 </template>

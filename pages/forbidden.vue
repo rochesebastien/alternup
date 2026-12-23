@@ -1,5 +1,5 @@
 <template>
-  <div class="flex grow items-center justify-center px-4">
+  <div class="flex grow items-center justify-center px-4 py-24">
     <div class="max-w-sm text-center">
       <p class="px-label">Erreur 403</p>
       <h1 class="mt-2 text-4xl font-medium tracking-[-0.035em] text-[var(--ui-text)]">Accès refusé</h1>

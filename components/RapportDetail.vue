@@ -1,112 +1,95 @@
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
-    <Button variant="link" :to="`${space}/rapports`">
-      <Icon name="i-lucide-arrow-left" />
-      Retour aux rapports
-    </Button>
+  <div>
+    <PageLoader v-if="status === 'pending'" />
 
-    <div v-if="status === 'pending'" class="flex justify-center py-12">
-      <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
-    </div>
-
-    <Alert v-else-if="error" variant="destructive">
+    <Alert v-else-if="error" variant="destructive" class="app-alert">
       <AlertTitle>Erreur</AlertTitle>
       <AlertDescription>{{ error.message }}</AlertDescription>
     </Alert>
 
     <template v-else-if="report">
-      <PageHeader :title="report.title" :subtitle="formatRange(report.periodStart, report.periodEnd)">
-        <template #actions>
-          <div class="flex items-center gap-2">
-            <ReportStatusBadge :status="report.status" />
-            <template v-if="canAuthorEdit">
-              <Button variant="outline" @click="openEdit">
-                <Icon name="i-lucide-pencil" />
-                Modifier
-              </Button>
-              <Button :loading="submitPending" @click="onSubmit">
-                <Icon name="i-lucide-send" />
-                Soumettre
-              </Button>
-            </template>
-          </div>
+      <PageHeader
+        :title="report.title"
+        :subtitle="`Du ${formatDayLong(report.periodStart)} au ${formatDayLong(report.periodEnd)}`"
+        :parent="{ label: 'Rapports', to: `${space}/rapports` }"
+      >
+        <template #lead><ReportStatusBadge :status="report.status" /></template>
+        <template v-if="canAuthorEdit" #actions>
+          <Button :loading="submitPending" @click="onSubmit">
+            <Icon name="i-lucide-send" />
+            Soumettre
+          </Button>
+          <Button variant="outline" @click="openEdit">
+            <Icon name="i-lucide-pencil" />
+            Modifier
+          </Button>
         </template>
       </PageHeader>
 
-      <div class="flex flex-wrap gap-x-8 gap-y-2 text-sm">
-        <div>
-          <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">Alternant</p>
-          <p class="text-[var(--ui-text-toned)] mt-0.5">
-            {{ report.student.firstName }} {{ report.student.lastName }}
-          </p>
-        </div>
-        <div v-if="report.tutor">
-          <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">Tuteur</p>
-          <p class="text-[var(--ui-text-toned)] mt-0.5">
-            {{ report.tutor.firstName }} {{ report.tutor.lastName }}
-          </p>
-        </div>
-      </div>
+      <div class="app-split">
+        <article class="app-x space-y-8 py-8">
+          <section v-for="part in parts" :key="part.title" class="max-w-[700px]">
+            <h2 class="text-[22px] leading-[1.15] font-medium">{{ part.title }}</h2>
+            <p class="mt-3 text-base whitespace-pre-line">{{ part.text }}</p>
+          </section>
+        </article>
 
-      <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-5">
-        <section>
-          <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-2">Activités réalisées</p>
-          <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">{{ report.body }}</p>
-        </section>
+        <aside>
+          <dl class="app-dl app-x grid grid-cols-2 gap-x-6 gap-y-5 border-b py-6">
+            <div>
+              <dt>Alternant</dt>
+              <dd>{{ report.student.firstName }} {{ report.student.lastName }}</dd>
+            </div>
+            <div v-if="report.tutor">
+              <dt>Tuteur</dt>
+              <dd>{{ report.tutor.firstName }} {{ report.tutor.lastName }}</dd>
+            </div>
+            <div v-if="report.submittedAt">
+              <dt>Soumis le</dt>
+              <dd>{{ formatDayLong(report.submittedAt) }}</dd>
+            </div>
+            <div v-if="report.reviewedAt">
+              <dt>Relu le</dt>
+              <dd>{{ formatDayLong(report.reviewedAt) }}</dd>
+            </div>
+          </dl>
 
-        <section v-if="report.difficulties">
-          <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-2">Difficultés rencontrées</p>
-          <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">{{ report.difficulties }}</p>
-        </section>
+          <section v-if="report.tutorFeedback" class="app-x border-b py-6">
+            <h2 class="text-xl font-medium">Retour du tuteur</h2>
+            <p class="mt-2 text-base whitespace-pre-line text-muted">{{ report.tutorFeedback }}</p>
+          </section>
 
-        <section v-if="report.learnings">
-          <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-2">Apprentissages</p>
-          <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">{{ report.learnings }}</p>
-        </section>
-      </div>
+          <!-- Relecture (tuteur destinataire, statut soumis) -->
+          <section v-if="canReview" class="app-x space-y-4 border-b bg-muted py-6">
+            <h2 class="text-xl font-medium">Votre relecture</h2>
+            <FormField label="Commentaire (optionnel)">
+              <Textarea v-model="feedback" :rows="4" class="min-h-24 bg-background" placeholder="Votre retour à l'alternant…" />
+            </FormField>
 
-      <div
-        v-if="report.tutorFeedback"
-        class="rounded-lg bg-[var(--ui-bg-muted)] p-5"
-      >
-        <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-2">Retour du tuteur</p>
-        <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">{{ report.tutorFeedback }}</p>
-      </div>
+            <Alert v-if="reviewError" variant="destructive">
+              <AlertTitle class="line-clamp-none">{{ reviewError }}</AlertTitle>
+            </Alert>
 
-      <!-- Encart de revue (tuteur destinataire, statut soumis) -->
-      <div
-        v-if="canReview"
-        class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-4"
-      >
-        <p class="text-base font-semibold text-[var(--ui-text)]">Revue du rapport</p>
-        <FormField label="Commentaire (optionnel)">
-          <Textarea v-model="feedback" :rows="4" class="min-h-24" placeholder="Votre retour à l'alternant…" />
-        </FormField>
-
-        <Alert v-if="reviewError" variant="destructive">
-          <AlertTitle class="line-clamp-none">{{ reviewError }}</AlertTitle>
-        </Alert>
-
-        <div class="flex flex-wrap justify-end gap-2">
-          <Button
-            variant="outline"
-            :loading="reviewPending && pendingDecision === 'a_revoir'"
-            @click="onReview('a_revoir')"
-          >
-            <Icon name="i-lucide-rotate-ccw" />
-            Demander une révision
-          </Button>
-          <Button
-            :loading="reviewPending && pendingDecision === 'valide'"
-            @click="onReview('valide')"
-          >
-            <Icon name="i-lucide-check" />
-            Valider
-          </Button>
-        </div>
+            <div class="app-actions flex flex-wrap gap-2">
+              <Button :loading="reviewPending && pendingDecision === 'valide'" @click="onReview('valide')">
+                <Icon name="i-lucide-check" />
+                Valider
+              </Button>
+              <Button
+                variant="outline"
+                :loading="reviewPending && pendingDecision === 'a_revoir'"
+                @click="onReview('a_revoir')"
+              >
+                <Icon name="i-lucide-rotate-ccw" />
+                Demander une révision
+              </Button>
+            </div>
+          </section>
+        </aside>
       </div>
 
       <DocumentSignatures
+        class="-mt-px border-t"
         :block="report.signatures"
         :current-user-id="user?.id ?? null"
         :pending="signPending"
@@ -177,6 +160,7 @@
 import { toast } from 'vue-sonner'
 import { Role } from '~/shared/utils/enums'
 import { spacePrefixOf } from '~/shared/utils/auth-redirect'
+import { formatDayLong } from '~/shared/utils/dates'
 import {
   reportCreateSchema,
   type ReportCreateInput,
@@ -249,19 +233,13 @@ const canReview = computed<boolean>(
     report.value.status === 'soumis'
 )
 
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric'
-})
-
-function formatDate(value: string): string {
-  return dateFormatter.format(new Date(value))
-}
-
-function formatRange(startVal: string, endVal: string): string {
-  return `du ${formatDate(startVal)} au ${formatDate(endVal)}`
-}
+const parts = computed(() =>
+  [
+    { title: 'Activités réalisées', text: report.value?.body },
+    { title: 'Difficultés rencontrées', text: report.value?.difficulties },
+    { title: 'Apprentissages', text: report.value?.learnings }
+  ].filter((part) => part.text)
+)
 
 /* --- Soumission (auteur) --- */
 const submitPending = ref(false)

@@ -127,7 +127,7 @@ async function onComposeSubmit(): Promise<void> {
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Annonces"
       subtitle="Diffusez des consignes à vos alternants."
@@ -140,24 +140,21 @@ async function onComposeSubmit(): Promise<void> {
       </template>
     </PageHeader>
 
-    <div
+    <EmptyState
       v-if="tutorAnnouncements.length === 0"
-      class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-    >
-      {{ focusName ? `Aucune annonce adressée à ${focusName}.` : 'Aucune annonce publiée pour le moment.' }}
-    </div>
-
-    <div v-else class="space-y-4">
-      <AnnouncementCard
-        v-for="item in tutorAnnouncements"
-        :key="item.id"
-        :title="item.title"
-        :body="item.body"
-        :created-at="item.createdAt"
-        :pinned="item.pinned"
-        :read-info="`${item.readCount}/${item.total} lus`"
-      />
-    </div>
+      class="border-t-0 border-b"
+      :text="focusName ? `Aucune annonce adressée à ${focusName}.` : 'Aucune annonce publiée pour le moment.'"
+      icon="chat"
+    />
+    <AnnouncementCard
+      v-for="item in tutorAnnouncements"
+      :key="item.id"
+      :title="item.title"
+      :body="item.body"
+      :created-at="item.createdAt"
+      :pinned="item.pinned"
+      :read-info="`Lue par ${item.readCount} sur ${item.total}`"
+    />
 
     <Dialog v-model:open="composeOpen">
       <DialogContent :aria-describedby="undefined">

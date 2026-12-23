@@ -8,7 +8,7 @@
     :role="multiple ? 'checkbox' : 'radio'"
     :aria-checked="selected"
     :data-checked="selected || undefined"
-    class="group flex w-full cursor-pointer items-start gap-3 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-4 py-3 text-left transition-colors hover:border-[var(--ui-border-accented)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-primary)] data-checked:border-[var(--ui-text)] data-checked:bg-[var(--ui-bg-muted)]"
+    class="group flex w-full cursor-pointer items-start gap-3 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] px-4 py-3.5 text-left transition-colors hover:border-[var(--ui-border-accented)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-primary)] data-checked:border-[var(--ui-text)] data-checked:bg-[var(--ui-bg-muted)]"
     @click="$emit('select')"
     @keydown.enter.prevent="context?.next()"
   >
@@ -28,8 +28,8 @@
       aria-hidden="true"
     />
     <span class="min-w-0 flex-1">
-      <span class="block text-sm font-medium text-[var(--ui-text)]">{{ label }}</span>
-      <span v-if="description" class="mt-0.5 block text-sm text-[var(--ui-text-muted)]">
+      <span class="block text-base font-medium">{{ label }}</span>
+      <span v-if="description" class="mt-0.5 block text-[15px] text-muted">
         {{ description }}
       </span>
     </span>

@@ -58,11 +58,11 @@ function isToday(day: Date): boolean {
         <div
           v-for="day in days"
           :key="day.getTime()"
-          class="flex items-center justify-center gap-1.5 py-2 text-sm border-l border-[var(--ui-border)]"
+          class="flex items-center justify-center gap-1.5 py-2.5 text-[15px] border-l border-[var(--ui-border)]"
         >
           <span class="text-[var(--ui-text-muted)]">{{ formatWeekday(day) }}</span>
           <span
-            class="flex items-center justify-center size-6 rounded-full"
+            class="flex items-center justify-center size-7 rounded-full"
             :class="isToday(day) ? 'bg-[var(--ui-primary)] text-black font-semibold' : 'text-[var(--ui-text)]'"
           >
             {{ day.getDate() }}

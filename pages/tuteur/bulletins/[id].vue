@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDayLong } from '~/shared/utils/dates'
 import type { ReportCardSnapshot } from '~/shared/utils/report-periods'
 import { signedCount, type SignatureBlock } from '~/shared/utils/signatures'
 
@@ -53,6 +54,8 @@ function cardFor(studentId: string): Card | undefined {
   return cards.value.find((c: Card) => c.studentId === studentId)
 }
 
+const rows = computed(() => learners.value.map((learner) => ({ learner, card: cardFor(learner.id) })))
+
 function fullName(person: Learner): string {
   return `${person.firstName} ${person.lastName}`
 }
@@ -63,15 +66,9 @@ function signatureSummary(card: Card): string {
 }
 
 // --- Dates ------------------------------------------------------------------
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' })
-
-function formatDate(value: string): string {
-  return dateFormatter.format(new Date(value))
-}
-
 const periodRange = computed<string>(() => {
   if (!data.value) return ''
-  return `du ${formatDate(data.value.period.startDate)} au ${formatDate(data.value.period.endDate)}`
+  return `Du ${formatDayLong(data.value.period.startDate)} au ${formatDayLong(data.value.period.endDate)}`
 })
 
 // --- Publication ------------------------------------------------------------
@@ -113,88 +110,45 @@ async function onPublishSubmit(): Promise<void> {
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
-    <Button variant="link" to="/tuteur/bulletins">
-      <Icon name="i-lucide-arrow-left" />
-      Retour aux périodes
-    </Button>
+  <div>
+    <PageHeader
+      :title="data?.period.label ?? 'Période'"
+      :subtitle="data ? periodRange : undefined"
+      :parent="{ label: 'Bulletins', to: '/tuteur/bulletins' }"
+    />
 
-    <Alert v-if="error" variant="destructive">
+    <Alert v-if="error" variant="destructive" class="app-alert">
       <AlertTitle>Erreur de chargement</AlertTitle>
       <AlertDescription>{{ error.message }}</AlertDescription>
     </Alert>
 
-    <div v-if="status === 'pending'" class="flex justify-center py-12">
-      <Icon
-        name="i-lucide-loader-2"
-        class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]"
-      />
-    </div>
-
+    <PageLoader v-if="status === 'pending'" />
     <template v-else-if="data">
-      <PageHeader :title="data.period.label" :subtitle="periodRange" />
-
-      <div
-        v-if="learners.length === 0"
-        class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-      >
-        Aucun alternant sous votre responsabilité.
-      </div>
-
-      <div v-else class="space-y-4">
-        <div
-          v-for="learner in learners"
-          :key="learner.id"
-          class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-4"
-        >
-          <div class="flex items-start justify-between gap-4">
-            <div class="min-w-0">
-              <p class="text-base font-semibold text-[var(--ui-text)]">
-                {{ fullName(learner) }}
-              </p>
-              <p class="text-sm text-[var(--ui-text-muted)] mt-1">
-                <template v-if="cardFor(learner.id)">
-                  Bulletin publié le
-                  {{ formatDate(cardFor(learner.id)!.publishedAt) }}
-                </template>
-                <template v-else>Pas encore de bulletin</template>
-              </p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <Badge
-                v-if="cardFor(learner.id)"
-                :variant="
-                  signedCount(cardFor(learner.id)!.signatures.parties) === 2
-                    ? 'success'
-                    : 'secondary'
-                "
-              >
-                {{ signatureSummary(cardFor(learner.id)!) }}
-              </Badge>
-              <Button
-                v-if="cardFor(learner.id)"
-                variant="ghost"
-                :to="`/tuteur/bulletins/carte/${cardFor(learner.id)!.id}`"
-              >
-                <Icon name="i-lucide-file-text" />
-                Ouvrir
-              </Button>
-              <Button
-                :variant="cardFor(learner.id) ? 'outline' : 'default'"
-                @click="openPublish(learner)"
-              >
-                {{ cardFor(learner.id) ? 'Republier' : 'Publier' }}
-              </Button>
-            </div>
+      <EmptyState v-if="learners.length === 0" class="border-t-0 border-b" text="Aucun alternant sous votre responsabilité." icon="cap" />
+      <section v-for="{ learner, card } in rows" :key="learner.id" class="border-b">
+        <header class="app-x flex flex-wrap items-center gap-4 py-5">
+          <UserAvatar :person="learner" size="lg" />
+          <div class="min-w-0 flex-1 basis-52">
+            <h2 class="text-xl font-medium">{{ fullName(learner) }}</h2>
+            <p class="text-[15px] text-muted">
+              {{ card ? `Bulletin publié le ${formatDayLong(card.publishedAt)}` : 'Pas encore de bulletin' }}
+            </p>
           </div>
-
-          <ReportCardView
-            v-if="cardFor(learner.id)"
-            :snapshot="cardFor(learner.id)!.snapshot"
-            :general-comment="cardFor(learner.id)!.generalComment"
-          />
-        </div>
-      </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <Badge v-if="card" :variant="signedCount(card.signatures.parties) === 2 ? 'success' : 'secondary'">
+              {{ signatureSummary(card) }}
+            </Badge>
+            <Button v-if="card" variant="ghost" :to="`/tuteur/bulletins/carte/${card.id}`">
+              <Icon name="i-lucide-file-text" />
+              Ouvrir
+            </Button>
+            <Button :variant="card ? 'outline' : 'default'" @click="openPublish(learner)">
+              {{ card ? 'Republier' : 'Publier' }}
+            </Button>
+          </div>
+        </header>
+        <ReportCardView v-if="card" :snapshot="card.snapshot" :general-comment="card.generalComment" />
+      </section>
     </template>
 
     <Dialog v-model:open="publishOpen">

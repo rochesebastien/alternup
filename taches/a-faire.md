@@ -1873,3 +1873,33 @@ et fausse, inscription : vérifiés.
 Reste à faire : essai des câbles sur un vrai téléphone (le doigt posé sur un élément
 l'attrape au lieu de faire défiler) ; refonte des espaces connectés, qui gardent les croix
 jaunes d'ici là.
+
+## 2026-12-23 Refonte des espaces connectés
+
+> Demande : « Enchaîne sur les espaces connectés », d'après les maquettes validées. Même
+> langage que le site public : cellules bord à bord, titres de 44 px, action principale en
+> noir, plus de croix jaunes. Aucun chiffre inventé : seulement ce que l'API sait calculer.
+
+- [x] Coquille : barre latérale, bandeau de 56 px (fil d'Ariane, outils en cellules), mobile
+- [x] Briques : `PageHeader`, `AppSection`, `StatCard`, `DateTile`, `UserAvatar`, `EmptyState`,
+      `PageLoader`, courbe et barres
+- [x] Pages maquettées : deux tableaux de bord, alternants et fiche, offres et détail
+- [x] API : compléments calculés sur les vraies données (vérifiés par appels réels)
+- [x] Toutes les autres pages des deux espaces, pages communes et onboarding
+- [x] CSS de la grille à croix retiré, impression du livret et des bulletins intacte
+- [x] Contrôle réel : deux rôles, clair, sombre, 390 / 768 / 1440 / 1920 px, console
+- [x] `docs/design.md`, `AGENTS.md`, changelog, séquence CI
+
+### Revue
+
+- 22 pages par rôle ouvertes sur le build de production en 390, 1440 et 1920 px (tuteur) ou
+  1024 px (alternant), clair et sombre à 1440 px : aucun débordement, aucune erreur de
+  console, aucun écart d'hydratation. 768 px contrôlé sur sept pages tuteur.
+- Actions rejouées dans le navigateur : note de cours, message, retour de mission, statut et
+  filtres d'offre, ajout de compétence, ouverture des six formulaires du tuteur, livret en PDF.
+- Bugs antérieurs corrigés au passage : note de cours impossible à enregistrer ; pastille
+  d'apprenant fausse après `?student=` ; vue mois qui coupait les événements au lieu
+  d'afficher « +N » ; `Badge` en `<div>` dans un `<p>`.
+- Changements de comportement : filtres d'offres à choix unique avec compteurs, « Rejetée »
+  devient « Sans suite », sessions de cours repliées, longues listes tronquées avec
+  « Afficher la suite ».

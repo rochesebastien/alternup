@@ -1,9 +1,20 @@
-import { Role, ProjectStatus, ReportStatus, AttendanceStatus } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
+import { Role, OffreStatut, ProjectStatus, ReportStatus, AttendanceStatus } from '@prisma/client'
 import { prisma } from '~/server/utils/prisma'
 import { requireAuth } from '~/server/utils/require-role'
 import { projectStatusLabel } from '~/shared/utils/projects'
+import { formatDay } from '~/shared/utils/dates'
+import { OFFRE_NOUVEAUTE_JOURS } from '~/shared/utils/offres'
 
 const TREND_MONTHS = 8
+const DAY_MS = 86_400_000
+
+const decimal = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
+
+/** « 2 rapports », « 1 rapport ». */
+function plural(count: number, one: string, many = `${one}s`): string {
+  return `${count} ${count > 1 ? many : one}`
+}
 
 const monthFmt = new Intl.DateTimeFormat('fr-FR', { month: 'short' })
 
@@ -60,7 +71,10 @@ export default defineEventHandler(async (event) => {
   // ─────────────────────────── TUTEUR ───────────────────────────
   if (user.role === Role.Tutor) {
     const [learnerLinks, projects, upcoming, recentUpdates] = await Promise.all([
-      prisma.tutorStudent.findMany({ where: { tutorId: user.id }, select: { studentId: true } }),
+      prisma.tutorStudent.findMany({
+        where: { tutorId: user.id },
+        select: { studentId: true, student: { select: { role: true } } }
+      }),
       prisma.project.findMany({ where: { createdById: user.id }, select: { id: true } }),
       prisma.calendarEvent.findMany({
         where: { tutorId: user.id, startTime: { gte: now } },
@@ -93,26 +107,48 @@ export default defineEventHandler(async (event) => {
     const [assignments, notes, reportsPending] = await Promise.all([
       prisma.projectAssignment.findMany({
         where: { projectId: { in: projectIds } },
-        select: { status: true }
+        select: { status: true, projectId: true }
       }),
       prisma.courseNote.findMany({
         where: { grade: { not: null }, assignment: { studentId: { in: learnerIds } } },
         select: { grade: true, sessionDate: true }
       }),
-      prisma.progressReport.count({ where: { tutorId: user.id, status: ReportStatus.soumis } })
+      prisma.progressReport.findMany({
+        where: { tutorId: user.id, status: ReportStatus.soumis },
+        orderBy: { submittedAt: { sort: 'asc', nulls: 'last' } },
+        select: { submittedAt: true }
+      })
     ])
 
     const statuses = assignments.map((a) => a.status)
     const avg = average(notes)
 
+    const interns = learnerLinks.filter((l) => l.student.role === Role.Stagiaire).length
+    const active = statuses.filter((s) => s === ProjectStatus.en_cours).length
+    const activeProjects = new Set(
+      assignments.filter((a) => a.status === ProjectStatus.en_cours).map((a) => a.projectId)
+    ).size
+    const oldest = reportsPending[0]?.submittedAt
+    const oldestDays = oldest ? Math.floor((now.getTime() - oldest.getTime()) / DAY_MS) : null
+
     return {
       role: user.role,
       stats: [
-        { key: 'learners', label: 'Alternants & stagiaires', value: learnerIds.length },
-        { key: 'projects', label: 'Projets', value: projectIds.length },
-        { key: 'active', label: 'Missions en cours', value: statuses.filter((s) => s === ProjectStatus.en_cours).length },
-        { key: 'reports', label: 'Rapports à valider', value: reportsPending },
-        { key: 'grade', label: 'Note moyenne réseau', value: avg != null ? `${avg}/20` : '-' }
+        {
+          key: 'learners',
+          label: 'Alternants et stagiaires',
+          value: learnerIds.length,
+          hint: `${plural(learnerIds.length - interns, 'alternant')}, ${plural(interns, 'stagiaire')}`
+        },
+        { key: 'projects', label: 'Projets', value: projectIds.length, hint: `${activeProjects} en cours` },
+        { key: 'active', label: 'Missions en cours', value: active, hint: `sur ${plural(statuses.length, 'affectée')}` },
+        {
+          key: 'reports',
+          label: 'Rapports à valider',
+          value: reportsPending.length,
+          hint: oldestDays === null ? null : oldestDays < 1 ? 'reçu aujourd’hui' : `le plus ancien : ${plural(oldestDays, 'jour')}`
+        },
+        { key: 'grade', label: 'Note moyenne', value: avg != null ? decimal.format(avg) : '-', hint: 'sur 20, tous alternants' }
       ],
       avgGrade: avg,
       gradeTrend: buildGradeTrend(notes, now),
@@ -136,7 +172,15 @@ export default defineEventHandler(async (event) => {
   }
 
   // ─────────────────────────── ALTERNANT / STAGIAIRE ───────────────────────────
-  const [assignments, notes, recentNotes, upcoming, attendances] = await Promise.all([
+  // Offres repérées depuis moins de OFFRE_NOUVEAUTE_JOURS jours et pas encore ouvertes
+  // (même règle que `estNouvelle`).
+  const newOffers: Prisma.OffreWhereInput = {
+    statut: OffreStatut.active,
+    firstSeen: { gt: new Date(now.getTime() - OFFRE_NOUVEAUTE_JOURS * DAY_MS) },
+    userStatuts: { none: { userId: user.id } }
+  }
+
+  const [assignments, notes, recentNotes, upcoming, upcomingCount, attendances, offersCount, offers] = await Promise.all([
     prisma.projectAssignment.findMany({ where: { studentId: user.id }, select: { status: true } }),
     prisma.courseNote.findMany({
       where: { grade: { not: null }, assignment: { studentId: user.id } },
@@ -153,11 +197,22 @@ export default defineEventHandler(async (event) => {
       where: { studentId: user.id, startTime: { gte: now } },
       orderBy: { startTime: 'asc' },
       take: 5,
-      include: { courseAssignment: { include: { course: { select: { title: true } } } } }
+      include: {
+        tutor: { select: { firstName: true, lastName: true } },
+        courseAssignment: { include: { course: { select: { title: true } } } }
+      }
     }),
+    prisma.calendarEvent.count({ where: { studentId: user.id, startTime: { gte: now } } }),
     prisma.attendance.findMany({
       where: { event: { studentId: user.id } },
       select: { status: true }
+    }),
+    prisma.offre.count({ where: newOffers }),
+    prisma.offre.findMany({
+      where: newOffers,
+      orderBy: [{ datePublication: { sort: 'desc', nulls: 'last' } }, { firstSeen: 'desc' }],
+      take: 3,
+      select: { id: true, titre: true, entreprise: true, ville: true, dureeMois: true }
     })
   ])
 
@@ -174,10 +229,30 @@ export default defineEventHandler(async (event) => {
   return {
     role: user.role,
     stats: [
-      { key: 'grade', label: 'Note moyenne', value: avg != null ? `${avg}/20` : '-' },
-      { key: 'attendance', label: 'Taux de présence', value: attendanceRate != null ? `${attendanceRate}%` : '-' },
-      { key: 'missions', label: 'Missions terminées', value: `${done}/${statuses.length}` },
-      { key: 'sessions', label: 'Sessions à venir', value: upcoming.length }
+      {
+        key: 'grade',
+        label: 'Note moyenne',
+        value: avg != null ? decimal.format(avg) : '-',
+        hint: `sur 20, ${plural(notes.length, 'note')}`
+      },
+      {
+        key: 'attendance',
+        label: 'Taux de présence',
+        value: attendanceRate != null ? `${attendanceRate} %` : '-',
+        hint: plural(attendances.length, 'session pointée', 'sessions pointées')
+      },
+      {
+        key: 'missions',
+        label: 'Missions terminées',
+        value: `${done}/${statuses.length}`,
+        hint: `${statuses.filter((s) => s === ProjectStatus.en_cours).length} en cours, ${statuses.filter((s) => s === ProjectStatus.non_demarre).length} à démarrer`
+      },
+      {
+        key: 'sessions',
+        label: 'Sessions à venir',
+        value: upcomingCount,
+        hint: upcoming[0] ? `la prochaine le ${formatDay(upcoming[0].startTime, now)}` : null
+      }
     ],
     avgGrade: avg,
     gradeTrend: buildGradeTrend(notes, now),
@@ -192,7 +267,9 @@ export default defineEventHandler(async (event) => {
       id: e.id,
       title: e.courseAssignment?.course.title ?? e.title,
       startTime: e.startTime,
-      student: null
-    }))
+      endTime: e.endTime,
+      tutor: e.tutor
+    })),
+    newOffers: { count: offersCount, items: offers }
   }
 })

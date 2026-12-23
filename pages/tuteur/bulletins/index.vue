@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '~/components/ui/form'
+import { formatDayLong } from '~/shared/utils/dates'
 import {
   periodCreateSchema,
   type PeriodCreateInput
@@ -24,17 +25,6 @@ const {
 } = await useFetch<PeriodListItem[]>('/api/report-periods', {
   default: () => []
 })
-
-// --- Dates ------------------------------------------------------------------
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' })
-
-function formatDate(value: string): string {
-  return dateFormatter.format(new Date(value))
-}
-
-function formatRange(start: string, end: string): string {
-  return `du ${formatDate(start)} au ${formatDate(end)}`
-}
 
 // --- Création d'une période --------------------------------------------------
 const createOpen = ref<boolean>(false)
@@ -78,7 +68,7 @@ async function onCreateSubmit(
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Bulletins"
       subtitle="Périodes d'évaluation de vos alternants."
@@ -91,40 +81,27 @@ async function onCreateSubmit(
       </template>
     </PageHeader>
 
-    <Alert v-if="periodsError" variant="destructive">
+    <Alert v-if="periodsError" variant="destructive" class="app-alert">
       <AlertTitle>Erreur de chargement</AlertTitle>
       <AlertDescription>{{ periodsError.message }}</AlertDescription>
     </Alert>
 
-    <div
-      v-if="periods.length === 0"
-      class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-    >
-      Aucune période d'évaluation. Créez-en une pour commencer.
+    <EmptyState v-if="periods.length === 0" class="border-t-0 border-b" text="Créez une première période d'évaluation.">
+      <Button size="xl" class="px-4 text-[15px]" @click="openCreate">Nouvelle période</Button>
+    </EmptyState>
+    <div v-else class="-mt-px border-b">
+      <NuxtLink v-for="period in periods" :key="period.id" :to="`/tuteur/bulletins/${period.id}`" class="app-row flex-wrap">
+        <span class="min-w-0 flex-1 basis-64">
+          <span class="block truncate text-lg font-medium">{{ period.label }}</span>
+          <span class="block text-[15px] text-muted">Du {{ formatDayLong(period.startDate) }} au {{ formatDayLong(period.endDate) }}</span>
+        </span>
+        <span class="text-[15px] text-muted">
+          <b class="font-display text-lg font-medium text-foreground">{{ period.publishedCount }}</b>
+          {{ period.publishedCount > 1 ? 'bulletins publiés' : 'bulletin publié' }}
+        </span>
+        <i class="px-ic px-ic--next text-xs" aria-hidden="true" />
+      </NuxtLink>
     </div>
-
-    <ul v-else class="space-y-3">
-      <li v-for="period in periods" :key="period.id">
-        <NuxtLink
-          :to="`/tuteur/bulletins/${period.id}`"
-          class="block rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 transition-colors hover:border-[var(--ui-border-accented)]"
-        >
-          <div class="flex items-start justify-between gap-4">
-            <div class="min-w-0">
-              <p class="text-base font-semibold text-[var(--ui-text)] truncate">
-                {{ period.label }}
-              </p>
-              <p class="text-sm text-[var(--ui-text-muted)] mt-1">
-                {{ formatRange(period.startDate, period.endDate) }}
-              </p>
-            </div>
-            <Badge>
-              {{ period.publishedCount }} bulletin(s) publié(s)
-            </Badge>
-          </div>
-        </NuxtLink>
-      </li>
-    </ul>
 
     <Dialog v-model:open="createOpen">
       <DialogContent :aria-describedby="undefined">

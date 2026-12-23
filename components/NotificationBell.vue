@@ -46,7 +46,6 @@ watch(
   { immediate: true }
 )
 
-const badge = computed<string>(() => (count.value > 99 ? '99+' : String(count.value)))
 const ariaLabel = computed<string>(() =>
   count.value > 0
     ? `Notifications, ${count.value} à traiter`
@@ -127,16 +126,15 @@ async function openNotification(item: NotificationItem): Promise<void> {
     <PopoverTrigger as-child>
       <button
         type="button"
-        class="relative inline-flex items-center justify-center size-8 rounded-md bg-secondary text-secondary-foreground hover:bg-accent transition-colors"
+        class="nav-cell nav-cell--end w-14 justify-center px-0"
         :aria-label="ariaLabel"
       >
-        <Icon name="i-lucide-bell" class="size-4" />
+        <Icon name="i-lucide-bell" class="size-[18px]" />
         <span
           v-if="count > 0"
-          class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-[var(--ui-error)] text-white font-pixel text-[10px] leading-4 text-center"
-        >
-          {{ badge }}
-        </span>
+          class="absolute top-[15px] right-[15px] size-2 rounded-full bg-red-600"
+          aria-hidden="true"
+        />
       </button>
     </PopoverTrigger>
     <PopoverContent
