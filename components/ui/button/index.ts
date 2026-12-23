@@ -36,6 +36,8 @@ export const buttonVariants = cva(
         "sm": "h-8 gap-1.5 px-3 text-xs",
         "lg": "h-10 px-5",
         "xl": "h-11 px-6 text-base",
+        // Site public (<SiteButton>) : libellé à gauche, chevron à droite.
+        "2xl": "h-12 justify-between gap-4 px-4 text-base",
         "icon": "size-9",
         "icon-xs": "size-7 [&_:is(svg,.iconify):not([class*='size-'])]:size-3.5",
         "icon-sm": "size-8",

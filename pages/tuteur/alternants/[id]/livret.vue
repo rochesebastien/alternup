@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDayLong } from '~/shared/utils/dates'
 import type { StudentLivret } from '~/shared/utils/livret'
 import { visitModeLabel } from '~/shared/utils/tutor-visits'
 
@@ -21,20 +22,30 @@ const tutorName = computed<string>(() =>
 )
 
 /* --- Dates --- */
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric'
-})
-
 function formatDate(value: string | null): string {
-  if (!value) return '-'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '-' : dateFormatter.format(date)
+  return value ? formatDayLong(value) : '-'
 }
 
-function formatRange(start: string, end: string): string {
-  return `du ${formatDate(start)} au ${formatDate(end)}`
+const identity = computed(() => {
+  if (!livret.value) return []
+  const { student, generatedAt } = livret.value
+  return [
+    ['Alternant', studentName.value],
+    ['Statut', student.role],
+    ['Courriel', student.email],
+    ['Tuteur', tutorName.value],
+    ['Suivi depuis', formatDate(student.addedAt)],
+    ['Édité le', formatDate(generatedAt)]
+  ] as const
+})
+
+function reportParts(report: StudentLivret['reports'][number]) {
+  return [
+    { title: 'Activités réalisées', text: report.body },
+    { title: 'Difficultés rencontrées', text: report.difficulties },
+    { title: 'Apprentissages', text: report.learnings },
+    { title: 'Retour du tuteur', text: report.tutorFeedback }
+  ].filter((part) => part.text)
 }
 
 /* --- Export PDF --- */
@@ -44,17 +55,26 @@ function onPrint(): void {
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-8 print:px-0 print:py-0">
-    <Button variant="link" :to="`/tuteur/alternants/${route.params.id}`" class="print:hidden">
-      <Icon name="i-lucide-arrow-left" />
-      Retour à la fiche
-    </Button>
+  <div>
+    <PageHeader
+      :title="livret ? `Livret de ${studentName}` : 'Livret'"
+      subtitle="Bulletins, rapports validés, compétences, visites et assiduité."
+      :parent="{ label: studentName || 'Fiche', to: `/tuteur/alternants/${route.params.id}` }"
+    >
+      <template #lead>
+        <!-- En-tête imprimé -->
+        <p class="print-only text-lg font-extrabold tracking-tight">alternup</p>
+      </template>
+      <template v-if="livret" #actions>
+        <Button @click="onPrint">
+          <Icon name="i-lucide-printer" />
+          Exporter en PDF
+        </Button>
+      </template>
+    </PageHeader>
 
-    <div v-if="status === 'pending'" class="flex justify-center py-12">
-      <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
-    </div>
-
-    <Alert v-else-if="error" variant="destructive">
+    <PageLoader v-if="status === 'pending'" />
+    <Alert v-else-if="error" variant="destructive" class="app-alert">
       <AlertTitle>Livret indisponible</AlertTitle>
       <AlertDescription>
         Cette personne n'existe pas ou n'est pas sous votre responsabilité.
@@ -62,87 +82,20 @@ function onPrint(): void {
     </Alert>
 
     <template v-else-if="livret">
-      <!-- En-tête imprimé -->
-      <div class="print-only border-b border-[var(--ui-border)] pb-3 mb-6">
-        <p class="text-lg font-extrabold tracking-tight">alternup</p>
-        <p class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-muted)]">
-          Livret de l'alternant
-        </p>
-      </div>
-
-      <PageHeader
-        :title="`Livret de ${studentName}`"
-        subtitle="Bulletins, rapports validés, compétences, visites et assiduité."
-      >
-        <template #actions>
-          <Button variant="outline" class="print:hidden" @click="onPrint">
-            <Icon name="i-lucide-printer" />
-            Exporter en PDF
-          </Button>
-        </template>
-      </PageHeader>
-
       <!-- 1. Identité -->
-      <section class="print-avoid-break">
-        <h2 class="text-sm font-semibold text-[var(--ui-text)] mb-3">Identité</h2>
-        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 text-sm">
-          <div>
-            <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
-              Alternant
-            </dt>
-            <dd class="text-[var(--ui-text-toned)] mt-0.5">{{ studentName }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
-              Statut
-            </dt>
-            <dd class="text-[var(--ui-text-toned)] mt-0.5">{{ livret.student.role }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
-              Courriel
-            </dt>
-            <dd class="text-[var(--ui-text-toned)] mt-0.5 break-all">
-              {{ livret.student.email }}
-            </dd>
-          </div>
-          <div>
-            <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
-              Tuteur
-            </dt>
-            <dd class="text-[var(--ui-text-toned)] mt-0.5">{{ tutorName }}</dd>
-          </div>
-          <div>
-            <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
-              Suivi depuis
-            </dt>
-            <dd class="text-[var(--ui-text-toned)] mt-0.5">
-              {{ formatDate(livret.student.addedAt) }}
-            </dd>
-          </div>
-          <div>
-            <dt class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
-              Édité le
-            </dt>
-            <dd class="text-[var(--ui-text-toned)] mt-0.5">
-              {{ formatDate(livret.generatedAt) }}
-            </dd>
+      <AppSection title="Identité" class="print-avoid-break">
+        <dl class="app-dl app-x grid grid-cols-2 gap-x-6 gap-y-5 pb-7 sm:grid-cols-3 xl:grid-cols-6 print:grid-cols-3">
+          <div v-for="[label, value] in identity" :key="label" class="min-w-0">
+            <dt>{{ label }}</dt>
+            <dd class="break-words">{{ value }}</dd>
           </div>
         </dl>
-      </section>
+      </AppSection>
 
       <!-- 2. Bilan d'assiduité -->
-      <section class="print-avoid-break">
-        <h2 class="text-sm font-semibold text-[var(--ui-text)] mb-3">
-          Bilan d'assiduité
-        </h2>
-        <p
-          v-if="livret.attendance.total === 0"
-          class="text-sm text-[var(--ui-text-muted)]"
-        >
-          Aucune session pointée.
-        </p>
-        <div v-else class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+      <AppSection title="Bilan d'assiduité" class="print-avoid-break">
+        <EmptyState v-if="livret.attendance.total === 0" text="Aucune session pointée." icon="cal" />
+        <div v-else class="app-kpis border-t border-b-0">
           <StatCard label="Sessions" :value="livret.attendance.total" />
           <StatCard label="Présences" :value="livret.attendance.present" />
           <StatCard label="Absences" :value="livret.attendance.absent" />
@@ -152,215 +105,76 @@ function onPrint(): void {
             :value="livret.attendance.rate !== null ? `${livret.attendance.rate} %` : '-'"
           />
         </div>
-      </section>
+      </AppSection>
 
       <!-- 3. Carte de compétences -->
-      <section class="print-avoid-break">
-        <h2 class="text-sm font-semibold text-[var(--ui-text)] mb-3">
-          Carte de compétences
-          <span
-            v-if="livret.competencies.overall !== null"
-            class="font-normal text-[var(--ui-text-muted)]"
-          >
-            · {{ livret.competencies.overall }} % de progression globale
-          </span>
-        </h2>
-
-        <p
-          v-if="livret.competencies.domains.length === 0"
-          class="text-sm text-[var(--ui-text-muted)]"
-        >
-          Aucun référentiel de compétences défini.
-        </p>
-
-        <div v-else class="space-y-4">
-          <div
-            v-for="domain in livret.competencies.domains"
-            :key="domain.id"
-            class="rounded-lg border border-[var(--ui-border)] p-4 print-avoid-break"
-          >
-            <div class="flex items-baseline justify-between gap-4">
-              <h3 class="text-sm font-semibold text-[var(--ui-text)]">
-                {{ domain.label }}
-              </h3>
-              <span class="text-xs text-[var(--ui-text-muted)]">
-                {{ domain.progress !== null ? `${domain.progress} %` : 'Non évalué' }}
+      <AppSection
+        title="Compétences"
+        :note="livret.competencies.overall !== null ? `${livret.competencies.overall} % de progression globale` : undefined"
+      >
+        <EmptyState v-if="!livret.competencies.domains.length" text="Aucun référentiel de compétences défini." icon="target" />
+        <section v-for="domain in livret.competencies.domains" :key="domain.id" class="border-t print-avoid-break">
+          <h3 class="app-x flex justify-between gap-4 bg-muted py-3 text-base font-medium">
+            {{ domain.label }}
+            <span class="text-muted">{{ domain.progress !== null ? `${domain.progress} %` : 'Non évalué' }}</span>
+          </h3>
+          <ul>
+            <li v-for="competency in domain.competencies" :key="competency.id" class="app-row">
+              <span class="min-w-0 flex-1">
+                <span class="block text-base">{{ competency.label }}</span>
+                <span v-if="competency.comment" class="block text-[15px] text-muted">{{ competency.comment }}</span>
               </span>
-            </div>
-
-            <ul class="mt-3 space-y-2">
-              <li
-                v-for="competency in domain.competencies"
-                :key="competency.id"
-                class="flex items-start justify-between gap-4"
-              >
-                <div class="min-w-0">
-                  <p class="text-sm text-[var(--ui-text-toned)]">
-                    {{ competency.label }}
-                  </p>
-                  <p
-                    v-if="competency.comment"
-                    class="text-xs text-[var(--ui-text-dimmed)] mt-0.5"
-                  >
-                    {{ competency.comment }}
-                  </p>
-                </div>
-                <CompetencyLevelBadge :level="competency.level" class="shrink-0" />
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
+              <CompetencyLevelBadge :level="competency.level" class="shrink-0" />
+            </li>
+          </ul>
+        </section>
+      </AppSection>
 
       <!-- 4. Bulletins publiés -->
-      <section>
-        <h2 class="text-sm font-semibold text-[var(--ui-text)] mb-3">
-          Bulletins publiés
-        </h2>
-
-        <p
-          v-if="livret.reportCards.length === 0"
-          class="text-sm text-[var(--ui-text-muted)]"
-        >
-          Aucun bulletin publié.
-        </p>
-
-        <div v-else class="space-y-8">
-          <article
-            v-for="card in livret.reportCards"
-            :key="card.id"
-            class="space-y-4 print-page-break"
-          >
-            <div class="flex items-baseline justify-between gap-4 flex-wrap">
-              <h3 class="text-base font-semibold text-[var(--ui-text)]">
-                {{ card.periodLabel }}
-              </h3>
-              <p class="text-xs text-[var(--ui-text-muted)]">
-                {{ formatRange(card.periodStart, card.periodEnd) }} · publié le
-                {{ formatDate(card.publishedAt) }}
-              </p>
-            </div>
-
-            <ReportCardDocument
-              :snapshot="card.snapshot"
-              :general-comment="card.generalComment"
-            />
-
-            <DocumentSignatures :block="card.signatures" readonly />
-          </article>
-        </div>
-      </section>
+      <EmptyState v-if="!livret.reportCards.length" class="border-t-0 border-b" text="Aucun bulletin publié." icon="cap" />
+      <article v-for="card in livret.reportCards" :key="card.id" class="print-page-break">
+        <header class="app-x border-b bg-muted py-6">
+          <h2 class="text-2xl font-medium">Bulletin {{ card.periodLabel }}</h2>
+          <p class="mt-1 text-[15px] text-muted">
+            Du {{ formatDate(card.periodStart) }} au {{ formatDate(card.periodEnd) }}, publié le {{ formatDate(card.publishedAt) }}
+          </p>
+        </header>
+        <ReportCardDocument :snapshot="card.snapshot" :general-comment="card.generalComment" />
+        <DocumentSignatures :block="card.signatures" readonly />
+      </article>
 
       <!-- 5. Rapports d'étape validés -->
-      <section>
-        <h2 class="text-sm font-semibold text-[var(--ui-text)] mb-3">
-          Rapports d'étape validés
-        </h2>
-
-        <p v-if="livret.reports.length === 0" class="text-sm text-[var(--ui-text-muted)]">
-          Aucun rapport validé.
-        </p>
-
-        <div v-else class="space-y-8">
-          <article
-            v-for="report in livret.reports"
-            :key="report.id"
-            class="space-y-4 print-page-break"
-          >
-            <div class="flex items-baseline justify-between gap-4 flex-wrap">
-              <h3 class="text-base font-semibold text-[var(--ui-text)]">
-                {{ report.title }}
-              </h3>
-              <p class="text-xs text-[var(--ui-text-muted)]">
-                {{ formatRange(report.periodStart, report.periodEnd) }} · validé le
-                {{ formatDate(report.reviewedAt) }}
-              </p>
-            </div>
-
-            <div class="space-y-4 print-avoid-break">
-              <div>
-                <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-1">
-                  Activités réalisées
-                </p>
-                <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">
-                  {{ report.body }}
-                </p>
-              </div>
-              <div v-if="report.difficulties">
-                <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-1">
-                  Difficultés rencontrées
-                </p>
-                <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">
-                  {{ report.difficulties }}
-                </p>
-              </div>
-              <div v-if="report.learnings">
-                <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-1">
-                  Apprentissages
-                </p>
-                <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">
-                  {{ report.learnings }}
-                </p>
-              </div>
-              <div v-if="report.tutorFeedback">
-                <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-1">
-                  Retour du tuteur
-                </p>
-                <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">
-                  {{ report.tutorFeedback }}
-                </p>
-              </div>
-            </div>
-
-            <DocumentSignatures :block="report.signatures" readonly />
-          </article>
+      <EmptyState v-if="!livret.reports.length" class="border-t-0 border-b" text="Aucun rapport d'étape validé." icon="doc" />
+      <article v-for="report in livret.reports" :key="report.id" class="print-page-break">
+        <header class="app-x border-b bg-muted py-6">
+          <h2 class="text-2xl font-medium">{{ report.title }}</h2>
+          <p class="mt-1 text-[15px] text-muted">
+            Rapport du {{ formatDate(report.periodStart) }} au {{ formatDate(report.periodEnd) }}, validé le {{ formatDate(report.reviewedAt) }}
+          </p>
+        </header>
+        <div class="app-x max-w-[760px] space-y-6 py-7">
+          <section v-for="part in reportParts(report)" :key="part.title" class="print-avoid-break">
+            <h3 class="text-lg font-medium">{{ part.title }}</h3>
+            <p class="mt-1.5 text-base whitespace-pre-line">{{ part.text }}</p>
+          </section>
         </div>
-      </section>
+        <DocumentSignatures :block="report.signatures" readonly class="border-t" />
+      </article>
 
       <!-- 6. Visites réalisées -->
-      <section class="print-avoid-break">
-        <h2 class="text-sm font-semibold text-[var(--ui-text)] mb-3">
-          Visites réalisées
-        </h2>
+      <AppSection title="Visites réalisées">
+        <EmptyState v-if="!livret.visits.length" text="Aucune visite réalisée." icon="pin" />
+        <div v-for="visit in livret.visits" :key="visit.id" class="app-row !items-start print-avoid-break">
+          <DateTile :date="visit.scheduledAt" />
+          <div class="min-w-0">
+            <p class="text-base font-medium">{{ [visitModeLabel(visit.mode), visit.location].filter(Boolean).join(', ') }}</p>
+            <p v-if="visit.summary" class="mt-1 text-base whitespace-pre-line">{{ visit.summary }}</p>
+            <p v-if="visit.nextSteps" class="mt-1 text-[15px] whitespace-pre-line text-muted">Prochaines étapes : {{ visit.nextSteps }}</p>
+          </div>
+        </div>
+      </AppSection>
 
-        <p v-if="livret.visits.length === 0" class="text-sm text-[var(--ui-text-muted)]">
-          Aucune visite réalisée.
-        </p>
-
-        <ul v-else class="space-y-3">
-          <li
-            v-for="visit in livret.visits"
-            :key="visit.id"
-            class="rounded-lg border border-[var(--ui-border)] p-4 print-avoid-break"
-          >
-            <div class="flex items-baseline justify-between gap-4 flex-wrap">
-              <p class="text-sm font-medium text-[var(--ui-text)]">
-                {{ visitModeLabel(visit.mode) }}
-                <span v-if="visit.location" class="font-normal text-[var(--ui-text-muted)]">
-                  · {{ visit.location }}
-                </span>
-              </p>
-              <p class="text-xs text-[var(--ui-text-muted)]">
-                {{ formatDate(visit.scheduledAt) }}
-              </p>
-            </div>
-            <p
-              v-if="visit.summary"
-              class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line mt-2"
-            >
-              {{ visit.summary }}
-            </p>
-            <p
-              v-if="visit.nextSteps"
-              class="text-xs text-[var(--ui-text-dimmed)] whitespace-pre-line mt-2"
-            >
-              Prochaines étapes : {{ visit.nextSteps }}
-            </p>
-          </li>
-        </ul>
-      </section>
-
-      <p class="print-only text-xs text-[var(--ui-text-dimmed)] pt-6">
+      <p class="print-only pt-6 text-xs text-muted">
         Livret généré par Alternup le {{ formatDate(livret.generatedAt) }}. Les
         signatures reproduites sont horodatées et conservées en base.
       </p>

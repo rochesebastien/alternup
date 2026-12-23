@@ -133,3 +133,32 @@
 **Contexte :** Badges de statut (`Badge`) : fond teinté à 10 %, trait à 25 %, police pixel en capitales.
 **Correction utilisateur :** « enlève les espèces de pastilles avec un fond léger, c'est trop moche » ; demande de vraies pastilles, fond de couleur plein, texte blanc, en Stack Sans Text.
 **Règle à appliquer :** Un badge est une pastille ronde, aplat de couleur pleine à texte blanc (le jaune seul porte du texte noir), en Stack Sans Text, sans capitales forcées. Jamais de fond « léger » pour signaler un statut.
+
+### 2026-12-23 — Formules en miroir jugées « AI slop »
+
+**Contexte :** Titres et phrases des maquettes du site public (« Un seul dossier, du premier jour au diplôme », « Tant qu'un alternant va bien, ça passe. Le jour où ça coince… »).
+**Correction utilisateur :** « ça fait trop AI slop, tout est sous la forme de "A, et son contraire B" ou "Positif, mais Négatif", fait une phrase simple et courte qui résume ton idée ».
+**Règle à appliquer :** Un titre = une phrase simple qui dit une seule chose, sans symétrie ni contraste. L'accroche de l'accueil (« Le suivi d'alternance mérite mieux qu'un Excel. ») est voulue telle quelle : ne pas la réécrire. Voir « Rédaction » dans `docs/design.md`.
+
+### 2026-12-23 — Une décoration doit servir ou s'assumer
+
+**Contexte :** Bandeau de huit icônes de modules sous le hero, petit escalier jaune dans le pied de page.
+**Correction utilisateur :** « ça ne sert à rien » pour le bandeau ; pour le pied de page, le logo en pixels noirs, puis « bcp plus gros, même elle peut dépasser ».
+**Règle à appliquer :** Pas de rangée d'icônes qui répète le contenu de la page. Un élément décoratif est soit supprimé, soit traité en grand, quitte à sortir du cadre. Des traits de construction doivent tomber pile sur ceux de la nav.
+
+### 2026-12-23 — `useMediaQuery` peut être vrai dès le `setup`
+
+**Contexte :** Les câbles de l'accueil devaient rester immobiles à l'ouverture de l'onglet avec « animations réduites ». Un `watch` sur `useMediaQuery` recréait la simulation en mode calme.
+**Erreur :** Côté client la valeur est déjà `true` au `setup` : le `watch` ne se déclenche jamais et la simulation gardait le mode animé. Tests unitaires verts, seul le test navigateur (`reducedMotion: 'reduce'`) l'a montré.
+**Règle à appliquer :** Lire la valeur courante à l'initialisation *et* surveiller ses changements. Vérifier `prefers-reduced-motion` dans un navigateur, pas seulement en test unitaire.
+
+### 2026-12-23 — Un champ `type="number"` rend un nombre, pas un texte
+
+**Contexte :** La note d'une session de cours (`pages/alternant/courses/index.vue`) ne pouvait plus être enregistrée : le schéma attendait une chaîne et le code appelait `.trim()`.
+**Erreur :** `v-model` sur `type="number"` convertit la saisie en nombre dès qu'elle est lisible. Le typecheck ne voit rien, le composant déclarant `string | number`.
+**Règle à appliquer :** Typer l'état `string | number`, valider avec une union et normaliser par `String(valeur ?? '').trim()`. Vérifier un formulaire en enregistrant vraiment dans un navigateur.
+
+### 2026-12-23 — Le layout est rendu avant le `setup` de la page
+
+**Contexte :** `/tuteur/competences?student=…` posait l'apprenant suivi dans le `setup` : la pastille du layout, déjà rendue côté serveur, affichait « Tous les apprenants » et l'hydratation divergeait.
+**Règle à appliquer :** Un état lu par le layout et piloté par l'URL se pose dans un middleware, sur une ref partagée : deux `useCookie` du même nom relisent chacun l'en-tête de la requête.

@@ -1,82 +1,62 @@
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Missions"
-      :subtitle="`${missions.length} mission${missions.length > 1 ? 's' : ''} en cours ou passées`"
+      subtitle="Racontez votre avancement, votre tuteur le lit ici."
     />
 
-    <Alert v-if="error" variant="destructive">
+    <Alert v-if="error" variant="destructive" class="app-alert">
       <AlertTitle>Erreur de chargement</AlertTitle>
       <AlertDescription>{{ error.message }}</AlertDescription>
     </Alert>
 
-    <div v-if="status === 'pending'" class="flex justify-center py-12">
-      <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
-    </div>
+    <PageLoader v-if="status === 'pending'" />
+    <EmptyState v-else-if="missions.length === 0" class="border-t-0 border-b" text="Aucune mission ne vous est encore attribuée." icon="case" />
 
-    <div
-      v-else-if="missions.length === 0"
-      class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-    >
-      Aucune mission ne vous est encore attribuée.
-    </div>
-
-    <div
-      v-for="mission in missions"
-      v-else
-      :key="mission.id"
-      class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-5"
-    >
-      <div class="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h2 class="text-base font-semibold text-[var(--ui-text)]">{{ mission.project.title }}</h2>
-          <p class="text-xs text-[var(--ui-text-muted)] mt-0.5">
-            {{ mission.project.internal ? 'Projet interne' : 'Projet externe' }}
-          </p>
+    <section v-for="mission in missions" v-else :key="mission.id" class="app-split border-b">
+      <div>
+        <header class="app-x flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-6">
+          <div class="min-w-0">
+            <h2 class="text-2xl leading-tight font-medium">{{ mission.project.title }}</h2>
+            <p class="mt-1 text-[15px] text-muted">{{ mission.project.internal ? 'Projet interne' : 'Projet externe' }}</p>
+          </div>
+          <Badge :variant="STATUS_BADGE_VARIANTS[projectStatusColor(mission.status)]">
+            {{ projectStatusLabel(mission.status) }}
+          </Badge>
+        </header>
+        <div v-if="mission.tutorComment" class="app-x border-t bg-muted py-4">
+          <p class="text-sm text-muted">Commentaire de votre tuteur</p>
+          <p class="mt-1 text-base whitespace-pre-line">{{ mission.tutorComment }}</p>
         </div>
-        <Badge
-          :variant="STATUS_BADGE_VARIANTS[projectStatusColor(mission.status)]"
-          class="font-normal"
-        >
-          {{ projectStatusLabel(mission.status) }}
-        </Badge>
-      </div>
-
-      <div v-if="mission.tutorComment" class="rounded-md bg-[var(--ui-bg-muted)] p-3">
-        <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-1">Commentaire tuteur</p>
-        <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">
-          {{ mission.tutorComment }}
-        </p>
+        <UpdateTimeline :items="mission.updates" empty-text="Publiez votre premier retour sur cette mission." />
       </div>
 
       <!-- Publier un nouveau retour -->
       <Form
         :state="formStateFor(mission)"
         :schema="updateFormSchema"
-        class="space-y-3"
+        class="app-x space-y-4 bg-muted py-6"
         @submit="onSubmit(mission)"
       >
+        <h3 class="text-xl font-medium">Nouveau retour</h3>
         <FormField label="Avancement" name="status">
           <Select v-model="formStateFor(mission).status">
-            <SelectTrigger class="sm:w-64">
+            <SelectTrigger class="bg-background">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem
-                v-for="item in statusItems"
-                :key="item.value"
-                :value="item.value"
-              >
+              <SelectItem v-for="item in statusItems" :key="item.value" :value="item.value">
                 {{ item.label }}
               </SelectItem>
             </SelectContent>
           </Select>
         </FormField>
 
-        <FormField label="Nouveau retour" name="body">
+        <FormField label="Votre message" name="body">
           <Textarea
             v-model="formStateFor(mission).body"
-            :rows="3"
+            :rows="4"
+            class="min-h-28 bg-background"
             placeholder="Où en êtes-vous ? Ce que vous avez fait, ce qui bloque, la suite…"
           />
         </FormField>
@@ -85,22 +65,12 @@
           <AlertTitle class="line-clamp-none">{{ errors[mission.id] ?? '' }}</AlertTitle>
         </Alert>
 
-        <div class="flex justify-end">
-          <Button type="submit" :loading="pending[mission.id]">
-            <Icon name="i-lucide-send" />
-            Publier le retour
-          </Button>
-        </div>
+        <Button type="submit" size="xl" class="px-4 text-[15px]" :loading="pending[mission.id]">
+          <Icon name="i-lucide-send" />
+          Publier le retour
+        </Button>
       </Form>
-
-      <!-- Journal des retours -->
-      <div v-if="mission.updates.length" class="pt-1">
-        <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-3">
-          Journal ({{ mission.updates.length }})
-        </p>
-        <UpdateTimeline :items="mission.updates" />
-      </div>
-    </div>
+    </section>
   </div>
 </template>
 

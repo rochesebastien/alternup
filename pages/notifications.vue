@@ -77,14 +77,14 @@ async function markAllAsRead(): Promise<void> {
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Notifications"
       subtitle="Vos événements de suivi et vos échéances à traiter."
     >
       <template #actions>
         <Button
-          variant="ghost"
+          variant="outline"
           :disabled="unreadCount === 0"
           :loading="markingAll"
           @click="markAllAsRead"
@@ -96,91 +96,48 @@ async function markAllAsRead(): Promise<void> {
     </PageHeader>
 
     <!-- Relances : échéances calculées à la volée, en tête et en style distinct -->
-    <section v-if="reminders.length > 0" class="space-y-2">
-      <h2 class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">
-        À traiter
-      </h2>
+    <AppSection v-if="reminders.length > 0" title="À traiter">
       <NuxtLink
         v-for="reminder in reminders"
         :key="reminder.id"
         :to="reminder.link ?? '/notifications'"
-        class="flex gap-3 rounded-lg border border-[var(--ui-border)] border-l-2 border-l-[var(--ui-primary)] bg-[var(--ui-bg-muted)] px-4 py-3 hover:bg-[var(--ui-bg-accented)] transition-colors"
+        class="app-row relative bg-muted before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-primary"
       >
-        <Icon
-          :name="feedItemIcon(reminder.type)"
-          class="size-4 mt-0.5 shrink-0 text-[var(--ui-text-muted)]"
-        />
-        <div class="min-w-0 flex-1">
-          <p class="text-sm font-medium text-[var(--ui-text)]">{{ reminder.title }}</p>
-          <p v-if="reminder.body" class="text-sm text-[var(--ui-text-muted)] mt-0.5">
-            {{ reminder.body }}
-          </p>
-        </div>
-        <span class="text-xs text-[var(--ui-text-dimmed)] shrink-0">
-          {{ feedItemLabel(reminder.type) }}
+        <span class="app-tile bg-background" aria-hidden="true">
+          <Icon :name="feedItemIcon(reminder.type)" class="size-[18px]" />
         </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-base font-medium">{{ reminder.title }}</span>
+          <span class="block text-[15px] text-muted">{{ reminder.body || feedItemLabel(reminder.type) }}</span>
+        </span>
+        <i class="px-ic px-ic--next text-xs" aria-hidden="true" />
       </NuxtLink>
-    </section>
+    </AppSection>
 
     <!-- Notifications persistées -->
-    <section class="space-y-2">
-      <h2
-        v-if="reminders.length > 0"
-        class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]"
-      >
-        Historique
-      </h2>
-
-      <div
-        v-if="notifications.length === 0"
-        class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-      >
-        Aucune notification pour le moment.
-      </div>
-
+    <AppSection title="Historique" :note="unreadCount ? `${unreadCount} non ${unreadCount > 1 ? 'lues' : 'lue'}` : undefined">
+      <EmptyState v-if="notifications.length === 0" text="Aucune notification pour le moment." icon="bell" />
       <button
         v-for="item in notifications"
         v-else
         :key="item.id"
         type="button"
-        class="w-full flex gap-3 rounded-lg border px-4 py-3 text-left transition-colors"
-        :class="item.readAt
-          ? 'border-[var(--ui-border)] bg-transparent hover:bg-[var(--ui-bg-muted)]'
-          : 'border-[var(--ui-border-accented)] bg-[var(--ui-bg-elevated)] hover:bg-[var(--ui-bg-muted)]'"
+        class="app-row w-full text-left"
         :disabled="opening === item.id"
         @click="openNotification(item)"
       >
-        <Icon
-          :name="feedItemIcon(item.type)"
-          class="size-4 mt-0.5 shrink-0"
-          :class="item.readAt ? 'text-[var(--ui-text-dimmed)]' : 'text-[var(--ui-text)]'"
-        />
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2">
-            <span
-              v-if="!item.readAt"
-              class="size-1.5 rounded-full bg-[var(--ui-primary)] shrink-0"
-              aria-hidden="true"
-            />
-            <p
-              class="text-sm truncate"
-              :class="item.readAt
-                ? 'text-[var(--ui-text-muted)]'
-                : 'font-semibold text-[var(--ui-text)]'"
-            >
-              {{ item.title }}
-            </p>
-          </div>
-          <p v-if="item.body" class="text-sm text-[var(--ui-text-muted)] mt-0.5">
-            {{ item.body }}
-          </p>
-          <p class="text-xs text-[var(--ui-text-dimmed)] mt-1">
-            {{ feedItemLabel(item.type) }}
-            <span v-if="relative(item.createdAt)"> · {{ relative(item.createdAt) }}</span>
-          </p>
-        </div>
-        <span class="sr-only">Ouvrir la notification</span>
+        <span class="app-tile relative" aria-hidden="true">
+          <Icon :name="feedItemIcon(item.type)" class="size-[18px]" :class="{ 'text-muted': item.readAt }" />
+          <span v-if="!item.readAt" class="absolute -top-1 -right-1 size-2.5 rounded-full bg-destructive" />
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-base" :class="item.readAt ? 'text-muted' : 'font-medium'">
+            <span v-if="!item.readAt" class="sr-only">Non lue : </span>{{ item.title }}
+          </span>
+          <span class="block text-[15px] text-muted">{{ item.body || feedItemLabel(item.type) }}</span>
+        </span>
+        <span class="shrink-0 text-[15px] text-muted max-sm:hidden">{{ relative(item.createdAt) }}</span>
       </button>
-    </section>
+    </AppSection>
   </div>
 </template>

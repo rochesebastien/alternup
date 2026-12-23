@@ -1,8 +1,95 @@
+<template>
+  <div v-if="summary">
+    <PageHeader title="Tableau de bord" subtitle="Vue d'ensemble de vos alternants et stagiaires.">
+      <template #aside>
+        <p class="text-lg leading-snug font-medium text-pretty">{{ todo }}</p>
+      </template>
+      <template #actions>
+        <Button :to="action.to">
+          {{ action.label }}
+          <i class="px-ic px-ic--next ml-2 text-xs" aria-hidden="true" />
+        </Button>
+      </template>
+    </PageHeader>
+
+    <div class="app-kpis">
+      <StatCard
+        v-for="stat in summary.stats"
+        :key="stat.key"
+        :label="stat.label"
+        :value="stat.value"
+        :hint="stat.hint"
+        :highlight="stat.key === 'reports' && reports > 0"
+      />
+    </div>
+
+    <div class="app-split">
+      <AppSection title="Alternants à suivre" :more="{ label: 'Tous les alternants', to: '/tuteur/alternants' }">
+        <EmptyState v-if="!atRisk.length" text="Aucun signal de décrochage dans votre réseau." icon="check" />
+        <NuxtLink
+          v-for="entry in atRisk"
+          :key="entry.student.id"
+          :to="`/tuteur/alternants/${entry.student.id}`"
+          class="app-row"
+        >
+          <UserAvatar :person="entry.student" />
+          <span class="min-w-0 flex-1">
+            <span class="block text-base font-medium">{{ entry.student.firstName }} {{ entry.student.lastName }}</span>
+            <span class="line-clamp-2 text-[15px] text-muted">{{ entry.reasons.join(' ') }}</span>
+          </span>
+          <RiskBadge :level="entry.level" :score="entry.score" />
+          <i class="px-ic px-ic--next text-xs max-sm:hidden" aria-hidden="true" />
+        </NuxtLink>
+      </AppSection>
+
+      <AppSection title="Prochaines sessions">
+        <EmptyState v-if="!summary.upcomingSessions.length" text="Aucune session planifiée." icon="cal">
+          <Button variant="outline" to="/tuteur/calendar">Ouvrir le calendrier</Button>
+        </EmptyState>
+        <div v-for="session in summary.upcomingSessions" :key="session.id" class="app-row">
+          <DateTile :date="session.startTime" />
+          <div class="min-w-0">
+            <p class="text-base font-medium">{{ session.title }}</p>
+            <p class="text-[15px] text-muted">
+              <template v-if="session.student">{{ session.student.firstName }} {{ session.student.lastName }}, </template>{{ formatHourFr(session.startTime) }}
+            </p>
+          </div>
+        </div>
+      </AppSection>
+    </div>
+
+    <div class="app-split">
+      <AppSection title="Évolution des notes" note="Moyenne mensuelle, sur 20">
+        <TrendChart class="app-x pb-7" :data="summary.gradeTrend" />
+      </AppSection>
+      <AppSection title="Missions par statut">
+        <BarChart
+          class="app-x pt-1 pb-8"
+          :data="summary.missionsByStatus.map((m) => ({ label: m.label, value: m.count }))"
+        />
+      </AppSection>
+    </div>
+
+    <AppSection title="Derniers retours">
+      <UpdateTimeline
+        :items="summary.recentUpdates.map((u) => ({
+          ...u,
+          context: u.author.role === 'Tutor' ? `${u.project}, pour ${u.student.firstName} ${u.student.lastName}` : u.project
+        }))"
+        empty-text="Aucun retour de mission récent."
+      />
+    </AppSection>
+  </div>
+</template>
+
 <script setup lang="ts">
+import { formatHourFr } from '~/shared/utils/dates'
+
 interface Stat {
   key: string
   label: string
   value: string | number
+  hint: string | null
 }
 
 interface TrendPoint {
@@ -70,171 +157,22 @@ const atRisk = computed<RiskEntry[]>(() =>
   (riskEntries.value ?? []).filter((entry) => entry.level !== 'ok'),
 )
 
-function iconFor(key: string): string {
-  const map: Record<string, string> = {
-    grade: 'i-lucide-graduation-cap',
-    projects: 'i-lucide-folder',
-    learners: 'i-lucide-users',
-    active: 'i-lucide-list-checks',
-    missions: 'i-lucide-list-checks',
-    notes: 'i-lucide-clipboard-list',
-    sessions: 'i-lucide-calendar',
-  }
-  return map[key] ?? 'i-lucide-activity'
-}
+const reports = computed(() => Number(summary.value?.stats.find((s) => s.key === 'reports')?.value ?? 0))
 
-const dateTimeFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
+// Ce qui demande une action, puis le bouton qui y mène : d'abord les rapports, puis
+// les alternants signalés.
+const todo = computed(() => {
+  const parts = [
+    atRisk.value.length && `${atRisk.value.length}\u00a0${atRisk.value.length > 1 ? 'alternants' : 'alternant'} à suivre de près`,
+    reports.value && `${reports.value}\u00a0${reports.value > 1 ? 'rapports' : 'rapport'} à relire`
+  ].filter(Boolean)
+  return parts.length ? `${parts.join(', ')}.`.replace(/^./, (c) => c.toUpperCase()) : 'Vous êtes à jour.'
 })
-
-function formatDateTime(value: string): string {
-  return dateTimeFormatter.format(new Date(value))
-}
-
-function fullName(person: Person): string {
-  return `${person.firstName} ${person.lastName}`
-}
+const action = computed(() =>
+  reports.value
+    ? { label: 'Relire les rapports', to: '/tuteur/rapports' }
+    : atRisk.value.length
+      ? { label: 'Voir les alternants', to: '/tuteur/alternants' }
+      : { label: 'Ouvrir le calendrier', to: '/tuteur/calendar' }
+)
 </script>
-
-<template>
-  <div
-    v-if="summary"
-    class="w-full px-6 py-10 space-y-6"
-  >
-    <PageHeader
-      title="Tableau de bord"
-      subtitle="Vue d'ensemble de vos alternants et stagiaires."
-    />
-
-    <!-- KPI -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <StatCard
-        v-for="s in summary.stats"
-        :key="s.key"
-        :label="s.label"
-        :value="s.value"
-        :icon="iconFor(s.key)"
-      />
-    </div>
-
-    <!-- Notes + missions -->
-    <div class="grid gap-6 lg:grid-cols-3">
-      <div class="lg:col-span-2 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5">
-        <div class="flex items-start justify-between mb-4">
-          <h2 class="text-sm font-semibold text-[var(--ui-text)]">
-            Évolution des notes
-          </h2>
-          <span class="text-2xl font-semibold tracking-tight text-[var(--ui-text)]">
-            {{ summary.avgGrade != null ? summary.avgGrade + '/20' : '-' }}
-          </span>
-        </div>
-        <TrendChart
-          :data="summary.gradeTrend"
-          suffix="/20"
-        />
-      </div>
-
-      <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5">
-        <h2 class="text-sm font-semibold text-[var(--ui-text)] mb-4">
-          Missions par statut
-        </h2>
-        <BarChart :data="summary.missionsByStatus.map((m) => ({ label: m.label, value: m.count }))" />
-      </div>
-    </div>
-
-    <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5">
-      <div class="flex items-start justify-between gap-4 mb-4">
-        <h2 class="text-sm font-semibold text-[var(--ui-text)]">
-          Alternants à suivre
-        </h2>
-        <span class="text-xs text-[var(--ui-text-muted)]">
-          Signaux de décrochage sur 30 jours
-        </span>
-      </div>
-
-      <ul
-        v-if="atRisk.length"
-        class="divide-y divide-[var(--ui-border)]"
-      >
-        <li
-          v-for="entry in atRisk"
-          :key="entry.student.id"
-          class="py-3 first:pt-0 last:pb-0"
-        >
-          <div class="flex items-center justify-between gap-3">
-            <NuxtLink
-              :to="`/tuteur/alternants/${entry.student.id}`"
-              class="font-medium text-[var(--ui-text)] hover:underline underline-offset-4"
-            >
-              {{ fullName(entry.student) }}
-            </NuxtLink>
-            <RiskBadge
-              :level="entry.level"
-              :score="entry.score"
-            />
-          </div>
-          <ul class="mt-2 space-y-1">
-            <li
-              v-for="(reason, index) in entry.reasons"
-              :key="index"
-              class="flex gap-2 text-sm text-[var(--ui-text-muted)]"
-            >
-              <Icon
-                name="i-lucide-dot"
-                class="mt-0.5 shrink-0 size-4"
-              />
-              <span>{{ reason }}</span>
-            </li>
-          </ul>
-        </li>
-      </ul>
-      <div
-        v-else
-        class="rounded-md border border-dashed border-[var(--ui-border)] p-6 text-center text-sm text-[var(--ui-text-muted)]"
-      >
-        Aucun signal de décrochage : toutes les personnes sous votre responsabilité sont sur les rails.
-      </div>
-    </div>
-
-    <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5">
-      <h2 class="text-sm font-semibold text-[var(--ui-text)] mb-4">
-        Derniers retours
-      </h2>
-      <UpdateTimeline
-        :items="summary.recentUpdates.map((u) => ({ ...u, context: u.project + ' · ' + u.student.firstName + ' ' + u.student.lastName }))"
-        empty-text="Aucun retour récent."
-      />
-    </div>
-
-    <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5">
-      <h2 class="text-sm font-semibold text-[var(--ui-text)] mb-4">
-        Prochaines sessions
-      </h2>
-      <ul
-        v-if="summary.upcomingSessions.length"
-        class="space-y-3"
-      >
-        <li
-          v-for="s in summary.upcomingSessions"
-          :key="s.id"
-          class="flex flex-col"
-        >
-          <span class="font-medium text-[var(--ui-text)]">{{ s.title }}</span>
-          <span class="text-sm text-[var(--ui-text-muted)]">
-            {{ formatDateTime(s.startTime) }}<template v-if="s.student"> · {{ fullName(s.student) }}</template>
-          </span>
-        </li>
-      </ul>
-      <div
-        v-else
-        class="rounded-md border border-dashed border-[var(--ui-border)] p-6 text-center text-sm text-[var(--ui-text-muted)]"
-      >
-        Aucune session à venir.
-      </div>
-    </div>
-  </div>
-</template>

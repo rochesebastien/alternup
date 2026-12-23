@@ -1,32 +1,27 @@
 <template>
-  <div class="w-full max-w-2xl mx-auto px-6 pb-16 pt-6 sm:pt-[10vh]">
+  <div class="mx-auto w-full max-w-2xl px-5 pt-6 pb-16 sm:pt-[8vh] md:px-8">
     <!-- Écran de fin -->
     <div v-if="done && user" class="mt-10">
-      <div
-        class="size-12 rounded-full bg-[var(--ui-primary)] text-[var(--px-ink)] flex items-center justify-center"
-        aria-hidden="true"
-      >
-        <Icon name="i-lucide-check" class="size-6" />
-      </div>
-      <h1 class="mt-6 text-3xl sm:text-[40px] font-medium tracking-[-0.035em] leading-[1.1] text-[var(--ui-text)]">
+      <PixelIcon name="check" :size="72" />
+      <h1 class="mt-6 text-4xl leading-[1.08] font-medium text-balance sm:text-[44px]">
         C'est tout bon, {{ user.firstName }} !
       </h1>
-      <p class="mt-3 text-base text-[var(--ui-text-muted)]">
+      <p class="mt-3 text-[17px] text-muted">
         {{ doneDescription }}
       </p>
 
       <!-- Compte rendu des actions du tuteur -->
-      <div v-if="result?.invitation || result?.suivi" class="mt-8 space-y-3">
+      <div v-if="result?.invitation || result?.suivi" class="mt-8 border-b">
         <div
           v-if="result.invitation"
-          class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-4"
+          class="border-t py-5"
         >
           <template v-if="result.invitation.kind === 'invited'">
-            <p class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
-              <Icon name="i-lucide-mail-plus" class="size-4 text-[var(--ui-text-muted)]" />
+            <p class="flex items-center gap-2 text-base font-medium">
+              <Icon name="i-lucide-mail-plus" class="size-4 text-muted" />
               Invitation prête pour {{ result.invitation.firstName || result.invitation.email }}
             </p>
-            <p class="mt-1 text-sm text-[var(--ui-text-muted)]">
+            <p class="mt-1 text-[15px] text-muted">
               Transmettez-lui ce lien : il crée son compte et rejoint directement votre réseau.
             </p>
             <div class="mt-3 flex gap-2">
@@ -37,8 +32,8 @@
               </Button>
             </div>
           </template>
-          <p v-else class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
-            <Icon name="i-lucide-user-check" class="size-4 text-[var(--ui-text-muted)]" />
+          <p v-else class="flex items-center gap-2 text-base font-medium">
+            <Icon name="i-lucide-user-check" class="size-4 text-muted" />
             {{ result.invitation.firstName }} {{ result.invitation.lastName }} avait déjà un compte :
             il est maintenant dans votre réseau.
           </p>
@@ -46,13 +41,13 @@
 
         <div
           v-if="result.suivi"
-          class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-4"
+          class="border-t py-5"
         >
-          <p class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
-            <Icon name="i-lucide-calendar-check" class="size-4 text-[var(--ui-text-muted)]" />
+          <p class="flex items-center gap-2 text-base font-medium">
+            <Icon name="i-lucide-calendar-check" class="size-4 text-muted" />
             {{ suiviSummary }}
           </p>
-          <p class="mt-1 text-sm text-[var(--ui-text-muted)]">
+          <p class="mt-1 text-[15px] text-muted">
             {{ result.suivi.count }} rendez-vous placés dans votre calendrier, du
             {{ formatDay(result.suivi.firstStart) }} au {{ formatDay(result.suivi.lastStart) }}.
           </p>
@@ -60,14 +55,15 @@
       </div>
 
       <div class="mt-8 flex flex-wrap items-center gap-3">
-        <Button size="lg" :to="primaryCta.to">
+        <Button size="xl" class="px-4 text-[15px]" :to="primaryCta.to">
           {{ primaryCta.label }}
           <Icon name="i-lucide-arrow-right" />
         </Button>
         <Button
           v-if="secondaryCta"
           variant="outline"
-          size="lg"
+          size="xl"
+          class="px-4 text-[15px]"
           :to="secondaryCta.to"
         >
           {{ secondaryCta.label }}
@@ -79,7 +75,7 @@
       <div class="flex justify-end mb-6">
         <Button
           variant="link"
-          size="sm"
+          class="px-0 text-[15px]"
           :loading="skipping"
           @click="onSkip"
         >

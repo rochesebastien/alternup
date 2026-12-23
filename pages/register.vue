@@ -1,93 +1,78 @@
 <template>
-  <AuthShell>
-    <div>
-      <div class="mb-8">
-        <h1 class="text-4xl font-medium tracking-[-0.035em] text-[var(--ui-text)]">Créer un compte</h1>
-        <p class="text-sm text-[var(--ui-text-muted)] mt-1.5">
-          {{ invitation ? 'Finalisez votre inscription pour rejoindre votre tuteur.' : 'Choisissez votre rôle pour commencer.' }}
-        </p>
+  <AuthShell
+    title="Créer un compte"
+    :subtitle="invitation ? 'Finalisez votre inscription pour rejoindre votre tuteur.' : 'Le compte est gratuit.'"
+  >
+    <Alert v-if="invitation" variant="success" class="mb-5">
+      <Icon name="i-lucide-mail-check" />
+      <AlertTitle class="line-clamp-none">Invitation de {{ invitation.tutor.firstName }} {{ invitation.tutor.lastName }}</AlertTitle>
+      <AlertDescription>
+        Vous serez placé sous sa responsabilité en tant {{ invitation.role === 'Alternant' ? 'qu\'alternant' : 'que stagiaire' }}.
+      </AlertDescription>
+    </Alert>
+
+    <Alert v-if="inviteError" variant="warning" class="mb-5">
+      <Icon name="i-lucide-mail-x" />
+      <AlertTitle>Invitation invalide</AlertTitle>
+      <AlertDescription>{{ inviteError }}</AlertDescription>
+    </Alert>
+
+    <Alert v-if="serverError" variant="destructive" class="mb-5">
+      <AlertTitle class="line-clamp-none">{{ serverError }}</AlertTitle>
+    </Alert>
+
+    <Form
+      :state="state"
+      :schema="registerInputSchema"
+      class="space-y-5"
+      @submit="onSubmit"
+    >
+      <div class="grid grid-cols-2 gap-3">
+        <FormField label="Prénom" name="firstName" required>
+          <Input v-model="state.firstName" autocomplete="given-name" size="lg" />
+        </FormField>
+
+        <FormField label="Nom" name="lastName" required>
+          <Input v-model="state.lastName" autocomplete="family-name" size="lg" />
+        </FormField>
       </div>
 
-      <Alert v-if="invitation" variant="success" class="mb-5">
-        <Icon name="i-lucide-mail-check" />
-        <AlertTitle class="line-clamp-none">Invitation de {{ invitation.tutor.firstName }} {{ invitation.tutor.lastName }}</AlertTitle>
-        <AlertDescription>
-          Vous serez placé sous sa responsabilité en tant {{ invitation.role === 'Alternant' ? 'qu\'alternant' : 'que stagiaire' }}.
-        </AlertDescription>
-      </Alert>
-
-      <Alert v-if="inviteError" variant="warning" class="mb-5">
-        <Icon name="i-lucide-mail-x" />
-        <AlertTitle>Invitation invalide</AlertTitle>
-        <AlertDescription>{{ inviteError }}</AlertDescription>
-      </Alert>
-
-      <Alert v-if="serverError" variant="destructive" class="mb-5">
-        <AlertTitle class="line-clamp-none">{{ serverError }}</AlertTitle>
-      </Alert>
-
-      <Form
-        :state="state"
-        :schema="registerInputSchema"
-        class="space-y-4"
-        @submit="onSubmit"
+      <FormField
+        label="Email"
+        name="email"
+        required
+        :help="invitation ? 'Imposé par l\'invitation.' : undefined"
       >
-        <div class="grid grid-cols-2 gap-3">
-          <FormField label="Prénom" name="firstName" required>
-            <Input v-model="state.firstName" autocomplete="given-name" size="lg" />
-          </FormField>
-
-          <FormField label="Nom" name="lastName" required>
-            <Input v-model="state.lastName" autocomplete="family-name" size="lg" />
-          </FormField>
-        </div>
-
-        <FormField
-          label="Email"
-          name="email"
-          required
-          :help="invitation ? 'Imposé par l\'invitation.' : undefined"
-        >
-          <Input
-            v-model="state.email"
-            type="email"
-            placeholder="vous@exemple.com"
-            autocomplete="email"
-            size="lg"
-            :disabled="!!invitation"
-          />
-        </FormField>
-
-        <FormField label="Mot de passe" name="password" help="8 caractères minimum." required>
-          <Input
-            v-model="state.password"
-            type="password"
-            autocomplete="new-password"
-            size="lg"
-          />
-        </FormField>
-
-        <FormField v-if="!invitation" label="Rôle" name="role" required>
-          <SearchSelect v-model="state.role" :items="roleItems" size="lg" />
-        </FormField>
-
-        <Button
-          type="submit"
+        <Input
+          v-model="state.email"
+          type="email"
+          placeholder="vous@exemple.com"
+          autocomplete="email"
           size="lg"
-          class="mt-2 w-full"
-          :loading="pending"
-        >
-          Créer mon compte
-        </Button>
-      </Form>
+          :disabled="!!invitation"
+        />
+      </FormField>
 
-      <p class="text-sm text-[var(--ui-text-muted)] mt-6">
-        Déjà inscrit ?
-        <NuxtLink to="/login" class="font-medium text-[var(--ui-text)] underline underline-offset-4 hover:no-underline">
-          Se connecter
-        </NuxtLink>
-      </p>
-    </div>
+      <FormField label="Mot de passe" name="password" help="8 caractères minimum." required>
+        <Input
+          v-model="state.password"
+          type="password"
+          autocomplete="new-password"
+          size="lg"
+        />
+      </FormField>
+
+      <FormField v-if="!invitation" label="Rôle" name="role" required>
+        <SearchSelect v-model="state.role" :items="roleItems" size="lg" />
+      </FormField>
+
+      <SiteButton type="submit" class="mt-2 w-full" :loading="pending">Créer mon compte</SiteButton>
+    </Form>
+
+    <template #footer>
+      Déjà inscrit&nbsp;?
+      <NuxtLink to="/login" class="font-medium underline underline-offset-4 hover:no-underline">Se connecter</NuxtLink>
+    </template>
   </AuthShell>
 </template>
 
@@ -99,6 +84,7 @@ import type { PublicInvitation } from '~/shared/utils/invitations'
 import { resolvePostLoginPath } from '~/shared/utils/auth-redirect'
 
 definePageMeta({ auth: false })
+useHead({ title: 'Créer un compte - Alternup' })
 
 const route = useRoute()
 const { fetch: refreshSession, user } = useUserSession()

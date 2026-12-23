@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { spacePrefixOf } from '~/shared/utils/auth-redirect'
+import { formatDayLong, formatHourFr } from '~/shared/utils/dates'
 
 /**
  * Fil d'une conversation : rendu identique pour le tuteur et l'apprenant,
@@ -35,14 +36,16 @@ const { data, refresh } = await useFetch<ConversationThread>(
 const draft = ref<string>('')
 const pending = ref<boolean>(false)
 
-const timeFormatter = new Intl.DateTimeFormat('fr-FR', {
-  hour: '2-digit',
-  minute: '2-digit'
+// Un séparateur de jour devant le premier message de chaque date.
+const thread = computed(() => {
+  let day = ''
+  return (data.value?.messages ?? []).map((message) => {
+    const label = formatDayLong(message.createdAt)
+    const separator = label === day ? null : label
+    day = label
+    return { message, separator }
+  })
 })
-
-function formatTime(value: string): string {
-  return timeFormatter.format(new Date(value))
-}
 
 function isMine(message: ChatMessage): boolean {
   return message.authorId === user.value?.id
@@ -65,59 +68,35 @@ async function send(): Promise<void> {
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
-    <div class="space-y-3">
-      <Button variant="link" :to="`${space}/messages`">
-        <Icon name="i-lucide-arrow-left" />
-        Retour
-      </Button>
+  <div>
+    <PageHeader
+      :title="data ? `${data.conversation.other.firstName} ${data.conversation.other.lastName}` : 'Conversation'"
+      :parent="{ label: 'Messages', to: `${space}/messages` }"
+    />
 
-      <PageHeader
-        v-if="data"
-        :title="`${data.conversation.other.firstName} ${data.conversation.other.lastName}`"
-      />
-    </div>
-
-    <div
-      v-if="data && data.messages.length === 0"
-      class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-    >
-      Aucun message. Démarrez la conversation.
-    </div>
-
-    <div v-else-if="data" class="space-y-3">
-      <div v-for="message in data.messages" :key="message.id">
-        <div
-          v-if="isMine(message)"
-          class="ml-auto max-w-[80%] rounded-lg bg-[var(--ui-bg-inverted)] px-3 py-2 text-[var(--ui-text-inverted)]"
-        >
-          {{ message.body }}
-        </div>
-        <div
-          v-else
-          class="max-w-[80%] rounded-lg bg-[var(--ui-bg-muted)] px-3 py-2 text-[var(--ui-text-toned)]"
-        >
-          {{ message.body }}
-        </div>
+    <EmptyState v-if="data && !data.messages.length" class="border-t-0" text="Écrivez votre premier message." icon="chat" />
+    <ol v-else class="app-x max-w-[900px] space-y-3 py-7">
+      <li v-for="{ message, separator } in thread" :key="message.id" class="flex flex-col" :class="isMine(message) ? 'items-end' : 'items-start'">
+        <p v-if="separator" class="self-stretch py-3 text-center text-sm text-muted">{{ separator }}</p>
         <p
-          class="mt-1 text-xs text-[var(--ui-text-dimmed)]"
-          :class="isMine(message) ? 'text-right' : 'text-left'"
-        >
-          {{ formatTime(message.createdAt) }}
-        </p>
-      </div>
-    </div>
+          class="max-w-[80%] rounded-[10px] px-4 py-2.5 text-base break-words whitespace-pre-line"
+          :class="isMine(message) ? 'bg-foreground text-background' : 'bg-muted'"
+          v-text="message.body"
+        />
+        <span class="mt-1 text-sm text-muted">
+          <span class="sr-only">{{ isMine(message) ? 'Vous' : data?.conversation.other.firstName }}, </span>{{ formatHourFr(message.createdAt) }}
+        </span>
+      </li>
+    </ol>
 
-    <div class="flex items-end gap-2">
-      <Textarea
-        v-model="draft"
-        :rows="2"
-        placeholder="Votre message…"
-      />
-      <Button :loading="pending" @click="send">
-        <Icon name="i-lucide-send" />
-        Envoyer
-      </Button>
-    </div>
+    <form class="border-y bg-muted" @submit.prevent="send">
+      <div class="app-x flex max-w-[900px] flex-wrap items-end gap-3 py-5">
+        <Textarea v-model="draft" :rows="2" placeholder="Votre message…" aria-label="Votre message" class="min-w-0 flex-1 basis-64 bg-background" />
+        <Button type="submit" size="xl" class="px-4 text-[15px]" :loading="pending" :disabled="!draft.trim()">
+          <Icon name="i-lucide-send" />
+          Envoyer
+        </Button>
+      </div>
+    </form>
   </div>
 </template>

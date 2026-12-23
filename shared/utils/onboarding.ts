@@ -163,7 +163,7 @@ function learnerItems(role: Role, firstName: string): QuestionnaireItem[] {
       kind: 'intro',
       title: `Bienvenue sur Alternup, ${firstName} !`,
       description:
-        'Quelques questions — deux minutes, pas plus — pour adapter votre espace. Vous pourrez modifier ces réponses à tout moment depuis « Mon compte ».'
+        'Répondez à quelques questions pour adapter votre espace. Vos réponses restent modifiables depuis « Mon compte ».'
     },
     {
       id: 'situation',
@@ -336,7 +336,7 @@ function tutorItems(firstName: string, withActions: boolean): QuestionnaireItem[
       kind: 'intro',
       title: `Bienvenue sur Alternup, ${firstName} !`,
       description:
-        'Quelques questions — deux minutes, pas plus — pour adapter votre espace. Vous pourrez modifier ces réponses à tout moment depuis « Mon compte ».'
+        'Répondez à quelques questions pour adapter votre espace. Vos réponses restent modifiables depuis « Mon compte ».'
     },
     {
       id: 'fonction',

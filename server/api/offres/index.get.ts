@@ -3,12 +3,12 @@ import { OffreStatut, Role, ScrapeRunStatut } from '@prisma/client'
 import { prisma } from '~/server/utils/prisma'
 import { requireRole } from '~/server/utils/require-role'
 import { formatZodIssues } from '~/shared/utils/auth-credentials'
-import { estNouvelle, offreListQuerySchema } from '~/shared/utils/offres'
+import { estNouvelle, OFFRE_NOUVEAUTE_JOURS, offreListQuerySchema } from '~/shared/utils/offres'
 
 // Liste filtrée/paginée des offres (ADR-0004). Premier pattern `page`/`limit`
 // du dépôt : réponse en enveloppe `{ items, total, page, limit, lastSync }`
-// (dérogation documentée — le `total` est indispensable à UPagination, le
-// `lastSync` à l'encart d'attribution LBA). `raw` n'est jamais renvoyé.
+// (dérogation documentée — le `total` est indispensable à la pagination, le
+// `lastSync` à l'encart d'attribution LBA), complétée par `facets` et `nouvelles`. `raw` n'est jamais renvoyé.
 // Lecture ouverte au tuteur (consultation pure sur /tuteur/offres) : son
 // `monStatut` est toujours null et seul POST /statut reste réservé aux
 // apprenants.
@@ -29,7 +29,6 @@ export default defineEventHandler(async (event) => {
   // Fraîcheur (ADR-0002) : les offres expirées sont exclues par défaut,
   // `inclureExpirees` les réintègre (marquées côté front via `statut`).
   if (!inclureExpirees) where.statut = OffreStatut.active
-  if (typeContrat) where.typeContrat = typeContrat
   if (lieu) where.lieu = { contains: lieu, mode: 'insensitive' }
   // Filtre exact (liste déroulante alimentée par GET /api/offres/villes, pas de `contains`).
   if (codePostal) where.codePostal = codePostal
@@ -63,10 +62,18 @@ export default defineEventHandler(async (event) => {
     })
   }
   if (andClauses.length > 0) where.AND = andClauses
-  // Filtre sur MON statut de candidature : jointure toujours bornée au user de session.
-  if (statut) where.userStatuts = { some: { userId: user.id, statut } }
+  // Contrat et MON statut de candidature (jointure toujours bornée au user de session)
+  // sont comptés à part : chaque filtre affiche combien d'offres donnerait chacune de ses
+  // valeurs, les autres filtres restant appliqués.
+  const byContrat: Prisma.OffreWhereInput = typeContrat ? { typeContrat } : {}
+  const byStatut: Prisma.OffreWhereInput = statut
+    ? { userStatuts: { some: { userId: user.id, statut } } }
+    : {}
+  const base = { ...where }
+  Object.assign(where, byContrat, byStatut)
 
-  const [rows, total, lastRun] = await Promise.all([
+  const now = new Date()
+  const [rows, total, lastRun, contrats, statuts, nouvelles] = await Promise.all([
     prisma.offre.findMany({
       where,
       // Sélection explicite : ni `raw` (payload source volumineux) ni `dedupHash`.
@@ -76,6 +83,8 @@ export default defineEventHandler(async (event) => {
         titre: true,
         entreprise: true,
         lieu: true,
+        ville: true,
+        codePostal: true,
         typeContrat: true,
         niveauDiplome: true,
         dureeMois: true,
@@ -101,14 +110,37 @@ export default defineEventHandler(async (event) => {
       where: { statut: ScrapeRunStatut.succes },
       orderBy: { startedAt: 'desc' },
       select: { startedAt: true }
+    }),
+    prisma.offre.groupBy({ by: ['typeContrat'], where: { ...base, ...byStatut }, _count: { _all: true } }),
+    prisma.offreUserStatut.groupBy({
+      by: ['statut'],
+      where: { userId: user.id, offre: { ...base, ...byContrat } },
+      _count: { _all: true }
+    }),
+    prisma.offre.count({
+      where: {
+        statut: OffreStatut.active,
+        firstSeen: { gt: new Date(now.getTime() - OFFRE_NOUVEAUTE_JOURS * 86_400_000) },
+        userStatuts: { none: { userId: user.id } }
+      }
     })
   ])
 
-  const now = new Date()
   const items = rows.map(({ userStatuts, ...offre }) => {
     const monStatut = userStatuts[0]?.statut ?? null
     return { ...offre, monStatut, nouvelle: estNouvelle(offre, monStatut, now) }
   })
 
-  return { items, total, page, limit, lastSync: lastRun?.startedAt ?? null }
+  return {
+    items,
+    total,
+    page,
+    limit,
+    lastSync: lastRun?.startedAt ?? null,
+    nouvelles,
+    facets: {
+      typeContrat: Object.fromEntries(contrats.flatMap((c) => (c.typeContrat ? [[c.typeContrat, c._count._all]] : []))),
+      statut: Object.fromEntries(statuts.map((s) => [s.statut, s._count._all]))
+    }
+  }
 })

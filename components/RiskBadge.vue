@@ -24,6 +24,6 @@ const label = computed<string>(() => riskLevelLabel(level.value))
 
 <template>
   <Badge :variant="variant" :title="`Score de risque : ${score ?? 0}/100`">
-    {{ label }}<template v-if="score != null"> · {{ score }}</template>
+    {{ label }}<template v-if="score != null && level !== 'ok'"> · {{ score }}</template>
   </Badge>
 </template>

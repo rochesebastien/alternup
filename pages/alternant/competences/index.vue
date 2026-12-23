@@ -30,60 +30,40 @@ const { data: learnerMap } = await useFetch<CompetencyMap>(
     immediate: !!user.value?.id
   }
 )
-
-const learnerOverall = computed<string>(() => {
-  const o = learnerMap.value?.overall
-  return o != null ? `${o}%` : '-'
-})
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
-    <PageHeader
-      title="Compétences"
-      subtitle="Votre progression par domaine."
+  <div>
+    <PageHeader title="Compétences" subtitle="Votre progression par domaine.">
+      <template v-if="learnerMap.overall != null" #aside>
+        <p class="font-display text-5xl leading-none font-medium tracking-tight">{{ learnerMap.overall }}&nbsp;%</p>
+        <p class="mt-2 text-[15px] text-muted">Progression globale</p>
+      </template>
+    </PageHeader>
+
+    <EmptyState
+      v-if="!learnerMap.domains.length"
+      class="border-t-0 border-b"
+      text="Votre tuteur n'a pas encore défini de référentiel de compétences."
+      icon="target"
     />
-
-    <StatCard label="Progression globale" :value="learnerOverall" />
-
-    <div
-      v-if="(learnerMap?.domains.length ?? 0) === 0"
-      class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-    >
-      Votre tuteur n'a pas encore défini de référentiel de compétences.
-    </div>
-
-    <div
-      v-for="domain in learnerMap?.domains ?? []"
-      :key="domain.id"
-      class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-4"
-    >
-      <div class="flex items-center justify-between gap-4">
-        <h2 class="text-base font-semibold text-[var(--ui-text)]">
-          {{ domain.label }}
-        </h2>
-        <span class="text-sm text-[var(--ui-text-muted)]">
-          {{ domain.progress != null ? domain.progress + '%' : '-' }}
-        </span>
+    <section v-for="domain in learnerMap.domains" :key="domain.id" class="app-x grid gap-x-10 gap-y-5 border-b py-7 lg:grid-cols-[260px_1fr]">
+      <div>
+        <h2 class="text-[22px] leading-[1.15] font-medium">{{ domain.label }}</h2>
+        <p class="mt-3 mb-2 text-[15px] text-muted">{{ domain.progress != null ? `${domain.progress} % acquis` : 'Pas encore évalué' }}</p>
+        <div class="h-2 bg-accented" aria-hidden="true">
+          <div class="h-full bg-primary" :style="{ width: `${domain.progress ?? 0}%` }" />
+        </div>
       </div>
-
-      <div class="h-2 rounded-full bg-[var(--ui-bg-muted)] overflow-hidden">
-        <div
-          class="h-full bg-[var(--ui-bg-inverted)]"
-          :style="{ width: (domain.progress ?? 0) + '%' }"
-        />
-      </div>
-
-      <ul class="space-y-2">
-        <li
-          v-for="c in domain.competencies"
-          :key="c.id"
-          class="flex items-center justify-between gap-4"
-        >
-          <span class="text-sm text-[var(--ui-text)]">{{ c.label }}</span>
+      <ul class="divide-y">
+        <li v-for="c in domain.competencies" :key="c.id" class="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+          <div class="min-w-0">
+            <p class="text-base font-medium">{{ c.label }}</p>
+            <p v-if="c.comment" class="text-[15px] text-muted">{{ c.comment }}</p>
+          </div>
           <CompetencyLevelBadge :level="c.level" />
         </li>
       </ul>
-    </div>
+    </section>
   </div>
 </template>

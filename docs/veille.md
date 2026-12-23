@@ -17,7 +17,9 @@ de stages). Décisions d'architecture : ADR-0002 (modèle de données), ADR-0003
    absente), `GET /api/offres/villes` (liste déroulante ville/code postal, groupée par
    fréquence sur le stock actif), `GET /api/offres/[id]`, `POST /api/offres/[id]/statut`,
    `GET /api/offres/stats`. `Offre.ville`/`Offre.codePostal` sont extraits de `lieu` par
-   `parseLieu` (`shared/utils/offres.ts`) à l'ingestion.
+   `parseLieu` (`shared/utils/offres.ts`) à l'ingestion. La liste renvoie aussi `facets`
+   (nombre d'offres par contrat et par statut, les autres filtres restant appliqués) et
+   `nouvelles` (offres récentes sans suivi).
 5. **Page** : `/alternant/offres` (rôles Alternant + Stagiaire), tableau + filtres +
    statut de candidature par offre.
 

@@ -54,7 +54,7 @@ export const OFFRE_CONTRAT_META: Record<OffreContratType, OffreMeta> = {
 export const CANDIDATURE_STATUT_META: Record<CandidatureStatut, OffreMeta & { badge: string }> = {
   vue: { label: 'Vue', badge: 'Vue', icon: 'i-lucide-eye' },
   candidate: { label: 'Candidature envoyée', badge: 'Envoyée', icon: 'i-lucide-send' },
-  rejetee: { label: 'Rejetée', badge: 'Rejetée', icon: 'i-lucide-x' }
+  rejetee: { label: 'Sans suite', badge: 'Sans suite', icon: 'i-lucide-x' }
 }
 
 /**

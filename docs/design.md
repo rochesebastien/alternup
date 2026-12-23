@@ -1,5 +1,9 @@
 # Design — système visuel
 
+> Depuis le 2026-12-23, toute l'application suit une seule grammaire, inspirée de la mise
+> en page de mistral.ai : des cellules bord à bord séparées par des traits. Le site public
+> et les espaces connectés ont chacun leur section ci-dessous.
+
 Référence du système visuel d'Alternup : un **hybride** de trois sources, aux **couleurs
 Alternup** (jaune de marque `#F1DE02`, neutres, thèmes clair et sombre). Les valeurs font
 foi dans `assets/css/main.css` (jetons et classes) et dans les sources des composants,
@@ -7,17 +11,14 @@ foi dans `assets/css/main.css` (jetons et classes) et dans les sources des compo
 
 | Source | Ce qu'on en garde |
 | --- | --- |
-| Portfolio de l'auteur | Grille de traits 1 px et croix, nav en cellules à arc de pixels, polices, libellés pixel, mot encadré |
+| Portfolio de l'auteur | Grille de traits 1 px, nav en cellules à arc de pixels, polices, libellés pixel, mot encadré |
 | herdr.dev | Formes rondes, cartes à rayon doux, titres en deux tons, beaucoup d'air |
 | Alternup | Couleurs, thème sombre, densité d'une application de gestion |
 
 ## Principes
 
-- **Grille à angle droit.** Un bloc de page = `.gsec` (trait haut 1 px, 16 px de marge
-  latérale) contenant une `.gcol` (colonne centrée, traits latéraux, croix jaunes aux coins
-  hauts). `--gcol-max` vaut 80rem sur les pages vitrines, `--container-7xl` dans
-  l'application. `.gcol--plain` retire les croix, `.px-cross-b` les pose en bas (nav),
-  `.px-gap` fait une bande vide, `.px-cells` un fond quadrillé de 106 px.
+- **Grille à angle droit.** Les blocs occupent toute la largeur et se touchent : ni carte,
+  ni gouttière, ni colonne centrée. Un trait de 1 px sépare deux blocs, une seule fois.
 - **Formes douces dans la grille.** `--ui-radius: 0.3125rem` : cartes et panneaux à 10 px
   (`rounded-lg`), champs et boutons à 7,5 px (`rounded-md`) : boutons
   rectangulaires à petit rayon, plats, sans relief (décision du 2026-12-12, sur le modèle
@@ -25,12 +26,11 @@ foi dans `assets/css/main.css` (jetons et classes) et dans les sources des compo
   progression sont ronds. **Ne jamais rendre carré un élément rond** : c'est la grille qui
   porte l'angle droit, pas les objets posés dessus.
 - **Pas de traits superflus.** Les liens de la nav sont des cellules séparées par des
-  traits ; les outils de l'en-tête (nouveautés, notifications, thème) sont des boutons
-  `secondary` (aplat gris, sans trait), sans trait entre eux.
+  traits, tout comme les outils de l'en-tête (nouveautés, notifications, thème). Ailleurs,
+  un groupe de boutons-icônes n'est pas encadré.
 - **Un seul jaune, jamais en texte.** Sur fond clair il est illisible : il sert en aplat
   (texte `--px-ink` dessus) ou en trait. Pour mettre un mot en avant : `.px-mark` (aplat
-  jaune, police Notch, quatre croix d'angle). Pour un titre en deux temps : la seconde
-  partie en `.h-mute` (gris), comme sur herdr.dev.
+  jaune, police Notch).
 - **Le pixel comme motif.** Petits libellés en police pixel, arc de pixels au survol de
   la nav, apparitions par paliers (`steps()`), icônes `public/icons/px-*.svg` (`.px-ic`).
 - **Plat.** Un trait plutôt qu'une ombre ; pas de dégradé radial ni de flou. Seule la
@@ -44,43 +44,86 @@ Polices auto-hébergées en woff2 dans `public/fonts/` (aucun CDN).
 | --- | --- | --- |
 | Stack Sans Text | `font-sans` | Texte courant |
 | Stack Sans Headline | `font-display`, `h1`–`h3` par défaut | Titres, poids 500, interlettrage serré |
-| Stack Sans Notch | `font-notch` | Mots encadrés (`.px-mark`), survols du menu mobile |
-| Geist Pixel Circle | `font-pixel`, `px-label` | Libellés 12 px capitales, en-têtes de tableau |
+| Stack Sans Notch | `font-notch` | Mot mis en avant (`.px-mark`) |
+| Geist Pixel Circle | `font-pixel`, `px-label` | Libellés 12 px capitales, rares |
 | Geist Mono | `font-mono` | Code, valeurs techniques |
 
 Les Stack Sans n'ont pas de glyphes flèche (`→`, `↗`) : utiliser une icône.
 
-## Composants
+## Espaces connectés
 
-- **Barre latérale** (espaces connectés : `AppSidebarShell`, `AppSidebar`, composant
-  `sidebar` de shadcn-vue), disposée comme celle de Firecrawl : logo et bouton de repli
-  en tête (64 px, trait bas), modules de l'espace puis groupe « Suivi » titré en
-  `px-label` ; liens à coins doux (`rounded-lg`), page courante en teinte jaune légère
-  (texte noir, jamais de jaune en texte). Pied : carte « Onboarding à terminer » tant que
-  le questionnaire est reporté, puis le compte (avatar rond, nom, e-mail). Repliable en
-  icônes (Ctrl/⌘ + B, cookie `sidebar_state` lu au rendu serveur) ; tiroir sous `md`.
-  Liens : `useSpaceNav()` ; menu du compte : `useAccountMenu()`.
-- **En-tête des espaces connectés** : bandeau de 64 px qui prolonge le trait de la barre
-  latérale. Titre de la page à gauche (`PageHeader`), à droite « Nouveautés » (bouton
-  outline), cloche et thème (boutons ronds sans trait).
+Même grammaire que le site public, à la densité d'une application. Marge latérale : 20 px,
+32 px dès 768 px (`.app-x`). Classes dans la couche « Espaces connectés » de `main.css`.
+
+- **Barre latérale** (`AppSidebarShell`, `AppSidebar`, composant `sidebar` de shadcn-vue) :
+  logo et bouton de repli en tête (56 px), modules de l'espace puis groupe « Suivi » ; liens
+  bord à bord, page courante en aplat gris avec un trait jaune à gauche et un chevron. Pied :
+  carte « Onboarding à terminer » tant que le questionnaire est reporté, puis le compte.
+  Repliable en icônes (Ctrl/⌘ + B, cookie `sidebar_state` lu au rendu serveur) ; tiroir sous
+  `md`. Liens : `useSpaceNav()` ; menu du compte : `useAccountMenu()`.
+- **Bandeau du haut** : 56 px. À gauche le fil d'Ariane (espace, ou page parente donnée par
+  la prop `parent` de `PageHeader`), à droite « Nouveautés », cloche et thème en cellules.
+- **En-tête de page** (`PageHeader`) : titre de 44 px et une phrase. À droite, une cellule
+  grise porte les actions (slot `actions`) ou une information (slot `aside`).
+- **Section** (`AppSection`) : titre de 22 px, note à droite, contenu bord à bord. Deux
+  colonnes avec `.app-split` (5/8 et 3/8).
+- **Rangées** (`.app-row`) : une liste est une suite de rangées séparées par un trait.
+  `DateTile`, `UserAvatar` ou `.app-tile` en tête, statut ou action en bout. Au-delà d'une
+  douzaine, `useShowMore` et `ShowMore` affichent la suite à la demande.
+- **Chiffres clés** (`.app-kpis` + `StatCard`) : `highlight` pose le trait jaune sur celui
+  qui appelle une action. Une valeur inconnue s'écrit « - », jamais 0.
+- **Onglets** (`.app-tabs`), **filtres à choix unique** (`FacetList`, avec le nombre de
+  résultats), **bloc noir** (`.app-ink`), **vide** (`EmptyState`, pictogramme et une phrase).
+- **Graphiques** (`TrendChart`, `BarChart`) : une seule encre, dernier point en jaune.
 - **Sélecteur d'apprenant** (tuteur, `LearnerDock`) : pastille ronde flottante en bas à
   droite, aplat jaune et avatar, inversée une fois ouverte ; panneau avec recherche. Seule
-  surface à relief (`.dock-elevation`). Sous `md`, le choix est dans le tiroir.
-- **Barre du haut** (pages publiques : `AppShell`, `AppNavLink`, `NavPixelFill`) : cellules
-  de 64 px séparées par des traits ; arc de pixels jaunes au survol
-  (`shared/utils/nav-cells.ts`, tirage à graine fixe, donc identique au rendu serveur et
-  client). Outils de droite : boutons ronds sans trait. Menu mobile déroulé par paliers,
-  liens `.mnu-link`.
-- **Pied de page** : une ligne en `px-label` dans la grille, sur les pages publiques
-  seulement ; les espaces connectés n'en ont pas.
-- **En-tête de page** (`PageHeader`) : dans les espaces connectés, le H1 se pose dans le
-  bandeau de 64 px que `AppSidebarShell` trace en haut de la colonne ; son trait bas
-  prolonge celui de l'en-tête de la barre latérale (croix aux intersections). Pas de trait
-  sous le titre ; sous-titre et actions suivent sous le bandeau. À l'impression, le titre
-  reprend sa place dans le flux.
-- **En-têtes de tableau** (`TableHead`) : police pixel, capitales.
-- **Puces** `.px-chip` à coins doux (`--on` pour la variante pleine), point clignotant `.px-dot`,
-  ligne à survol `.px-row`, croix d'angle sur un encart `.px-corners`.
+  surface à relief (`.dock-elevation`).
+- **Dates** : `shared/utils/dates.ts` (heure de Paris, « 12 déc. », « 9 h 30 », « 1er »).
+- **Impression** (livret, bulletins) : `print-only`, `print-avoid-break`,
+  `print-page-break` ; les marges de page disparaissent.
+
+## Site public
+
+Pages pleine largeur, découpées par des traits de 1 px, sans colonne centrée. Marge
+latérale : 20 px, 40 px dès 1024 px.
+
+- **Barre du haut** (`AppShell` → `SiteHeader`) : cellules de 56 px bord à bord, outils
+  compris, et « Créer un compte » en aplat jaune. Arc de pixels au survol des liens
+  (`NavPixelFill`), aplat gris sur la page courante. Les cellules de gauche ont une
+  **largeur fixe** : les traits du haut de l'accueil prolongent les leurs (verticale sous
+  le bord du logo, cercle sous celui d'« Apprenants »). Changer un libellé impose de
+  recaler `width` dans `SiteHeader` et les tracés de `pages/index.vue`. Sous 1024 px, menu
+  déroulant en lignes de 56 px.
+- **Nœuds** (`.px-node`) : carrés noirs de 5 px aux croisements de traits. Ils sont
+  réservés au site public.
+- **Boutons** (`SiteButton`, taille `2xl`) : 48 px, chevron en pixels à droite. Noir pour
+  l'action principale, gris pour la secondaire, jaune seulement sur le bandeau sombre.
+- **Cellules, pas de cartes** : des blocs sans rayon ni gouttière, séparés par un trait de
+  1 px (`grid gap-px` sur fond de trait). La première, ou l'active, porte un petit trait
+  jaune en haut à gauche (`.px-tab`).
+- **Pixels** (dessins dans `shared/utils/pixels.ts`, composants `components/pixel/`) :
+  `PixelIcon` (pictogrammes, contour inversé en sombre et sous `.on-ink`), `PixelMosaic`
+  (fond jaune, clair ou noir, tirage à graine fixe), `PixelStairs` (escalier, case réglée
+  par `--u`), `PixelWave` (vague du logo). Un nouveau pictogramme est une grille de texte.
+- **Panneaux** (`SitePanel` + `SiteMock`) : un extrait d'interface fictif, en carte à
+  10 px de rayon, posé sur une mosaïque.
+- **« Sans / Avec Alternup »** (`SiteCompare`, `SiteCables`) : éléments à attraper, reliés
+  par des câbles élastiques. Géométrie et physique dans `shared/utils/cables.ts`, pur et
+  testé ; la boucle d'animation s'arrête au repos, sans oscillation si l'utilisateur a
+  réduit les animations.
+- **Bandeau sombre** `#161615` (traits `#343432`, texte secondaire `#ABABA8`), identique
+  dans les deux thèmes.
+- **Pied de page** (`SiteFooter`) : trois colonnes de liens, puis la vague du logo en
+  très grand, qui sort du cadre à droite et en bas. Sur l'accueil et les fonctionnalités
+  seulement.
+- **Titres** : `.t-hero`, `.t-page`, `.t-section`, `.t-cta`.
+
+### Rédaction
+
+Vouvoiement. Une phrase simple et courte qui dit une seule chose, sans point à la fin d'un
+titre. **Jamais de formule en miroir** (« A, et son contraire B », « positif, mais
+négatif ») : « Un seul dossier, du premier jour au diplôme » devient « Votre dossier vous
+suit jusqu'à votre diplôme ». Un bouton annonce la page où il mène.
 
 ## Mouvement
 
@@ -100,7 +143,7 @@ Ce qui a été réglé par rapport au registre, et qu'un composant ajouté doit 
 
 - **Boutons** (`Button`) rectangulaires à 7,5 px de rayon (`rounded-md`), plats. Variantes : `default` (aplat sombre, action
   principale), `brand` (aplat jaune à texte noir, rare), `outline`, `secondary`, `ghost`,
-  `link`, `destructive`, `destructive-ghost`. Tailles `xs` à `xl` et `icon-xs` à `icon-lg`
+  `link`, `destructive`, `destructive-ghost`. Tailles `xs` à `2xl` (site public) et `icon-xs` à `icon-lg`
   (carré arrondi). Trois ajouts maison : `to` (rend un `NuxtLink`), `loading` (spinner à la place
   de l'icône) et `type="button"` par défaut (un bouton ne soumet un formulaire que si on
   écrit `type="submit"`).

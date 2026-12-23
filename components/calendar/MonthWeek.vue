@@ -9,11 +9,11 @@
     >
       <button
         type="button"
-        class="self-end m-1 shrink-0 inline-flex items-center justify-center h-6 min-w-6 px-1.5 rounded-full text-xs font-semibold transition-colors"
+        class="self-end m-1 shrink-0 inline-flex items-center justify-center h-7 min-w-7 px-1.5 rounded-full text-sm font-medium transition-colors"
         :class="cell.isToday
           ? 'bg-[var(--ui-primary)] text-black'
           : [
-              'hover:bg-[var(--ui-bg-elevated)]',
+              'hover:bg-accented',
               cell.isCurrentMonth ? 'text-[var(--ui-text)]' : 'text-[var(--ui-text-dimmed)]'
             ]"
         @click="openDay(cell.day)"
@@ -64,21 +64,18 @@ import { formatShortMonth, isSameDayLocal } from '~/shared/utils/calendar-dates'
 
 /**
  * Une rangée de la vue mois : 7 cellules jour, chacune avec son numéro (jour
- * courant en cercle plein) et jusqu'à `MAX_SLOTS` chips triés par heure — le
+ * courant en cercle plein) et jusqu'à `slots` chips triés par heure — le
  * dernier slot devient « +N » (popover listant tous les chips du jour) au-delà.
  * Adaptation SIMPLIFIÉE du template Nuxt UI : pas de rangée « journée entière »,
  * donc pas de mise en page en colonnes CSS partagée entre les cellules — chaque
  * cellule empile ses propres chips indépendamment des autres.
  */
 
-// Le dernier slot est réservé au bouton « +N » dès qu'il y a débordement, la
-// cellule garde donc toujours de la place pour lui plutôt que de le pousser
-// hors champ.
-const MAX_SLOTS = 4
 const CREATE_START_HOUR = 9
 const CREATE_END_HOUR = 10
 
-const props = defineProps<{ weekStart: Date }>()
+// `slots` : dès qu'il y a débordement, le dernier emplacement est réservé au bouton « +N ».
+const props = defineProps<{ weekStart: Date; slots: number }>()
 
 const { eventsForDay, canEdit, onCreateRequest, goTo, setView, date } = useCalendarContext()
 
@@ -95,8 +92,8 @@ function isCurrentMonth(day: Date): boolean {
 const cells = computed(() => Array.from({ length: 7 }, (_, index) => {
   const day = addDays(props.weekStart, index)
   const events = [...eventsForDay(day)].sort((a, b) => a.start.localeCompare(b.start))
-  const overflow = events.length > MAX_SLOTS
-  const visibleCount = overflow ? MAX_SLOTS - 1 : events.length
+  const overflow = events.length > props.slots
+  const visibleCount = overflow ? props.slots - 1 : events.length
 
   return {
     day,

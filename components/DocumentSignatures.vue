@@ -40,7 +40,7 @@ const complete = computed<boolean>(() => isFullySigned(props.block.parties))
 const confirmOpen = ref<boolean>(false)
 
 function partyLabel(party: SignatureParty): string {
-  return `${signatoryRoleLabel(party.role)} · ${party.name}`
+  return `${signatoryRoleLabel(party.role)}, ${party.name}`
 }
 
 function onConfirm(): void {
@@ -50,59 +50,47 @@ function onConfirm(): void {
 </script>
 
 <template>
-  <section
-    class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 print-avoid-break"
-  >
-    <div class="flex items-start justify-between gap-4">
+  <section class="border-b print-avoid-break">
+    <header class="app-x flex flex-wrap items-center justify-between gap-4 py-6">
       <div>
-        <h2 class="text-sm font-semibold text-[var(--ui-text)]">Signatures</h2>
-        <p class="text-xs text-[var(--ui-text-muted)] mt-0.5">
-          Signature électronique horodatée des deux parties.
-        </p>
+        <h2 class="text-[22px] leading-[1.15] font-medium">Signatures</h2>
+        <p class="mt-1 text-[15px] text-muted">Signature électronique horodatée des deux parties.</p>
       </div>
       <Badge v-if="complete" variant="success">
         <Icon name="i-lucide-badge-check" />
         Document signé
       </Badge>
-    </div>
+    </header>
 
-    <ul class="mt-4 space-y-3">
-      <li
-        v-for="party in block.parties"
-        :key="party.userId"
-        class="flex items-start gap-3"
-      >
-        <Icon
-          :name="party.signedAt ? 'i-lucide-check-circle-2' : 'i-lucide-clock'"
-          class="size-4 mt-0.5 shrink-0"
-          :class="
-            party.signedAt ? 'text-[var(--ui-success)]' : 'text-[var(--ui-text-dimmed)]'
-          "
-        />
+    <ul>
+      <li v-for="party in block.parties" :key="party.userId" class="app-row">
+        <span class="app-tile" aria-hidden="true">
+          <Icon
+            :name="party.signedAt ? 'i-lucide-check' : 'i-lucide-clock'"
+            class="size-[18px]"
+            :class="party.signedAt ? 'text-[var(--ui-success)]' : 'text-muted'"
+          />
+        </span>
         <div class="min-w-0">
-          <p class="text-sm font-medium text-[var(--ui-text)]">
-            {{ partyLabel(party) }}
-          </p>
-          <p class="text-xs text-[var(--ui-text-muted)] mt-0.5">
-            {{ signatureStatusText(party) }}
-          </p>
+          <p class="text-base font-medium">{{ partyLabel(party) }}</p>
+          <p class="text-[15px] text-muted">{{ signatureStatusText(party) }}</p>
         </div>
       </li>
     </ul>
 
     <p
       v-if="!block.eligible && !readonly"
-      class="mt-4 text-xs text-[var(--ui-text-muted)]"
+      class="app-x border-t py-4 text-[15px] text-muted"
     >
       {{ signatureIneligibleReason(block.documentType) }}
     </p>
 
-    <Alert v-if="errorMessage" variant="destructive" class="mt-4 print:hidden">
+    <Alert v-if="errorMessage" variant="destructive" class="app-alert print:hidden">
       <AlertTitle class="line-clamp-none">{{ errorMessage }}</AlertTitle>
     </Alert>
 
-    <div v-if="canSign" class="mt-5 flex justify-end print:hidden">
-      <Button :loading="pending" @click="confirmOpen = true">
+    <div v-if="canSign" class="app-x border-t bg-muted py-5 print:hidden">
+      <Button size="xl" class="px-4 text-[15px]" :loading="pending" @click="confirmOpen = true">
         <Icon name="i-lucide-pen-line" />
         Signer
       </Button>
@@ -114,7 +102,7 @@ function onConfirm(): void {
           <DialogTitle>Confirmer la signature</DialogTitle>
         </DialogHeader>
 
-        <p class="text-sm text-[var(--ui-text-toned)]">
+        <p class="text-base">
           En signant, vous attestez avoir pris connaissance de ce document et
           en approuver le contenu. Votre nom et la date sont enregistrés de
           manière définitive : une signature ne peut pas être retirée.

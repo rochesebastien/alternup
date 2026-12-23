@@ -19,7 +19,7 @@
   font-weight: 200 700;
   font-display: swap;
 }
-/* Réservée aux mots encadrés de jaune (`.px-mark`) et aux survols du menu mobile. */
+/* Réservée au mot mis en avant dans un titre (`.px-mark`). */
 @font-face {
   font-family: 'Stack Sans Notch';
   src: url('/fonts/StackSansNotch-Variable.woff2') format('woff2');
@@ -70,15 +70,12 @@
   /* Rayons doux, à la herdr.dev : avec ce jeton `rounded-lg` (cartes, panneaux)
      vaut 10 px et `rounded-md` (champs, badges) 7,5 px. Les boutons, avatars,
      pastilles et points sont ronds (`rounded-full`). Seule la grille (traits,
-     croix, cellules de nav, encadrés `.px-mark`) reste à angle droit. */
+     croix, cellules de nav, mot en `.px-mark`) reste à angle droit. */
   --ui-radius: 0.3125rem;
 
   /* Noir des textes posés sur le jaune, identique dans les deux thèmes. */
   --px-ink: #0c0c0d;
   /* Couleur des croix de grille. */
-  --px-cross: var(--ui-primary);
-  /* Marge interne des blocs de la grille. */
-  --px-pad: clamp(20px, 4vw, 56px);
 
   --ui-bg: #F9F9F9;
   --ui-bg-muted: #F1F1EE;
@@ -310,94 +307,11 @@ html, body {
 }
 
 @layer components {
-  /* ── Grille ──────────────────────────────────────────────────────────────────
-     Un bloc de page = `.gsec` (trait haut, 16 px de marge latérale) contenant une
-     `.gcol` (colonne centrée, traits gauche et droit) : les croix se posent aux
-     coins hauts de la colonne, là où ses bords croisent le trait de la section.
-     `--gcol-max` règle la largeur (80rem sur les pages vitrines, plus large dans
-     l'application). */
-  .gsec {
-    border-top: 1px solid var(--ui-border);
-    padding: 0 16px;
-  }
-
-  .gcol {
-    position: relative;
-    width: 100%;
-    max-width: var(--gcol-max, 80rem);
-    margin: 0 auto;
-    border-left: 1px solid var(--ui-border);
-    border-right: 1px solid var(--ui-border);
-  }
-
-  .gcol::before,
-  .gcol::after,
-  .px-cross-b::before,
-  .px-cross-b::after {
-    content: '';
-    position: absolute;
-    top: -5px;
-    z-index: 2;
-    width: 10px;
-    height: 10px;
-    pointer-events: none;
-    background:
-      linear-gradient(var(--px-cross), var(--px-cross)) center / 2px 100% no-repeat,
-      linear-gradient(var(--px-cross), var(--px-cross)) center / 100% 2px no-repeat;
-  }
-
-  .gcol::before,
-  .px-cross-b::before {
-    left: -6px;
-  }
-
-  .gcol::after,
-  .px-cross-b::after {
-    right: -6px;
-  }
-
-  /* Colonne sans croix (nav : les siennes sont en bas, portées par `.px-cross-b`). */
-  .gcol--plain:not(.px-cross-b)::before,
-  .gcol--plain:not(.px-cross-b)::after {
-    display: none;
-  }
-
-  /* Croix aux coins BAS d'un bloc (la nav est fixe : ses croix la suivent). */
-  .px-cross-b {
-    position: relative;
-  }
-
-  .px-cross-b::before,
-  .px-cross-b::after {
-    top: auto;
-    bottom: -6px;
-  }
-
-  /* Titre en deux tons (herdr.dev) : la seconde partie s'efface en gris. */
-  .h-mute {
-    color: var(--ui-text-dimmed);
-  }
-
-  /* Bande vide entre deux sections. */
-  .px-gap {
-    height: clamp(56px, 8vw, 128px);
-  }
-
-  /* Fond quadrillé : cases de 106 px, un point au centre de chacune. */
-  .px-cells {
-    background-image:
-      radial-gradient(circle, var(--ui-border-accented) 1px, transparent 1.5px),
-      linear-gradient(to right, var(--ui-border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--ui-border) 1px, transparent 1px);
-    background-size: 106px 106px;
-    background-position: 53px 53px, 0 0, 0 0;
-  }
-
   /* ── Navigation en cellules ──────────────────────────────────────────────────
      Chaque lien est une cellule de la hauteur de la barre, séparée de la suivante
      par un trait. Au survol, un arc de pixels jaunes monte du centre-bas
      (`.px-fill`, cellules calculées par shared/utils/nav-cells.ts) ; le lien de la
-     page courante est rempli, texte noir. */
+     page courante passe en aplat gris. */
   .nav-cell {
     position: relative;
     isolation: isolate;
@@ -409,23 +323,42 @@ html, body {
     padding: 0 18px;
     border-right: 1px solid var(--ui-border);
     font-size: 15px;
+    font-weight: 500;
     white-space: nowrap;
     color: var(--ui-text);
     transition: background-color 0.15s;
   }
 
-  .nav-cell:focus-visible {
-    outline: 2px solid var(--ui-primary);
-    outline-offset: -2px;
+  /* Cellules de droite : le trait passe à gauche. */
+  .nav-cell--end {
+    border-right: 0;
+    border-left: 1px solid var(--ui-border);
   }
 
-  .nav-cell.on,
-  .nav-cell:hover:has(.px-fill) {
+  /* Appel à l'action, en aplat jaune. */
+  .nav-cell--brand {
+    gap: 12px;
+    border-right: 0;
+    background: var(--ui-primary);
     color: var(--px-ink);
   }
 
-  .dark .nav-cell:hover:has(.px-fill):not(.on) {
-    color: var(--ui-text);
+  .nav-cell--brand:hover {
+    background: color-mix(in oklab, var(--ui-primary), black 8%);
+  }
+
+  .nav-cell--brand:focus-visible {
+    outline-color: var(--px-ink) !important;
+  }
+
+  .nav-cell.on,
+  .nav-cell:not(.nav-cell--brand):not(:has(.px-fill)):hover {
+    background: var(--ui-bg-muted);
+  }
+
+  .nav-cell:focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: -2px;
   }
 
   .px-fill {
@@ -451,156 +384,319 @@ html, body {
     opacity: 1;
     transition: opacity 0s linear var(--d);
   }
-
-  .nav-cell.on .px-fill i {
-    background: var(--ui-primary);
-    opacity: 1;
-    animation: px-on 1ms steps(1, end) var(--fd) both;
-  }
-
-  @keyframes px-on {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
 }
 
 @layer components {
-  /* Menu mobile : liens en grand, survol « encadré jaune ». */
-  .mnu-link {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    align-self: flex-start;
-    min-height: 40px;
-    padding: 0 0.2em;
-    margin-left: -0.2em;
-    font-family: var(--font-display);
-    font-size: 26px;
-    font-weight: 300;
-    line-height: 1.12;
-    letter-spacing: -0.04em;
-    color: var(--ui-text);
-  }
-
-  .mnu-link:hover,
-  .mnu-link:focus-visible,
-  .mnu-link.router-link-active:not([href*='#']) {
-    background: var(--ui-primary);
-    color: var(--px-ink);
-    font-family: var(--font-notch);
-  }
-
-  /* ── Mot encadré ─────────────────────────────────────────────────────────────
-     Aplat jaune, texte noir, police Notch, quatre croix noires aux coins : c'est
-     la mise en avant d'un mot dans un titre (là où le portfolio le met en orange). */
+  /* Mot mis en avant dans un titre : aplat jaune, texte noir, police Notch. */
   .px-mark {
-    position: relative;
     display: inline-block;
     padding: 0 0.12em;
     background: var(--ui-primary);
     color: var(--px-ink);
     font-family: var(--font-notch);
   }
+}
 
-  /* `.px-corners` : les mêmes quatre croix, seules, sur un bloc quelconque
-     (carte d'authentification, encart). Le bloc doit être positionné. */
-  .px-mark::before,
-  .px-corners::before {
+@layer components {
+  /* ── Pixels et site public ──────────────────────────────────────────────────
+     Nœud : petit carré posé là où deux traits se croisent. */
+  .px-node {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: var(--ui-text);
+    pointer-events: none;
+  }
+
+  /* Pictogrammes (<PixelIcon>). Le contour suit le fond : noir sur clair, blanc sur
+     sombre ; `.on-ink` et `.on-paper` l'imposent sur un bloc de couleur fixe. */
+  :root,
+  .on-paper,
+  .site-card {
+    --pxi-k: var(--px-ink);
+    --pxi-w: #ffffff;
+    --pxi-g: #cfcfcb;
+  }
+
+  .dark,
+  .on-ink,
+  .dark .site-card {
+    --pxi-k: #ffffff;
+    --pxi-w: #2b2b29;
+    --pxi-g: #6b6b6a;
+  }
+
+  .pxi {
+    display: block;
+    flex: none;
+    height: auto;
+    shape-rendering: crispEdges;
+  }
+
+  .pxi-k { fill: var(--pxi-k); }
+  .pxi-w { fill: var(--pxi-w); }
+  .pxi-g { fill: var(--pxi-g); }
+  .pxi-y { fill: var(--color-brand-500); }
+  .pxi-l { fill: var(--color-brand-200); }
+  .pxi-d { fill: var(--color-brand-600); }
+
+  /* Site public et espaces connectés en sombre : les traits portent la mise en page, ils doivent se voir. */
+  .dark .site {
+    --border: var(--ui-border-accented);
+    --ui-border: var(--ui-border-accented);
+  }
+
+  /* Extrait d'interface posé sur une mosaïque : il suit le thème, pas la mosaïque. */
+  .site-card {
+    background: var(--ui-bg-elevated);
+    color: var(--ui-text);
+  }
+
+  .dark .site-card {
+    --border: var(--ui-border-accented);
+    --ui-border: var(--ui-border-accented);
+  }
+
+  /* Vague du pied de page (<PixelWave>). */
+  .pxw { shape-rendering: crispEdges; }
+  .pxw-0 { fill: #0c0c0d; }
+  .pxw-1 { fill: #2b2b29; }
+  .pxw-2 { fill: #1a1a19; }
+  .pxw-3 { fill: #3d3d3a; }
+  .dark .pxw-0 { fill: #ffffff; }
+  .dark .pxw-1 { fill: #d9d9d6; }
+  .dark .pxw-2 { fill: #ececea; }
+  .dark .pxw-3 { fill: #bfbfbb; }
+
+  /* Titres du site public : poids 500, police et interlettrage du socle. */
+  .t-hero,
+  .t-page,
+  .t-section,
+  .t-cta {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .t-hero {
+    font-size: clamp(44px, 6.7vw, 96px);
+    line-height: 1.02;
+  }
+
+  .t-page {
+    font-size: clamp(44px, 5vw, 72px);
+    line-height: 1.02;
+  }
+
+  .t-section {
+    font-size: clamp(34px, 3.4vw, 48px);
+    line-height: 1.08;
+  }
+
+  .t-cta {
+    font-size: clamp(38px, 4.4vw, 64px);
+    line-height: 1.06;
+  }
+
+  /* Puce carrée jaune devant un libellé. */
+  .px-bullet {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    background: var(--ui-primary);
+  }
+
+  /* Trait jaune en haut à gauche d'une cellule : la première, ou l'active. */
+  .px-tab::before,
+  .first-tab:first-child::before {
     content: '';
     position: absolute;
-    inset: -5px;
-    pointer-events: none;
-    --c: linear-gradient(var(--ui-text), var(--ui-text));
-    background:
-      var(--c) left 4.25px top 0 / 1.5px 11px no-repeat,
-      var(--c) left 0 top 4.25px / 11px 1.5px no-repeat,
-      var(--c) right 4.25px top 0 / 1.5px 11px no-repeat,
-      var(--c) right 0 top 4.25px / 11px 1.5px no-repeat,
-      var(--c) left 4.25px bottom 0 / 1.5px 11px no-repeat,
-      var(--c) left 0 bottom 4.25px / 11px 1.5px no-repeat,
-      var(--c) right 4.25px bottom 0 / 1.5px 11px no-repeat,
-      var(--c) right 0 bottom 4.25px / 11px 1.5px no-repeat;
+    left: 0;
+    top: 0;
+    width: 40px;
+    height: 4px;
+    background: var(--ui-primary);
   }
 }
 
 @layer components {
-  /* ── Puces et lignes ─────────────────────────────────────────────────────── */
-  .px-chip {
-    display: inline-flex;
+  /* ── Espaces connectés ───────────────────────────────────────────────────────
+     Tout est bord à bord : `.app-x` donne la marge latérale commune, les rangées et les
+     cellules se séparent par un trait de 1 px. */
+  .app-x {
+    padding-inline: 20px;
+  }
+
+  .app-row {
+    display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 9px;
-    border: 1px solid var(--ui-border);
-    border-radius: calc(var(--ui-radius) * 1.5);
-    background: var(--ui-bg-elevated);
-    font-family: var(--font-pixel);
-    font-size: 12px;
-    line-height: 1.4;
-    white-space: nowrap;
+    gap: 16px;
+    width: 100%;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    text-align: left;
   }
 
-  /* En sombre `--ui-border` vaut le fond des cartes : la puce y perdrait son bord. */
-  .dark .px-chip {
-    border-color: var(--ui-border-accented);
-  }
-
-  .px-chip--on {
-    border-color: var(--ui-bg-inverted);
-    background: var(--ui-bg-inverted);
-    color: var(--ui-text-inverted);
-  }
-
-  /* Point clignotant (« en cours », « à jour »). */
-  .px-dot {
-    display: inline-block;
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--ui-primary);
-    animation: px-blink 1.4s steps(2, jump-none) infinite;
-  }
-
-  @keyframes px-blink {
-    0% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0.15;
-    }
-  }
-
-  /* Ligne cliquable : au survol le fond s'éclaire et un trait jaune se tire. */
-  .px-row {
-    position: relative;
+  a.app-row,
+  button.app-row {
     transition: background-color 0.15s;
   }
 
-  .px-row:hover {
-    background: var(--ui-bg-elevated);
+  a.app-row:hover,
+  button.app-row:hover {
+    background: var(--ui-bg-muted);
   }
 
-  .px-row::after {
+  .app-row:focus-visible,
+  .app-cells > a:focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: -2px;
+  }
+
+  /* Deux colonnes, 5/3, séparées par un trait. */
+  .app-split {
+    display: grid;
+  }
+
+  /* Cellules : traits à droite et en bas de chacune, ceux du bord sont rognés. Marche
+     quel que soit le nombre de colonnes et sans case grise en fin de rangée. */
+  .app-kpis,
+  .app-cells {
+    display: grid;
+    overflow: clip;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .app-kpis > *,
+  .app-cells > * {
+    box-shadow: 1px 0 0 var(--border), 0 1px 0 var(--border);
+  }
+
+  .app-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  /* Bloc noir, dans les deux thèmes. */
+  .app-ink {
+    --border: #3a3a39;
+    --ui-text-muted: #a8a8a6;
+    background: #161615;
+    color: #ffffff;
+  }
+
+  /* Pictogramme lucide d'une rangée. */
+  .app-tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    background: var(--ui-bg-muted);
+  }
+
+  /* Alerte posée entre deux sections. */
+  .app-alert {
+    width: auto;
+    margin: 20px;
+  }
+
+  /* Libellé et valeur d'une fiche. */
+  .app-dl dt {
+    font-size: 14px;
+    color: var(--ui-text-muted);
+  }
+
+  .app-dl dd {
+    margin-top: 2px;
+    font-size: 16px;
+    font-weight: 500;
+    overflow-wrap: break-word;
+  }
+
+  /* Onglets et filtres en cellules de 52 px. */
+  .app-tabs {
+    display: flex;
+    height: 52px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+
+  .app-tab {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 24px;
+    border-right: 1px solid var(--border);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ui-text-muted);
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .app-tab:hover,
+  .app-tab.on,
+  .app-tab[data-state='active'] {
+    background: var(--ui-bg-muted);
+    color: var(--ui-text);
+  }
+
+  .app-tab.on::before,
+  .app-tab[data-state='active']::before {
     content: '';
     position: absolute;
     left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
+    top: 0;
+    width: 40px;
+    height: 4px;
     background: var(--ui-primary);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.3s;
   }
 
-  .px-row:hover::after {
-    transform: scaleX(1);
+  .app-tab:focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: -2px;
   }
 
+  @media (width >= 48rem) {
+    .app-x,
+    .app-row {
+      padding-inline: 32px;
+    }
+
+    .app-alert {
+      margin: 24px 32px;
+    }
+
+    .app-kpis {
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    }
+  }
+
+  /* Deux colonnes à partir de 1200 px : en dessous, la barre latérale laisse trop peu de
+     place à la petite. */
+  @media (width >= 75rem) {
+    .app-split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+    }
+
+    .app-split > :first-child {
+      border-right: 1px solid var(--border);
+    }
+  }
+}
+
+/* Boutons de la cellule d'action d'un en-tête de page : 44 px. Hors couche, pour passer
+   devant la taille du bouton. */
+.app-actions :is(button, a[data-slot='button']) {
+  height: 44px;
+  padding-inline: 16px;
+  font-size: 15px;
+}
+
+@layer components {
   /* Icônes pixel (public/icons/px-*.svg), teintes par `currentColor` via un masque. */
   .px-ic {
     display: inline-block;
@@ -610,23 +706,6 @@ html, body {
     background: currentColor;
     -webkit-mask: var(--ic) center / contain no-repeat;
     mask: var(--ic) center / contain no-repeat;
-  }
-
-  .px-ic--arrow {
-    --ic: url('/icons/px-arrow.svg');
-  }
-
-  .px-ic--mail {
-    --ic: url('/icons/px-mail.svg');
-    width: 1.33em;
-  }
-
-  .px-ic--close {
-    --ic: url('/icons/px-close.svg');
-  }
-
-  .px-ic--prev {
-    --ic: url('/icons/px-prev.svg');
   }
 
   .px-ic--next {
@@ -775,6 +854,17 @@ summary {
 
   .print-only {
     display: block !important;
+  }
+
+  /* Pages documentaires : pas de marge de page, la feuille a la sienne. */
+  .app-x,
+  .app-row {
+    padding-inline: 0 !important;
+  }
+
+  .app-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
+    padding-block: 12px;
   }
 
   /* Une section documentaire ne doit pas être coupée en deux pages. */

@@ -1,119 +1,81 @@
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
-    <Button variant="link" to="/tuteur/projects">
-      <Icon name="i-lucide-arrow-left" />
-      Retour aux projets
-    </Button>
+  <div>
+    <PageHeader v-if="!project" title="Projet" :parent="parent" />
+    <PageLoader v-if="status === 'pending'" />
 
-    <div v-if="status === 'pending'" class="flex justify-center py-12">
-      <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
-    </div>
-
-    <Alert v-else-if="error" variant="destructive">
+    <Alert v-else-if="error" variant="destructive" class="app-alert">
       <AlertTitle>Erreur</AlertTitle>
       <AlertDescription>{{ error.message }}</AlertDescription>
     </Alert>
 
     <template v-else-if="project">
-      <PageHeader :title="project.title">
+      <PageHeader
+        :title="project.title"
+        :subtitle="project.description || `Ce projet n'a pas encore de description.`"
+        :parent="parent"
+      >
+        <template #lead><Badge>{{ project.internal ? 'Interne' : 'Externe' }}</Badge></template>
         <template #actions>
-          <Badge>
-            {{ project.internal ? 'Interne' : 'Externe' }}
-          </Badge>
-        </template>
-      </PageHeader>
-
-      <p v-if="project.description" class="text-[var(--ui-text-toned)] whitespace-pre-line -mt-1">
-        {{ project.description }}
-      </p>
-      <p v-else class="text-[var(--ui-text-dimmed)] -mt-1">Aucune description.</p>
-
-      <div class="pt-2">
-        <div class="flex items-end justify-between gap-4 mb-4">
-          <div>
-            <h2 class="text-base font-semibold text-[var(--ui-text)]">Missions</h2>
-            <p class="text-sm text-[var(--ui-text-muted)] mt-0.5">
-              {{ project.assignments.length }} mission{{ project.assignments.length > 1 ? 's' : '' }}
-            </p>
-          </div>
           <Button @click="openAssign">
             <Icon name="i-lucide-plus" />
             Assigner un alternant
           </Button>
-        </div>
+        </template>
+      </PageHeader>
 
-        <div
-          v-if="project.assignments.length === 0"
-          class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-10 text-center"
-        >
-          Aucune mission n'est encore attribuée pour ce projet.
-        </div>
-
-        <ul v-else class="space-y-3">
-          <li
-            v-for="assignment in project.assignments"
-            :key="assignment.id"
-            class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-4 flex flex-col gap-3"
-          >
-            <div class="flex items-center justify-between gap-4 flex-wrap">
-              <div>
-                <p class="font-medium text-[var(--ui-text)]">
-                  {{ assignment.student.firstName }} {{ assignment.student.lastName }}
-                </p>
-                <p class="text-sm text-[var(--ui-text-muted)]">{{ assignment.student.email }}</p>
-              </div>
-              <div class="flex items-center gap-1">
-                <Badge
-                  :variant="STATUS_BADGE_VARIANTS[projectStatusColor(assignment.status)]"
-                  class="mr-1"
+      <EmptyState
+        v-if="project.assignments.length === 0"
+        class="border-t-0 border-b"
+        text="Aucune mission n'est encore attribuée pour ce projet."
+        icon="case"
+      />
+      <section v-for="assignment in project.assignments" :key="assignment.id" class="border-b">
+        <header class="app-x flex flex-wrap items-center gap-4 py-5">
+          <UserAvatar :person="assignment.student" size="lg" />
+          <div class="min-w-0 flex-1 basis-52">
+            <h2 class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xl font-medium">
+              {{ assignment.student.firstName }} {{ assignment.student.lastName }}
+              <Badge :variant="STATUS_BADGE_VARIANTS[projectStatusColor(assignment.status)]">
+                {{ projectStatusLabel(assignment.status) }}
+              </Badge>
+            </h2>
+            <p class="text-[15px] break-words text-muted">{{ assignment.student.email }}</p>
+          </div>
+          <div class="flex gap-1">
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  :aria-label="`Modifier la mission de ${assignment.student.firstName}`"
+                  @click="openEditAssignment(assignment)"
                 >
-                  {{ projectStatusLabel(assignment.status) }}
-                </Badge>
-                <Tooltip>
-                  <TooltipTrigger as-child>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      :aria-label="`Éditer la mission de ${assignment.student.firstName}`"
-                      @click="openEditAssignment(assignment)"
-                    >
-                      <Icon name="i-lucide-pencil" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Modifier la mission</TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger as-child>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      :aria-label="`Retirer ${assignment.student.firstName}`"
-                      @click="openRemoveAssignment(assignment)"
-                    >
-                      <Icon name="i-lucide-trash-2" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Retirer la mission</TooltipContent>
-                </Tooltip>
-              </div>
-            </div>
-
-            <div v-if="assignment.tutorComment" class="rounded-md bg-[var(--ui-bg-muted)] p-3">
-              <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-1">Commentaire tuteur</p>
-              <p class="text-sm text-[var(--ui-text-toned)] whitespace-pre-line">
-                {{ assignment.tutorComment }}
-              </p>
-            </div>
-
-            <div v-if="assignment.updates.length" class="rounded-md bg-[var(--ui-bg-muted)] p-3">
-              <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em] mb-3">
-                Journal des retours ({{ assignment.updates.length }})
-              </p>
-              <UpdateTimeline :items="assignment.updates" />
-            </div>
-          </li>
-        </ul>
-      </div>
+                  <Icon name="i-lucide-pencil" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Modifier la mission</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger as-child>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  :aria-label="`Retirer ${assignment.student.firstName}`"
+                  @click="openRemoveAssignment(assignment)"
+                >
+                  <Icon name="i-lucide-trash-2" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Retirer la mission</TooltipContent>
+            </Tooltip>
+          </div>
+        </header>
+        <div v-if="assignment.tutorComment" class="app-x border-t bg-muted py-4">
+          <p class="text-sm text-muted">Votre commentaire</p>
+          <p class="mt-1 text-base whitespace-pre-line">{{ assignment.tutorComment }}</p>
+        </div>
+        <UpdateTimeline v-if="assignment.updates.length" :items="assignment.updates" />
+      </section>
     </template>
 
     <!-- Assigner -->
@@ -144,7 +106,7 @@
               </SelectContent>
             </Select>
             <template #help>
-              <span v-if="learnerItems.length === 0" class="text-xs text-amber-600">
+              <span v-if="learnerItems.length === 0" class="text-xs">
                 Aucun alternant sous votre responsabilité.
                 <NuxtLink to="/tuteur/alternants" class="underline">Ajouter d'abord un alternant</NuxtLink>.
               </span>
@@ -308,6 +270,7 @@ interface ProjectDetail {
 }
 
 const route = useRoute()
+const parent = { label: 'Projets', to: '/tuteur/projects' }
 const { user } = useUserSession()
 // Forwarde les cookies de session lors du rendu serveur (sinon 401 sur les $fetch SSR)
 const requestFetch = useRequestFetch()

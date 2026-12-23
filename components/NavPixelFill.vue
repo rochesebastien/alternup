@@ -4,7 +4,7 @@
     <i
       v-for="(cell, i) in NAV_CELLS"
       :key="i"
-      :style="{ '--d': cell.d, '--fd': cell.fd, '--lv': cell.lv }"
+      :style="{ '--d': cell.d, '--lv': cell.lv }"
     />
   </span>
 </template>

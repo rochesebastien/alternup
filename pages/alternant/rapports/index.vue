@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Rapports d'étape"
       subtitle="Vos rapports de période et leur suivi."
@@ -12,45 +12,18 @@
       </template>
     </PageHeader>
 
-    <Alert v-if="error" variant="destructive">
+    <Alert v-if="error" variant="destructive" class="app-alert">
       <AlertTitle>Erreur de chargement</AlertTitle>
       <AlertDescription>{{ error.message }}</AlertDescription>
     </Alert>
 
-    <div
-      v-if="status === 'pending'"
-      class="flex justify-center py-12"
-    >
-      <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
+    <PageLoader v-if="status === 'pending'" />
+    <EmptyState v-else-if="reports.length === 0" class="border-t-0 border-b" text="Vous n'avez pas encore de rapport.">
+      <Button size="xl" class="px-4 text-[15px]" @click="openCreate">Créer mon premier rapport</Button>
+    </EmptyState>
+    <div v-else class="-mt-px border-b">
+      <ReportRow v-for="report in reports" :key="report.id" :report="report" :to="`/alternant/rapports/${report.id}`" />
     </div>
-
-    <div
-      v-else-if="reports.length === 0"
-      class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-    >
-      Vous n'avez pas encore de rapport. Créez-en un pour commencer.
-    </div>
-
-    <ul v-else class="space-y-3">
-      <li v-for="report in reports" :key="report.id">
-        <NuxtLink
-          :to="`/alternant/rapports/${report.id}`"
-          class="block rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 transition-colors hover:border-[var(--ui-border-accented)]"
-        >
-          <div class="flex items-start justify-between gap-4">
-            <div class="min-w-0">
-              <p class="text-base font-semibold text-[var(--ui-text)] truncate">
-                {{ report.title }}
-              </p>
-              <p class="text-sm text-[var(--ui-text-dimmed)] mt-0.5">
-                {{ formatRange(report.periodStart, report.periodEnd) }}
-              </p>
-            </div>
-            <ReportStatusBadge :status="report.status" />
-          </div>
-        </NuxtLink>
-      </li>
-    </ul>
 
     <Dialog v-model:open="formOpen">
       <DialogContent :aria-describedby="undefined">
@@ -137,20 +110,6 @@ const { data, status, error, refresh } = await useFetch<ProgressReportItem[]>(
 )
 
 const reports = computed<ProgressReportItem[]>(() => data.value ?? [])
-
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric'
-})
-
-function formatDate(value: string): string {
-  return dateFormatter.format(new Date(value))
-}
-
-function formatRange(startVal: string, endVal: string): string {
-  return `du ${formatDate(startVal)} au ${formatDate(endVal)}`
-}
 
 const formOpen = ref(false)
 const formPending = ref(false)

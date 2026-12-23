@@ -1,61 +1,30 @@
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Rapports d'étape"
       subtitle="Rapports de vos alternants à suivre."
-    />
+    >
+      <template v-if="toReviewCount > 0" #aside>
+        <p class="text-lg leading-snug font-medium">
+          {{ toReviewCount }} {{ toReviewCount > 1 ? 'rapports attendent' : 'rapport attend' }} votre relecture.
+        </p>
+      </template>
+    </PageHeader>
 
-    <Alert v-if="error" variant="destructive">
+    <Alert v-if="error" variant="destructive" class="app-alert">
       <AlertTitle>Erreur de chargement</AlertTitle>
       <AlertDescription>{{ error.message }}</AlertDescription>
     </Alert>
 
-    <div v-if="toReviewCount > 0" class="flex items-center gap-2">
-      <Badge variant="info">
-        {{ toReviewCount }} à valider
-      </Badge>
-    </div>
-
-    <div
-      v-if="status === 'pending'"
-      class="flex justify-center py-12"
-    >
-      <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
-    </div>
-
-    <div
+    <PageLoader v-if="status === 'pending'" />
+    <EmptyState
       v-else-if="reports.length === 0"
-      class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-    >
-      {{ focusName ? `Aucun rapport de ${focusName} pour le moment.` : 'Aucun rapport à suivre pour le moment.' }}
+      class="border-t-0 border-b"
+      :text="focusName ? `Aucun rapport de ${focusName} pour le moment.` : 'Aucun rapport à suivre pour le moment.'"
+    />
+    <div v-else class="-mt-px border-b">
+      <ReportRow v-for="report in reports" :key="report.id" :report="report" :to="`/tuteur/rapports/${report.id}`" />
     </div>
-
-    <ul v-else class="space-y-3">
-      <li v-for="report in reports" :key="report.id">
-        <NuxtLink
-          :to="`/tuteur/rapports/${report.id}`"
-          class="block rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 transition-colors hover:border-[var(--ui-border-accented)]"
-        >
-          <div class="flex items-start justify-between gap-4">
-            <div class="min-w-0">
-              <p class="text-base font-semibold text-[var(--ui-text)] truncate">
-                {{ report.title }}
-              </p>
-              <p
-                v-if="report.student"
-                class="text-sm text-[var(--ui-text-muted)] mt-0.5"
-              >
-                {{ report.student.firstName }} {{ report.student.lastName }}
-              </p>
-              <p class="text-sm text-[var(--ui-text-dimmed)] mt-0.5">
-                {{ formatRange(report.periodStart, report.periodEnd) }}
-              </p>
-            </div>
-            <ReportStatusBadge :status="report.status" />
-          </div>
-        </NuxtLink>
-      </li>
-    </ul>
   </div>
 </template>
 
@@ -102,17 +71,4 @@ const toReviewCount = computed<number>(
   () => reports.value.filter((r) => r.status === 'soumis').length
 )
 
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric'
-})
-
-function formatDate(value: string): string {
-  return dateFormatter.format(new Date(value))
-}
-
-function formatRange(startVal: string, endVal: string): string {
-  return `du ${formatDate(startVal)} au ${formatDate(endVal)}`
-}
 </script>

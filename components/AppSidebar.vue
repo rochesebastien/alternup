@@ -1,25 +1,22 @@
 <template>
-  <!-- Barre latérale des espaces connectés, disposée comme celle de Firecrawl :
-       logo et repli en tête, modules de l'espace puis pages de Suivi, et en pied
-       la relance d'onboarding (carte) et le compte. Les outils (nouveautés,
-       cloche, thème) sont dans l'en-tête de la page. Repliable en icônes
+  <!-- Barre latérale des espaces connectés : logo et repli en tête, modules de l'espace
+       puis pages de Suivi, et en pied la relance d'onboarding et le compte. Les outils
+       (nouveautés, cloche, thème) sont dans le bandeau de la page. Repliable en icônes
        (desktop, état gardé dans un cookie), tiroir sous `md`. -->
   <Sidebar collapsible="icon" class="print:hidden">
-    <SidebarHeader class="h-16 shrink-0 flex-row items-center gap-2 border-b border-[var(--ui-border)] px-4 py-0 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+    <SidebarHeader class="h-14 shrink-0 flex-row items-stretch gap-0 border-b p-0">
       <NuxtLink
         :to="homeLink"
-        class="flex min-w-0 flex-1 items-center group-data-[collapsible=icon]:hidden"
+        class="flex min-w-0 flex-1 items-center px-5 group-data-[collapsible=icon]:hidden"
         aria-label="alternup, accueil"
       >
-        <!-- Logo permuté en CSS selon le thème, comme dans la barre publique. -->
-        <img src="/images/logo_nav_light.png" alt="alternup" width="110" height="24" class="h-6 w-auto dark:hidden">
-        <img src="/images/logo_nav_dark.png" alt="alternup" width="110" height="24" class="hidden h-6 w-auto dark:block">
+        <SiteLogo class="h-[22px]" />
       </NuxtLink>
       <!-- Repli : à droite du logo, seul en tête une fois la barre repliée.
            Inutile dans le tiroir mobile, qui se ferme d'un geste. -->
       <Tooltip v-if="!isMobile">
         <TooltipTrigger as-child>
-          <SidebarTrigger class="size-8 shrink-0 rounded-full text-muted-foreground" />
+          <SidebarTrigger class="h-full w-[52px] shrink-0 rounded-none text-muted-foreground group-data-[collapsible=icon]:w-full" />
         </TooltipTrigger>
         <TooltipContent side="right">
           {{ state === 'collapsed' ? 'Déplier' : 'Replier' }} la barre
@@ -29,30 +26,29 @@
     </SidebarHeader>
 
     <SidebarContent class="gap-0">
-      <SidebarGroup class="py-3">
-        <SidebarMenu>
+      <SidebarGroup class="p-0 py-3">
+        <SidebarMenu class="gap-0">
           <SidebarMenuItem v-for="item in main" :key="item.to">
             <SidebarMenuButton as-child :is-active="isActive(item.to)" :tooltip="item.label">
               <NuxtLink :to="item.to" :aria-current="isActive(item.to) ? 'page' : undefined">
                 <Icon :name="item.icon" />
-                <span>{{ item.label }}</span>
+                <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+                <i v-if="isActive(item.to)" class="px-ic px-ic--next text-xs" aria-hidden="true" />
               </NuxtLink>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroup>
 
-      <SidebarGroup class="py-3">
-        <SidebarGroupLabel class="px-label h-7">Suivi</SidebarGroupLabel>
-        <!-- Tuteur, mobile : l'apprenant choisi filtre les pages de Suivi. En
-             desktop, c'est la pastille ronde en bas à droite (LearnerDock). -->
-        <LearnerFocusSwitcher block class="mb-2 md:hidden" />
-        <SidebarMenu>
+      <SidebarGroup class="border-t p-0 py-3">
+        <SidebarGroupLabel class="px-label h-9 rounded-none px-5 group-data-[collapsible=icon]:hidden">Suivi</SidebarGroupLabel>
+        <SidebarMenu class="gap-0">
           <SidebarMenuItem v-for="item in suivi" :key="item.to">
             <SidebarMenuButton as-child :is-active="isActive(item.to)" :tooltip="item.label">
               <NuxtLink :to="item.to" :aria-current="isActive(item.to) ? 'page' : undefined">
                 <Icon :name="item.icon" />
-                <span>{{ item.label }}</span>
+                <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+                <i v-if="isActive(item.to)" class="px-ic px-ic--next text-xs" aria-hidden="true" />
               </NuxtLink>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -60,37 +56,35 @@
       </SidebarGroup>
     </SidebarContent>
 
-    <SidebarFooter class="gap-2 p-2">
-      <!-- Onboarding reporté : carte de relance (à la place de la carte des
-           crédits chez Firecrawl), jusqu'à l'envoi du questionnaire. -->
+    <SidebarFooter class="gap-0 p-0">
+      <!-- Onboarding reporté : relance jusqu'à l'envoi du questionnaire. -->
       <div
         v-if="user && user.onboarding !== 'done'"
-        class="rounded-lg border border-[var(--ui-border)] bg-card p-3 group-data-[collapsible=icon]:hidden"
+        class="relative border-t bg-muted p-5 px-tab group-data-[collapsible=icon]:hidden"
       >
-        <p class="flex items-center gap-2 text-sm font-medium text-[var(--ui-text)]">
-          <span class="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-          Onboarding à terminer
-        </p>
-        <p class="mt-1 text-xs text-muted-foreground">Deux minutes pour personnaliser votre suivi.</p>
+        <p class="text-[15px] font-medium text-[var(--ui-text)]">Terminez votre onboarding</p>
+        <p class="mt-1 text-sm text-muted-foreground">Deux minutes pour personnaliser votre suivi.</p>
         <Button to="/onboarding" size="sm" class="mt-3 w-full">Reprendre</Button>
       </div>
 
-      <!-- Mobile : l'en-tête de page n'y affiche pas les outils. -->
-      <div v-if="isMobile" class="flex items-center gap-1 px-1">
-        <ChangelogDialog />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          class="text-muted-foreground"
-          aria-label="Changer de thème"
-          @click="toggleColorMode"
-        >
+      <!-- Mobile : le bandeau n'y affiche pas ces deux outils. -->
+      <div v-if="isMobile" class="grid grid-cols-2 border-t text-sm font-medium">
+        <ChangelogDialog>
+          <template #trigger="{ show }">
+            <button type="button" class="flex h-12 items-center justify-center gap-2 border-r" @click="show">
+              <Icon name="i-lucide-megaphone" class="size-4" />
+              Nouveautés
+            </button>
+          </template>
+        </ChangelogDialog>
+        <button type="button" class="flex h-12 items-center justify-center gap-2" @click="toggleColorMode">
           <Icon name="i-lucide-moon" class="size-4 dark:hidden" />
           <Icon name="i-lucide-sun" class="hidden size-4 dark:block" />
-        </Button>
+          Thème
+        </button>
       </div>
 
-      <SidebarMenu v-if="user" class="border-t border-[var(--ui-border)] pt-2">
+      <SidebarMenu v-if="user" class="border-t">
         <SidebarMenuItem>
           <!-- Non modal, comme dans la barre publique : un menu de navigation
                n'a pas à verrouiller la page. -->
@@ -102,17 +96,18 @@
                 aria-label="Menu du compte"
               >
                 <span
-                  class="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--ui-bg-inverted)] text-xs font-semibold text-[var(--ui-text-inverted)]"
+                  data-icon-only
+                  class="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-[13px] font-semibold text-primary-foreground"
                   aria-hidden="true"
                 >
                   <Icon v-if="loggingOut" name="i-lucide-loader-2" class="size-4 animate-spin" />
                   <template v-else>{{ initials }}</template>
                 </span>
                 <span class="grid min-w-0 flex-1 text-left leading-tight">
-                  <span class="truncate text-sm font-medium">{{ user.firstName }} {{ user.lastName }}</span>
-                  <span class="truncate text-xs text-muted-foreground">{{ user.email }}</span>
+                  <span class="truncate text-[15px] text-[var(--ui-text)]">{{ user.firstName }} {{ user.lastName }}</span>
+                  <span class="mt-0.5 truncate text-[13px] font-normal text-muted-foreground">{{ roleLabel }}</span>
                 </span>
-                <Icon name="i-lucide-chevrons-up-down" class="size-4 shrink-0 text-muted-foreground" />
+                <Icon name="i-lucide-chevrons-up-down" class="group-data-[collapsible=icon]:hidden" />
               </SidebarMenuButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -123,7 +118,7 @@
             >
               <DropdownMenuLabel class="font-normal">
                 <span class="block text-sm font-medium">{{ user.firstName }} {{ user.lastName }}</span>
-                <span class="block text-xs text-muted-foreground">{{ roleLabel }}</span>
+                <span class="block text-xs text-muted-foreground">{{ user.email }}</span>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <AccountMenuItems :items="accountItems" />

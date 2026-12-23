@@ -12,6 +12,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-23',
+    title: 'Alternup change de visage',
+    items: [
+      'Votre espace adopte une nouvelle mise en page, plus large et plus lisible.',
+      'La fiche d\'un alternant affiche ses signaux de décrochage en haut de page.',
+      'Les filtres des offres indiquent le nombre de résultats.',
+      'La note d\'une session de cours s\'enregistre de nouveau.',
+      'Nouvelles pages d\'accueil, de connexion et d\'inscription.',
+      'La page Fonctionnalités se filtre par profil.'
+    ]
+  },
+  {
     date: '2026-08-10',
     title: 'Calendrier plus flexible et nouvelle page de connexion',
     items: [

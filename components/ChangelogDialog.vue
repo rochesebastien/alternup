@@ -1,29 +1,32 @@
 <template>
   <!-- Déclencheur : bouton à libellé dans l'en-tête des espaces connectés
-       (`labelled`), bouton-icône ailleurs. -->
-  <Button
-    v-if="labelled"
-    variant="secondary"
-    size="sm"
-    @click="open = true"
-  >
-    <Icon name="i-lucide-megaphone" />
-    Nouveautés
-  </Button>
-  <Tooltip v-else>
-    <TooltipTrigger as-child>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        class="text-muted-foreground"
-        aria-label="Nouveautés de l'application"
-        @click="open = true"
-      >
-        <Icon name="i-lucide-megaphone" />
-      </Button>
-    </TooltipTrigger>
-    <TooltipContent>Nouveautés</TooltipContent>
-  </Tooltip>
+       (`labelled`), bouton-icône dans la barre latérale, cellule sur le site public
+       (slot `trigger`). -->
+  <slot name="trigger" :show="() => { open = true }">
+    <Button
+      v-if="labelled"
+      variant="secondary"
+      size="sm"
+      @click="open = true"
+    >
+      <Icon name="i-lucide-megaphone" />
+      Nouveautés
+    </Button>
+    <Tooltip v-else>
+      <TooltipTrigger as-child>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          class="text-muted-foreground"
+          aria-label="Nouveautés de l'application"
+          @click="open = true"
+        >
+          <Icon name="i-lucide-megaphone" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Nouveautés</TooltipContent>
+    </Tooltip>
+  </slot>
 
   <Dialog v-model:open="open">
     <DialogContent :aria-describedby="undefined">

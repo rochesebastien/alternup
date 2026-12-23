@@ -1,61 +1,54 @@
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Cours"
-      subtitle="Sessions à venir et passées avec leurs notes personnelles."
+      subtitle="Notez chaque session : votre résultat et ce que vous avez vu."
     />
 
-    <Alert v-if="eventsError" variant="destructive">
+    <Alert v-if="eventsError" variant="destructive" class="app-alert">
       <AlertTitle>Erreur de chargement</AlertTitle>
       <AlertDescription>{{ eventsError.message }}</AlertDescription>
     </Alert>
 
-    <div v-if="eventsStatus === 'pending'" class="flex justify-center py-12">
-      <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
-    </div>
-
-    <div
+    <PageLoader v-if="eventsStatus === 'pending'" />
+    <EmptyState
       v-else-if="sessions.length === 0"
-      class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-    >
-      Aucun cours n'est pour le moment programmé dans votre agenda.
-    </div>
+      class="border-t-0 border-b"
+      text="Aucun cours n'est pour le moment programmé dans votre agenda."
+      icon="book"
+    />
 
-    <div
-      v-for="session in sessions"
+    <details
+      v-for="{ session, note } in rows"
       v-else
       :key="session.id"
-      class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-4"
+      class="group border-b"
+      :open="session.id === firstToFill"
     >
-      <div class="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h2 class="text-base font-semibold text-[var(--ui-text)]">
-            {{ session.courseAssignment?.course.title ?? session.title }}
-          </h2>
-          <p class="text-sm text-[var(--ui-text-muted)] mt-0.5">
-            {{ formatDate(session.startTime) }} · {{ formatTimeRange(session.startTime, session.endTime) }}
-          </p>
-        </div>
-        <Badge
-          v-if="existingNoteFor(session)"
-          variant="success"
-          class="font-normal"
-        >
-          <Icon name="i-lucide-check" />
-          Note enregistrée
-        </Badge>
-      </div>
+      <summary class="app-row cursor-pointer list-none !border-t-0 [&::-webkit-details-marker]:hidden">
+        <DateTile :date="session.startTime" />
+        <span class="min-w-0 flex-1">
+          <span class="block text-lg font-medium">{{ session.courseAssignment.course.title }}</span>
+          <span class="block text-[15px] text-muted">
+            De {{ formatHourFr(session.startTime) }} à {{ formatHourFr(session.endTime) }}
+          </span>
+        </span>
+        <span v-if="note?.grade != null" class="font-display text-lg font-medium">{{ String(note.grade).replace('.', ',') }}/20</span>
+        <Badge v-else-if="note" variant="success">Remplie</Badge>
+        <span v-else class="text-[15px] text-muted max-sm:hidden">À remplir</span>
+        <Icon name="i-lucide-chevron-down" class="size-[18px] shrink-0 transition-transform group-open:rotate-180" />
+      </summary>
 
       <Form
         :state="stateFor(session)"
         :schema="noteFormSchema"
-        class="space-y-4"
+        class="app-x max-w-[860px] space-y-4 pt-2 pb-7 sm:pl-[100px]"
         @submit="onSubmit(session)"
       >
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <FormField label="Note (sur 20)" name="grade">
             <Input
-              v-model.number="stateFor(session).grade"
+              v-model="stateFor(session).grade"
               type="number"
               min="0"
               max="20"
@@ -70,7 +63,7 @@
               placeholder="Algèbre, Géométrie, …"
             />
             <template #help>
-              <span class="text-xs text-[var(--ui-text-muted)]">Séparées par des virgules.</span>
+              Séparées par des virgules.
             </template>
           </FormField>
         </div>
@@ -87,19 +80,21 @@
           <AlertTitle class="line-clamp-none">{{ errors[session.id] ?? '' }}</AlertTitle>
         </Alert>
 
-        <div class="flex justify-end">
-          <Button type="submit" :loading="pending[session.id]">
+        <div>
+          <Button type="submit" size="xl" class="px-4 text-[15px]" :loading="pending[session.id]">
             Enregistrer
           </Button>
         </div>
       </Form>
-    </div>
+    </details>
+    <ShowMore :rest="rest" @show="showAll" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { z } from 'zod'
 import { toast } from 'vue-sonner'
+import { formatHourFr } from '~/shared/utils/dates'
 import {
   findNoteForSession,
   notionsToString,
@@ -166,20 +161,28 @@ function existingNoteFor(session: CalendarEvent): CourseNote | null {
   )
 }
 
+const { shown, rest, showAll } = useShowMore(() => sessions.value, 12)
+const rows = computed(() => shown.value.map((session) => ({ session, note: existingNoteFor(session) })))
+
+// Au chargement, la dernière session passée encore vide est ouverte.
+const firstToFill = sessions.value.find(
+  (s) => new Date(s.startTime) <= new Date() && !existingNoteFor(s)
+)?.id
+
 interface NoteFormState {
-  grade: string
+  /** Un champ `type="number"` rend un nombre dès la première frappe. */
+  grade: string | number
   comment: string
   notions: string
 }
 
 const noteFormSchema = z.object({
   grade: z
-    .string()
+    .union([z.string(), z.number()])
     .optional()
     .refine(
       (v) => {
-        if (!v || v.trim() === '') return true
-        const n = Number(v)
+        const n = Number(v ?? '')
         return !Number.isNaN(n) && n >= 0 && n <= 20
       },
       { message: 'Doit être un nombre entre 0 et 20' }
@@ -211,7 +214,7 @@ async function onSubmit(session: CalendarEvent) {
   pending[session.id] = true
   errors[session.id] = null
 
-  const trimmedGrade = state.grade.trim()
+  const trimmedGrade = String(state.grade ?? '').trim()
   const body = {
     grade: trimmedGrade === '' ? null : Number(trimmedGrade),
     comment: state.comment.trim() === '' ? null : state.comment,
@@ -227,26 +230,6 @@ async function onSubmit(session: CalendarEvent) {
   } finally {
     pending[session.id] = false
   }
-}
-
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  weekday: 'long',
-  day: '2-digit',
-  month: 'long',
-  year: 'numeric'
-})
-
-const timeFormatter = new Intl.DateTimeFormat('fr-FR', {
-  hour: '2-digit',
-  minute: '2-digit'
-})
-
-function formatDate(value: string): string {
-  return dateFormatter.format(new Date(value))
-}
-
-function formatTimeRange(start: string, end: string): string {
-  return `${timeFormatter.format(new Date(start))} – ${timeFormatter.format(new Date(end))}`
 }
 
 function readErrorMessage(err: unknown): string | null {

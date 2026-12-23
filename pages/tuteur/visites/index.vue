@@ -2,7 +2,6 @@
 import type { VisitStatus } from '~/shared/utils/enums'
 import {
   visitCreateSchema,
-  visitModeLabel,
   VISIT_MODE_OPTIONS,
   VISIT_STATUS_OPTIONS
 } from '~/shared/utils/tutor-visits'
@@ -62,21 +61,6 @@ const learnerItems = computed<Array<{ label: string, value: string }>>(() =>
     value: l.id
   }))
 )
-
-// --- Formatage des dates ----------------------------------------------------
-const dateFmt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' })
-const timeFmt = new Intl.DateTimeFormat('fr-FR', {
-  hour: '2-digit',
-  minute: '2-digit'
-})
-
-function formatDate(value: string): string {
-  return dateFmt.format(new Date(value))
-}
-
-function formatTime(value: string): string {
-  return timeFmt.format(new Date(value))
-}
 
 // --- Création ----------------------------------------------------------------
 const createOpen = ref<boolean>(false)
@@ -185,10 +169,10 @@ async function onEditSubmit(): Promise<void> {
 </script>
 
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Visites"
-      subtitle="Planifiez et documentez vos visites."
+      subtitle="Planifiez vos visites et gardez leurs comptes rendus."
     >
       <template #actions>
         <Button @click="openCreate">
@@ -198,64 +182,18 @@ async function onEditSubmit(): Promise<void> {
       </template>
     </PageHeader>
 
-    <div
+    <EmptyState
       v-if="visits.length === 0"
-      class="rounded-lg border border-dashed border-[var(--ui-border)] text-[var(--ui-text-muted)] text-sm py-12 text-center"
-    >
-      {{ focusName ? `Aucune visite planifiée pour ${focusName}.` : 'Aucune visite planifiée pour le moment.' }}
-    </div>
-
-    <div v-else class="space-y-4">
-      <div
-        v-for="visit in visits"
-        :key="visit.id"
-        class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5 space-y-3"
-      >
-        <div class="flex items-start justify-between gap-4 flex-wrap">
-          <div class="min-w-0 space-y-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-base font-semibold">
-                {{ visit.student?.firstName }} {{ visit.student?.lastName }}
-              </span>
-              <VisitStatusBadge :status="visit.status" />
-            </div>
-            <p class="text-sm text-[var(--ui-text-muted)]">
-              {{ formatDate(visit.scheduledAt) }} · {{ formatTime(visit.scheduledAt) }}
-            </p>
-            <p class="text-sm text-[var(--ui-text-dimmed)]">
-              {{ visitModeLabel(visit.mode) }}
-              <template v-if="visit.location"> · {{ visit.location }}</template>
-            </p>
-          </div>
-          <Button variant="outline" @click="openEdit(visit)">
-            <Icon name="i-lucide-file-text" />
-            Compte-rendu
-          </Button>
-        </div>
-
-        <div
-          v-if="visit.summary"
-          class="rounded-lg bg-[var(--ui-bg-muted)] p-4 space-y-3"
-        >
-          <div class="space-y-1">
-            <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
-              Compte-rendu
-            </p>
-            <p class="text-sm text-[var(--ui-text)] whitespace-pre-line">
-              {{ visit.summary }}
-            </p>
-          </div>
-          <div v-if="visit.nextSteps" class="space-y-1">
-            <p class="text-xs text-[var(--ui-text-dimmed)] font-pixel uppercase tracking-[0.04em]">
-              Prochaines étapes
-            </p>
-            <p class="text-sm text-[var(--ui-text)] whitespace-pre-line">
-              {{ visit.nextSteps }}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+      class="border-t-0 border-b"
+      :text="focusName ? `Aucune visite planifiée pour ${focusName}.` : 'Aucune visite planifiée pour le moment.'"
+      icon="cal"
+    />
+    <VisitRow v-for="visit in visits" :key="visit.id" :visit="visit" :person="visit.student">
+      <Button variant="outline" @click="openEdit(visit)">
+        <Icon name="i-lucide-file-text" />
+        Compte rendu
+      </Button>
+    </VisitRow>
 
     <!-- Modal de création -->
     <Dialog v-model:open="createOpen">
@@ -325,7 +263,7 @@ async function onEditSubmit(): Promise<void> {
     <Dialog v-model:open="editOpen">
       <DialogContent :aria-describedby="undefined">
         <DialogHeader>
-          <DialogTitle>Compte-rendu de visite</DialogTitle>
+          <DialogTitle>Compte rendu de visite</DialogTitle>
         </DialogHeader>
         <Form
           :state="editState"
@@ -349,7 +287,7 @@ async function onEditSubmit(): Promise<void> {
             </Select>
           </FormField>
 
-          <FormField label="Compte-rendu" name="summary">
+          <FormField label="Compte rendu" name="summary">
             <!-- `:rows` n'agit pas sur ce Textarea (il prend la hauteur de son contenu) :
                  `min-h-*` conserve la hauteur de départ. -->
             <Textarea v-model="editState.summary" :rows="5" class="min-h-29" />

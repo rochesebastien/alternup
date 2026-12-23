@@ -1,160 +1,110 @@
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
-    <PageHeader>
-      <template #band>
-        <Breadcrumb class="min-w-0">
-          <BreadcrumbList class="flex-nowrap">
-            <!-- Jamais tronqué : c'est le titre de l'offre qui cède la place sur mobile. -->
-            <BreadcrumbItem class="shrink-0">
-              <BreadcrumbLink as-child>
-                <NuxtLink :to="listLocation" class="inline-flex items-center gap-1.5">
-                  <Icon name="i-lucide-briefcase" class="size-4" />
-                  Offres
-                </NuxtLink>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <!-- Élément courant en couleur de texte (`BreadcrumbPage`), jamais en
-                 jaune de marque : illisible sur fond clair. -->
-            <BreadcrumbItem class="min-w-0">
-              <BreadcrumbPage class="truncate">{{ offre?.titre ?? 'Offre' }}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+  <div>
+    <PageHeader :title="offre?.titre ?? 'Offre'" :parent="{ label: 'Offres', to: listLocation }">
+      <template v-if="offre" #title>
+        <div class="app-x bg-muted pt-10 pb-7 text-center md:pt-16">
+          <div class="flex flex-wrap justify-center gap-2">
+            <Badge v-if="offre.monStatut" :variant="STATUT_VARIANT[offre.monStatut]">
+              {{ CANDIDATURE_STATUT_META[offre.monStatut].label }}
+            </Badge>
+            <Badge v-if="offre.statut === 'expiree'" variant="warning">Expirée</Badge>
+            <Badge v-if="offre.typeContrat">{{ OFFRE_CONTRAT_META[offre.typeContrat].label }}</Badge>
+            <Badge v-if="niveau">{{ niveau }}</Badge>
+            <Badge v-if="duree">{{ duree }}</Badge>
+            <Badge v-if="teletravail">{{ teletravail }}</Badge>
+          </div>
+          <h1 class="mx-auto mt-5 max-w-[900px] text-[clamp(34px,4.4vw,56px)] leading-[1.04] font-medium text-balance break-words">
+            {{ offre.titre }}
+          </h1>
+          <p class="mt-4 text-[17px] text-pretty text-muted">
+            {{ [offre.entreprise ?? 'Entreprise non précisée', offre.lieu].filter(Boolean).join(', ') }}.
+            Publiée le {{ formatDate(offre.datePublication ?? offre.firstSeen) }}.
+          </p>
+          <div class="app-actions mt-10 flex flex-wrap justify-center gap-2.5 md:justify-end">
+            <Button variant="outline" :to="listLocation" class="md:mr-auto">
+              <Icon name="i-lucide-arrow-left" />
+              Retour aux offres
+            </Button>
+            <DropdownMenu v-if="!readonly">
+              <DropdownMenuTrigger as-child>
+                <Button variant="outline" :loading="statutPending">
+                  <Icon name="i-lucide-list-checks" />
+                  Mon suivi
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  v-for="item in STATUT_ACTIONS"
+                  :key="item.statut"
+                  :variant="item.destructive ? 'destructive' : 'default'"
+                  @select="setStatut(item.statut)"
+                >
+                  <Icon :name="item.icon" />
+                  {{ item.label }}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <!-- La candidature se fait chez la source (CGU LBA) : lien sortant. -->
+            <Button :to="offre.url" target="_blank" rel="noopener noreferrer nofollow">
+              {{ readonly ? "Voir l'offre d'origine" : 'Postuler' }}
+              <i class="px-ic px-ic--next ml-1.5 text-xs" aria-hidden="true" />
+              <span class="sr-only">(nouvel onglet)</span>
+            </Button>
+          </div>
+        </div>
       </template>
     </PageHeader>
 
-    <div v-if="status === 'pending' && !offre" class="flex justify-center py-16">
-      <Icon name="i-lucide-loader-2" class="size-6 animate-spin text-[var(--ui-text-dimmed)]" />
-    </div>
-
-    <Alert v-else-if="error || !offre" variant="destructive">
+    <PageLoader v-if="status === 'pending' && !offre" />
+    <Alert v-else-if="error || !offre" variant="destructive" class="app-alert">
       <Icon name="i-lucide-triangle-alert" />
       <AlertTitle>Offre introuvable</AlertTitle>
       <AlertDescription>Cette offre n'existe pas ou n'est plus disponible.</AlertDescription>
     </Alert>
 
-    <template v-else>
-      <!-- En-tête : titre, entreprise, badges clés, actions -->
-      <header class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-        <div class="min-w-0 space-y-3">
-          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--ui-text)]">
-            {{ offre.titre }}
-          </h1>
-          <p class="text-base text-[var(--ui-text-muted)]">
-            {{ [offre.entreprise, offre.lieu].filter(Boolean).join(' · ') || 'Entreprise non précisée' }}
+    <div v-else class="app-x grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14 lg:py-12 2xl:grid-cols-[minmax(0,1fr)_340px]">
+      <article class="mx-auto w-full max-w-[680px] space-y-11">
+        <section>
+          <h2 :class="sectionTitle">Le poste</h2>
+          <!-- HTML de la source assaini côté serveur (liste blanche de balises
+               sans attribut, shared/utils/rich-text.ts) : v-html sans risque. -->
+          <!-- eslint-disable-next-line vue/no-v-html -->
+          <div v-if="offre.detail.offre.descriptionHtml" class="rich-text" v-html="offre.detail.offre.descriptionHtml" />
+          <p v-else class="text-base text-muted">
+            L'annonce ne comporte pas de description. Consultez-la sur le site de l'offre.
           </p>
-          <div class="flex flex-wrap items-center gap-2">
-            <Badge v-if="offre.typeContrat">
-              <Icon :name="OFFRE_CONTRAT_META[offre.typeContrat].icon" />
-              {{ OFFRE_CONTRAT_META[offre.typeContrat].label }}
-            </Badge>
-            <Badge v-if="niveau">
-              <Icon name="i-lucide-graduation-cap" />
-              {{ niveau }}
-            </Badge>
-            <Badge v-if="duree">
-              <Icon name="i-lucide-hourglass" />
-              {{ duree }}
-            </Badge>
-            <Badge v-if="teletravail">
-              <Icon name="i-lucide-house" />
-              {{ teletravail }}
-            </Badge>
-            <Badge v-if="offre.statut === 'expiree'">
-              <Icon name="i-lucide-clock-alert" />
-              Expirée
-            </Badge>
-            <Tooltip v-if="offre.monStatut">
-              <TooltipTrigger as-child>
-                <Badge :variant="STATUT_VARIANT[offre.monStatut]">
-                  <Icon :name="CANDIDATURE_STATUT_META[offre.monStatut].icon" />
-                  {{ CANDIDATURE_STATUT_META[offre.monStatut].badge }}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>{{ CANDIDATURE_STATUT_META[offre.monStatut].label }}</TooltipContent>
-            </Tooltip>
-          </div>
+        </section>
+
+        <section v-for="groupe in competences" :key="groupe.label">
+          <h2 :class="sectionTitle">{{ groupe.label }}</h2>
+          <ul v-if="groupe.items.length" class="space-y-2.5">
+            <li v-for="item in groupe.items" :key="item" class="flex items-baseline gap-3.5 text-[17px]">
+              <span class="relative -top-0.5 size-1.5 shrink-0 bg-foreground" aria-hidden="true" />
+              {{ item }}
+            </li>
+          </ul>
+          <p v-else class="text-base text-muted">Non précisé</p>
+        </section>
+
+        <section>
+          <h2 :class="sectionTitle">L'entreprise</h2>
+          <!-- eslint-disable-next-line vue/no-v-html -->
+          <div v-if="offre.detail.entreprise.descriptionHtml" class="rich-text mb-6" v-html="offre.detail.entreprise.descriptionHtml" />
+          <OffreDetailRows :rows="entrepriseRows" />
+        </section>
+      </article>
+
+      <aside class="self-start border">
+        <div class="on-paper relative grid h-[150px] place-items-center overflow-hidden border-b" aria-hidden="true">
+          <PixelMosaic :seed="7" tone="yellow" :cols="12" :rows="7" />
+          <PixelIcon name="case" :size="76" class="relative" />
         </div>
-
-        <div class="flex shrink-0 flex-wrap items-center gap-2">
-          <DropdownMenu v-if="!readonly">
-            <DropdownMenuTrigger as-child>
-              <Button variant="outline" :loading="statutPending">
-                <Icon name="i-lucide-list-checks" />
-                Mon suivi
-                <Icon name="i-lucide-chevron-down" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                v-for="item in STATUT_ACTIONS"
-                :key="item.statut"
-                :variant="item.destructive ? 'destructive' : 'default'"
-                @select="setStatut(item.statut)"
-              >
-                <Icon :name="item.icon" />
-                {{ item.label }}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <!-- La candidature se fait chez la source (CGU LBA) : lien sortant. -->
-          <Button :to="offre.url" target="_blank" rel="noopener noreferrer nofollow">
-            Postuler sur le site de l'offre
-            <Icon name="i-lucide-external-link" />
-          </Button>
-        </div>
-      </header>
-
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <!-- Colonne principale : texte posé sur la page, sans cartes. -->
-        <div class="space-y-10 lg:col-span-2 lg:pr-4">
-          <section>
-            <h2 :class="sectionTitle">Description du poste</h2>
-            <!-- HTML de la source assaini côté serveur (liste blanche de balises
-                 sans attribut, shared/utils/rich-text.ts) : v-html sans risque. -->
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <div v-if="offre.detail.offre.descriptionHtml" class="rich-text" v-html="offre.detail.offre.descriptionHtml" />
-            <p v-else class="text-sm text-[var(--ui-text-dimmed)]">
-              L'annonce ne comporte pas de description. Consultez-la sur le site de l'offre.
-            </p>
-          </section>
-
-          <section>
-            <h2 :class="sectionTitle">Compétences</h2>
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div v-for="groupe in competences" :key="groupe.label">
-                <h3 class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">{{ groupe.label }}</h3>
-                <div v-if="groupe.items.length" class="mt-2 flex flex-wrap gap-1.5">
-                  <Badge v-for="item in groupe.items" :key="item" variant="outline" class="font-normal">
-                    {{ item }}
-                  </Badge>
-                </div>
-                <p v-else class="mt-2 text-sm text-[var(--ui-text-dimmed)]">Non précisé</p>
-              </div>
-            </div>
-          </section>
-
-          <section>
-            <h2 :class="sectionTitle">L'entreprise</h2>
-            <!-- eslint-disable-next-line vue/no-v-html -->
-            <div v-if="offre.detail.entreprise.descriptionHtml" class="rich-text mb-6" v-html="offre.detail.entreprise.descriptionHtml" />
-            <OffreDetailRows :rows="entrepriseRows" />
-          </section>
-        </div>
-
-        <!-- Colonne latérale : contrat, lieu, candidature, publication -->
-        <aside class="space-y-6">
-          <section v-for="bloc in aside" :key="bloc.title" :class="card">
-            <h2 :class="cardTitle">
-              <Icon :name="bloc.icon" class="size-4 text-[var(--ui-text-muted)]" />
-              {{ bloc.title }}
-            </h2>
-            <OffreDetailRows :rows="bloc.rows" class="mt-4" stacked />
-          </section>
-        </aside>
-      </div>
-    </template>
+        <section v-for="bloc in aside" :key="bloc.title" class="border-b px-6 py-6 last:border-b-0">
+          <h2 class="text-xl font-medium">{{ bloc.title }}</h2>
+          <OffreDetailRows :rows="bloc.rows" class="mt-4" stacked />
+        </section>
+      </aside>
+    </div>
   </div>
 </template>
 
@@ -189,9 +139,7 @@ const { data: offre, status, error, refresh } = await useFetch<OffreDetailRespon
 
 useHead(() => ({ title: offre.value ? `${offre.value.titre} - Alternup` : 'Offre - Alternup' }))
 
-const card = 'rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5'
-const cardTitle = 'flex items-center gap-2 text-sm font-semibold text-[var(--ui-text)]'
-const sectionTitle = 'mb-3 text-lg font-semibold tracking-tight text-[var(--ui-text)]'
+const sectionTitle = 'mb-3.5 text-[28px] leading-[1.12] font-medium'
 
 // ─── Fil d'Ariane : retour au tableau tel qu'on l'a quitté ────────────────────
 const listQuery = useOffresListQuery()
@@ -262,10 +210,9 @@ const aside = computed(() => {
   return [
     {
       title: 'Le contrat',
-      icon: 'i-lucide-file-signature',
       rows: [
         { label: 'Type de contrat', value: d.contrat.types.join(', ') || (o.typeContrat ? OFFRE_CONTRAT_META[o.typeContrat].label : null) },
-        { label: 'Niveau de diplôme visé', value: niveauComplet.length ? [...new Set(niveauComplet)].join(' · ') : null },
+        { label: 'Niveau de diplôme visé', value: niveauComplet.length ? [...new Set(niveauComplet)].join(', ') : null },
         { label: 'Durée', value: duree.value ? `${duree.value}${o.dureeMois && o.dureeMois % 12 === 0 ? ` (${o.dureeMois} mois)` : ''}` : null },
         { label: 'Début', value: formatJour(d.contrat.debut) },
         { label: 'Mode de travail', value: teletravail.value },
@@ -275,7 +222,6 @@ const aside = computed(() => {
     },
     {
       title: 'Localisation',
-      icon: 'i-lucide-map-pin',
       rows: [
         { label: 'Adresse', value: d.localisation.adresse ?? o.lieu },
         { label: 'Carte', value: carte ? 'Voir sur OpenStreetMap' : null, href: carte }
@@ -283,7 +229,6 @@ const aside = computed(() => {
     },
     {
       title: 'Candidature',
-      icon: 'i-lucide-send',
       rows: [
         { label: "Lien de l'offre", value: 'Ouvrir le site de l\'offre', href: o.url },
         { label: 'Téléphone', value: d.candidature.telephone, href: d.candidature.telephone ? `tel:${d.candidature.telephone.replace(/\s+/g, '')}` : null },
@@ -295,7 +240,6 @@ const aside = computed(() => {
     },
     {
       title: 'Publication',
-      icon: 'i-lucide-calendar',
       rows: [
         { label: 'Publiée le', value: formatDate(o.datePublication) },
         { label: 'Expire le', value: formatDate(o.dateExpiration) },
@@ -307,7 +251,7 @@ const aside = computed(() => {
         { label: 'Référence', value: d.source.idPartenaire ?? d.source.identifiant, mono: true }
       ]
     }
-  ] satisfies Array<{ title: string; icon: string; rows: OffreDetailRow[] }>
+  ] satisfies Array<{ title: string; rows: OffreDetailRow[] }>
 })
 
 // ─── Suivi de candidature (apprenant) ────────────────────────────────────────
@@ -322,7 +266,7 @@ const statutPending = ref(false)
 const STATUT_ACTIONS: Array<{ statut: CandidatureStatut, label: string, icon: string, destructive?: boolean }> = [
   { statut: 'vue', label: 'Marquer vue', icon: 'i-lucide-eye' },
   { statut: 'candidate', label: "J'ai candidaté", icon: 'i-lucide-send' },
-  { statut: 'rejetee', label: 'Rejeter', icon: 'i-lucide-x', destructive: true }
+  { statut: 'rejetee', label: 'Sans suite', icon: 'i-lucide-x', destructive: true }
 ]
 
 async function setStatut(statut: CandidatureStatut) {
@@ -345,9 +289,9 @@ async function setStatut(statut: CandidatureStatut) {
 /* Mise en forme du HTML des annonces (pas de plugin typography) : paragraphes
    aérés, listes à puces, gras lisible, intertitres discrets. */
 .rich-text {
-  font-size: 0.9375rem;
-  line-height: 1.7;
-  color: var(--ui-text-toned);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-wrap: break-word;
 }
 .rich-text :deep(p) {
   margin: 0 0 0.75rem;
@@ -366,7 +310,7 @@ async function setStatut(statut: CandidatureStatut) {
   padding-left: 1.25rem;
 }
 .rich-text :deep(ul) {
-  list-style: disc;
+  list-style: square;
 }
 .rich-text :deep(ol) {
   list-style: decimal;

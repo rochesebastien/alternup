@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
+  <div>
     <PageHeader
       title="Calendrier"
       :subtitle="isTutor ? 'Sessions et rendez-vous avec vos alternants.' : 'Vos cours et rendez-vous à venir.'"
@@ -12,15 +12,13 @@
       </template>
     </PageHeader>
 
-    <Alert v-if="loadError" variant="destructive">
+    <Alert v-if="loadError" variant="destructive" class="app-alert">
       <AlertTitle>Erreur de chargement</AlertTitle>
       <AlertDescription>{{ loadError.message }}</AlertDescription>
     </Alert>
 
-    <div class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] overflow-hidden flex flex-col h-[calc(100vh-13rem)] min-h-[560px]">
-      <div class="px-4 pt-4 pb-3 border-b border-[var(--ui-border)]">
-        <CalendarToolbar />
-      </div>
+    <div class="flex h-[calc(100dvh-13rem)] min-h-[600px] flex-col overflow-hidden border-b">
+      <CalendarToolbar />
       <CalendarMonthView v-if="view === 'month'" />
       <CalendarWeekView v-else />
     </div>

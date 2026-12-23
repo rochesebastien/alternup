@@ -54,13 +54,20 @@ exposés par `/api/offres*` et la page `/alternant/offres`. Conventions à respe
 
 ### Système visuel
 
-Le rendu suit `docs/design.md`, hybride de trois références aux couleurs Alternup : la
-**grille** du portfolio de l'auteur (traits 1 px avec croix, `.gsec > .gcol`, nav en
-cellules, libellés `px-label` / `font-pixel`, mot mis en avant en `.px-mark`) et les
-**formes douces** de herdr.dev (boutons rectangulaires plats à petit rayon, avatars / pastilles / points
-ronds, cartes à ~10 px de rayon, titres en deux tons `.h-mute`). Ne pas rendre carré un
-élément rond, ni encadrer de traits un groupe de boutons-icônes. Le jaune de marque n'est
-**jamais une couleur de texte** (illisible sur fond clair) : aplat à texte noir ou trait.
+Le rendu suit `docs/design.md` : une **grille** de cellules bord à bord séparées par des
+traits de 1 px (inspirée de mistral.ai), avec des **formes douces** posées dessus (boutons
+rectangulaires plats à petit rayon ; avatars, pastilles et points ronds). Pas de carte ni de
+colonne centrée. Ne pas rendre carré un élément rond. Le jaune de marque n'est **jamais une
+couleur de texte** (illisible sur fond clair) : aplat à texte noir ou trait.
+
+- **Site public** (accueil, fonctionnalités, connexion, inscription) : composants dans
+  `components/site/` et `components/pixel/`, logique pure dans `shared/utils/` (`pixels.ts`,
+  `cables.ts`, `site-features.ts`).
+- **Espaces connectés** : briques `PageHeader`, `AppSection`, `StatCard`, `DateTile`,
+  `UserAvatar`, `EmptyState`, `ShowMore` et classes `.app-*` (`main.css`). Une nouvelle page
+  se compose de ces briques. Dates affichées : `shared/utils/dates.ts`.
+
+Rédaction : vouvoiement, une phrase simple et courte, jamais de formule en miroir.
 
 Les composants d'interface sont ceux de **shadcn-vue** : leurs sources vivent dans
 `components/ui/` (importées sans préfixe : `<Button>`, `<Dialog>`, `<FormField>`…) et sont

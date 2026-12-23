@@ -1,15 +1,9 @@
 <template>
-  <div class="w-full px-6 py-10 space-y-6">
-    <Button variant="link" to="/tuteur/alternants">
-      <Icon name="i-lucide-arrow-left" />
-      Retour à la liste
-    </Button>
+  <div>
+    <PageHeader v-if="!overview" title="Fiche" :parent="parent" />
+    <PageLoader v-if="status === 'pending'" />
 
-    <div v-if="status === 'pending'" class="flex justify-center py-12">
-      <Icon name="i-lucide-loader-2" class="animate-spin h-6 w-6 text-[var(--ui-text-dimmed)]" />
-    </div>
-
-    <Alert v-else-if="error" variant="destructive">
+    <Alert v-else-if="error" variant="destructive" class="app-alert">
       <AlertTitle class="line-clamp-none">{{ error.statusMessage ?? 'Fiche introuvable' }}</AlertTitle>
       <AlertDescription>
         Cette personne n'existe pas ou n'est pas sous votre responsabilité.
@@ -19,246 +13,62 @@
     <template v-else-if="overview">
       <PageHeader
         :title="`${overview.student.firstName} ${overview.student.lastName}`"
-        :subtitle="overview.student.email"
+        :subtitle="overview.student.addedAt
+          ? `${overview.student.role}, sous votre responsabilité depuis le ${formatDayLong(overview.student.addedAt)}.`
+          : overview.student.role"
+        :parent="parent"
       >
+        <template #lead>
+          <UserAvatar :person="overview.student" size="xl" />
+          <RiskBadge :level="overview.risk.level" :score="overview.risk.score" />
+        </template>
+        <template #aside>
+          <a :href="`mailto:${overview.student.email}`" class="text-[15px] break-all text-muted hover:text-[var(--ui-text)]">
+            {{ overview.student.email }}
+          </a>
+        </template>
         <template #actions>
-          <div class="flex items-center gap-2">
-            <Badge>
-              {{ overview.student.role }}
-            </Badge>
-            <RiskBadge :level="overview.risk.level" :score="overview.risk.score" />
-            <Button variant="outline" :to="`/tuteur/alternants/${overview.student.id}/livret`">
-              <Icon name="i-lucide-book-open" />
-              Livret
-            </Button>
-          </div>
+          <Button :to="`/tuteur/alternants/${overview.student.id}/livret`">
+            <Icon name="i-lucide-book-open" />
+            Livret
+            <i class="px-ic px-ic--next ml-1.5 text-xs" aria-hidden="true" />
+          </Button>
+          <Button v-if="overview.links.conversation" variant="outline" :to="overview.links.conversation">
+            <Icon name="i-lucide-mail" />
+            Écrire
+          </Button>
         </template>
       </PageHeader>
 
-      <p v-if="overview.student.addedAt" class="-mt-2 text-sm text-[var(--ui-text-muted)]">
-        Sous votre responsabilité depuis le {{ formatDate(overview.student.addedAt) }}.
-      </p>
-
-      <!-- Parcours : réponses de l'apprenant au questionnaire de bienvenue -->
-      <section
-        v-if="overview.parcours.length"
-        class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5"
-      >
-        <div class="flex items-center gap-2">
-          <Icon name="i-lucide-route" class="size-4 text-[var(--ui-text-muted)]" />
-          <h2 class="text-sm font-semibold text-[var(--ui-text)]">Parcours</h2>
-        </div>
-        <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-4">
-          <div v-for="row in overview.parcours" :key="row.label">
-            <dt class="text-xs font-pixel uppercase tracking-[0.04em] text-[var(--ui-text-dimmed)]">{{ row.label }}</dt>
-            <dd class="mt-1 text-sm text-[var(--ui-text)]">{{ row.value }}</dd>
+      <OverviewPanels :overview="overview" presences-to="/tuteur/presences">
+        <section v-if="overview.risk.reasons.length" class="on-ink app-ink border-b sm:grid sm:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[348px_minmax(0,1fr)]">
+          <div class="relative grid min-h-[140px] place-items-center overflow-hidden" aria-hidden="true">
+            <PixelMosaic :seed="19" tone="ink" :cols="8" :rows="6" />
+            <PixelIcon name="alert" :size="76" class="relative" />
           </div>
-        </dl>
-      </section>
-
-      <section
-        v-if="overview.risk.reasons.length"
-        class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5"
-      >
-        <div class="flex items-center gap-2">
-          <Icon
-            name="i-lucide-triangle-alert"
-            class="size-4"
-            :class="overview.risk.level === 'alerte' ? 'text-[var(--ui-error)]' : 'text-[var(--ui-warning)]'"
-          />
-          <h2 class="text-sm font-semibold text-[var(--ui-text)]">
-            Signaux de décrochage
-          </h2>
-        </div>
-        <ul class="mt-3 space-y-1.5 text-sm text-[var(--ui-text-toned)] list-disc pl-5">
-          <li v-for="(reason, index) in overview.risk.reasons" :key="index">
-            {{ reason }}
-          </li>
-        </ul>
-      </section>
-
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard
-          label="Moyenne générale"
-          :value="formatGrade20(overview.kpis.avgGrade)"
-          icon="i-lucide-notebook-pen"
-        />
-        <StatCard
-          label="Taux de présence"
-          :value="formatPercent(overview.kpis.attendanceRate)"
-          :hint="`${overview.kpis.attendanceRecorded} ${overview.kpis.attendanceRecorded > 1 ? 'sessions pointées' : 'session pointée'}`"
-          icon="i-lucide-calendar-check"
-        />
-        <StatCard
-          label="Missions"
-          :value="overview.kpis.missionsTotal"
-          :hint="missionsHint"
-          icon="i-lucide-briefcase"
-        />
-        <StatCard
-          label="Compétences acquises"
-          :value="formatPercent(overview.kpis.competencyRate)"
-          :hint="`${overview.kpis.competencyTotal} au référentiel`"
-          icon="i-lucide-target"
-        />
-        <StatCard
-          label="Rapports validés"
-          :value="overview.kpis.validatedReports"
-          icon="i-lucide-file-check"
-        />
-      </section>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <section
-          class="lg:col-span-2 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5"
-        >
-          <h2 class="text-sm font-semibold text-[var(--ui-text)]">
-            Fil d'activité
-          </h2>
-          <p class="text-xs text-[var(--ui-text-muted)] mt-0.5">
-            Notes, retours de mission, rapports, visites, assiduité, bulletins et compétences.
-          </p>
-
-          <div class="mt-4">
-            <StudentTimeline
-              :items="overview.timeline"
-              empty-text="Aucun événement enregistré pour cette personne."
-            />
-          </div>
-        </section>
-
-        <div class="space-y-6">
-          <section class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5">
-            <h2 class="text-sm font-semibold text-[var(--ui-text)]">
-              À venir
-            </h2>
-
-            <p
-              v-if="!overview.upcoming.length"
-              class="text-sm text-[var(--ui-text-muted)] mt-4"
-            >
-              Aucune échéance planifiée.
-            </p>
-
-            <ul v-else class="mt-4 space-y-3">
-              <li
-                v-for="item in overview.upcoming"
-                :key="item.id"
-                class="flex gap-3"
-              >
-                <Icon
-                  :name="overviewUpcomingMeta(item.type).icon"
-                  class="size-4 mt-0.5 shrink-0 text-[var(--ui-text-dimmed)]"
-                />
-                <div class="min-w-0">
-                  <NuxtLink
-                    v-if="item.link"
-                    :to="item.link"
-                    class="text-sm font-medium text-[var(--ui-text)] hover:underline underline-offset-4"
-                  >
-                    {{ item.title }}
-                  </NuxtLink>
-                  <span v-else class="text-sm font-medium text-[var(--ui-text)]">
-                    {{ item.title }}
-                  </span>
-                  <p class="text-xs text-[var(--ui-text-muted)]">
-                    {{ formatDateTime(item.date) }}
-                  </p>
-                  <p v-if="item.description" class="text-xs text-[var(--ui-text-dimmed)]">
-                    {{ item.description }}
-                  </p>
-                </div>
+          <div class="app-x py-7">
+            <h2 class="text-2xl font-medium">Signaux de décrochage</h2>
+            <ul class="mt-4">
+              <li v-for="(reason, index) in overview.risk.reasons" :key="index" class="flex items-baseline gap-3.5 border-t py-2.5 text-base">
+                <span class="px-bullet relative -top-px" aria-hidden="true" />
+                {{ reason }}
               </li>
             </ul>
-          </section>
-
-          <section class="rounded-lg border border-[var(--ui-border)] bg-[var(--ui-bg-elevated)] p-5">
-            <h2 class="text-sm font-semibold text-[var(--ui-text)]">
-              Accès rapides
-            </h2>
-
-            <div class="mt-4 flex flex-col gap-1">
-              <Button
-                v-for="shortcut in shortcuts"
-                :key="shortcut.to"
-                :to="shortcut.to"
-                variant="ghost"
-                class="w-full justify-start"
-              >
-                <Icon :name="shortcut.icon" />
-                {{ shortcut.label }}
-              </Button>
-            </div>
-          </section>
-        </div>
-      </div>
+          </div>
+        </section>
+      </OverviewPanels>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import {
-  formatGrade20,
-  formatPercent,
-  overviewUpcomingMeta,
-  type StudentOverview
-} from '~/shared/utils/overview'
+import { formatDayLong } from '~/shared/utils/dates'
+import type { StudentOverview } from '~/shared/utils/overview'
 
 const route = useRoute()
+const parent = { label: 'Alternants', to: '/tuteur/alternants' }
 
 const { data: overview, error, status } = await useFetch<StudentOverview>(
   () => `/api/users/${route.params.id}/overview`
 )
-
-/** Répartition des missions par statut, statuts vides omis. */
-const missionsHint = computed<string>(() => {
-  const missions = overview.value?.kpis.missions ?? []
-  const parts = missions
-    .filter((mission) => mission.count > 0)
-    .map((mission) => `${mission.count} ${mission.label.toLowerCase()}`)
-  return parts.length > 0 ? parts.join(' · ') : 'Aucune mission assignée'
-})
-
-interface Shortcut {
-  label: string
-  to: string
-  icon: string
-}
-
-const shortcuts = computed<Shortcut[]>(() => {
-  const links = overview.value?.links
-  if (!links) return []
-  const items: Shortcut[] = [
-    { label: "Rapports d'étape", to: links.reports, icon: 'i-lucide-file-text' },
-    { label: 'Bulletins', to: links.reportCards, icon: 'i-lucide-graduation-cap' },
-    { label: 'Compétences', to: links.competencies, icon: 'i-lucide-target' },
-    { label: 'Visites', to: links.visits, icon: 'i-lucide-map-pin' },
-    { label: 'Présences', to: '/tuteur/presences', icon: 'i-lucide-calendar-check' }
-  ]
-  if (links.conversation) {
-    items.push({ label: 'Messages', to: links.conversation, icon: 'i-lucide-mail' })
-  }
-  return items
-})
-
-const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric'
-})
-
-const dateTimeFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'long',
-  hour: '2-digit',
-  minute: '2-digit'
-})
-
-function formatDate(value: string): string {
-  return dateFormatter.format(new Date(value))
-}
-
-function formatDateTime(value: string): string {
-  return dateTimeFormatter.format(new Date(value))
-}
 </script>
