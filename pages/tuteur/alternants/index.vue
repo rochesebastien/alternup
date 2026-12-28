@@ -6,10 +6,10 @@
     >
       <template #actions>
         <Button @click="openInvite">
-          <Icon name="i-lucide-plus" /> Ajouter
+          <Icon name="i-pixel-plus-solid" /> Ajouter
         </Button>
         <Button variant="outline" @click="openAdd">
-          <Icon name="i-lucide-user-plus" /> Attribution
+          <Icon name="i-pixel-user-plus-solid" /> Attribution
         </Button>
       </template>
     </PageHeader>
@@ -23,7 +23,7 @@
       v-if="!learners.length"
       class="border-t-0 border-b"
       text="Aucun alternant sous votre responsabilité pour le moment."
-      icon="cap"
+      icon="graduation-cap"
     />
     <template v-else>
       <div class="app-tabs">
@@ -53,7 +53,7 @@
         </button>
       </div>
 
-      <EmptyState v-if="!shown.length" class="border-t-0 border-b" text="Personne dans ce filtre." icon="check" />
+      <EmptyState v-if="!shown.length" class="border-t-0 border-b" text="Personne dans ce filtre." icon="check-box" />
 
       <!-- Vue cellules (par défaut) : adaptée aux petits effectifs d'un tuteur. -->
       <div v-else-if="viewMode === 'cards'" class="app-cells sm:grid-cols-2 xl:grid-cols-3">
@@ -99,7 +99,7 @@
                   :aria-label="`Retirer ${learner.firstName} ${learner.lastName}`"
                   @click="openRemove(learner)"
                 >
-                  <Icon name="i-lucide-trash-2" />
+                  <Icon name="i-pixel-trash-solid" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Retirer de mon suivi</TooltipContent>
@@ -153,7 +153,7 @@
                     :aria-label="`Retirer ${learner.firstName} ${learner.lastName}`"
                     @click="openRemove(learner)"
                   >
-                    <Icon name="i-lucide-trash-2" />
+                    <Icon name="i-pixel-trash-solid" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>Retirer de mon suivi</TooltipContent>
@@ -193,7 +193,7 @@
                 :aria-label="`Copier le lien d'invitation de ${inv.email}`"
                 @click="copyLink(inv.inviteUrl)"
               >
-                <Icon name="i-lucide-copy" />
+                <Icon name="i-pixel-copy-solid" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>Copier le lien</TooltipContent>
@@ -206,7 +206,7 @@
                 :aria-label="`Supprimer l'invitation de ${inv.email}`"
                 @click="deleteInvitation(inv)"
               >
-                <Icon name="i-lucide-x" />
+                <Icon name="i-pixel-times-solid" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
@@ -218,7 +218,7 @@
     </AppSection>
 
     <button type="button" class="group relative block w-full overflow-hidden border-b text-left" @click="openInvite">
-      <PixelMosaic :seed="12" tone="grey" :cols="28" :rows="4" />
+      <PixelMosaic :seed="12" tone="grey" :cols="56" :rows="8" />
       <span class="app-x relative block py-12">
         <span class="inline-flex items-center gap-4 font-display text-2xl font-medium tracking-[-0.025em]">
           Ajoutez un alternant à votre équipe
@@ -284,7 +284,7 @@
         </DialogHeader>
         <div v-if="inviteResult" class="space-y-4">
           <Alert variant="success">
-            <Icon name="i-lucide-link" />
+            <Icon name="i-pixel-link-solid" />
             <AlertTitle class="line-clamp-none">Lien d'invitation généré pour {{ inviteResult.email }}</AlertTitle>
             <AlertDescription>
               Transmettez ce lien à la personne : il est valable 7 jours. La section « Invitations » vous indiquera quand elle l'aura accepté.
@@ -302,7 +302,7 @@
                     aria-label="Copier le lien d'invitation"
                     @click="copyLink(inviteResult.inviteUrl)"
                   >
-                    <Icon name="i-lucide-copy" />
+                    <Icon name="i-pixel-copy-solid" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>Copier le lien</TooltipContent>
@@ -370,7 +370,7 @@
               Annuler
             </Button>
             <Button type="submit" :loading="invitePending">
-              <Icon name="i-lucide-link" /> Générer le lien
+              <Icon name="i-pixel-link-solid" /> Générer le lien
             </Button>
           </DialogFooter>
         </Form>
@@ -449,8 +449,8 @@ type ViewMode = 'cards' | 'table'
 
 const viewMode = ref<ViewMode>('cards')
 const viewTabs: { value: ViewMode; icon: string; label: string }[] = [
-  { value: 'cards', icon: 'i-lucide-layout-grid', label: 'Vue en cellules' },
-  { value: 'table', icon: 'i-lucide-table', label: 'Vue tableau' }
+  { value: 'cards', icon: 'i-pixel-grid-solid', label: 'Vue en cellules' },
+  { value: 'table', icon: 'i-pixel-table-solid', label: 'Vue tableau' }
 ]
 
 interface RiskEntry {

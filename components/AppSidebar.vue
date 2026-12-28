@@ -72,14 +72,14 @@
         <ChangelogDialog>
           <template #trigger="{ show }">
             <button type="button" class="flex h-12 items-center justify-center gap-2 border-r" @click="show">
-              <Icon name="i-lucide-megaphone" class="size-4" />
+              <Icon name="i-pixel-bullhorn-solid" class="size-4" />
               Nouveautés
             </button>
           </template>
         </ChangelogDialog>
         <button type="button" class="flex h-12 items-center justify-center gap-2" @click="toggleColorMode">
-          <Icon name="i-lucide-moon" class="size-4 dark:hidden" />
-          <Icon name="i-lucide-sun" class="hidden size-4 dark:block" />
+          <Icon name="i-pixel-moon-solid" class="size-4 dark:hidden" />
+          <Icon name="i-pixel-sun-solid" class="hidden size-4 dark:block" />
           Thème
         </button>
       </div>
@@ -100,14 +100,14 @@
                   class="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-[13px] font-semibold text-primary-foreground"
                   aria-hidden="true"
                 >
-                  <Icon v-if="loggingOut" name="i-lucide-loader-2" class="size-4 animate-spin" />
+                  <Icon v-if="loggingOut" name="i-pixel-circle-notch-solid" class="size-4 animate-spin" />
                   <template v-else>{{ initials }}</template>
                 </span>
                 <span class="grid min-w-0 flex-1 text-left leading-tight">
                   <span class="truncate text-[15px] text-[var(--ui-text)]">{{ user.firstName }} {{ user.lastName }}</span>
                   <span class="mt-0.5 truncate text-[13px] font-normal text-muted-foreground">{{ roleLabel }}</span>
                 </span>
-                <Icon name="i-lucide-chevrons-up-down" class="group-data-[collapsible=icon]:hidden" />
+                <Icon name="i-pixel-sort-solid" class="group-data-[collapsible=icon]:hidden" />
               </SidebarMenuButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent

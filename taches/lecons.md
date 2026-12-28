@@ -162,3 +162,9 @@
 
 **Contexte :** `/tuteur/competences?student=…` posait l'apprenant suivi dans le `setup` : la pastille du layout, déjà rendue côté serveur, affichait « Tous les apprenants » et l'hydratation divergeait.
 **Règle à appliquer :** Un état lu par le layout et piloté par l'URL se pose dans un middleware, sur une ref partagée : deux `useCookie` du même nom relisent chacun l'en-tête de la requête.
+
+### 2026-12-28 — Le jaune ne va pas dans les icônes, et le hasard ne fait pas un motif
+
+**Contexte :** Pictogrammes maison en plusieurs teintes (contour noir, aplat jaune, gris) ; mosaïques jaunes dont quelques cases changeaient de ton au hasard.
+**Correction utilisateur :** « arrête de mettre du jaune dans les icônes. Fais soit blanc, soit noir en fonction du fond » ; pour les fonds, deux références de dégradés pixelisés à la place des cases au hasard.
+**Règle à appliquer :** Une icône vient de Pixel Icon Library et n'a qu'une encre. Un fond en pixels suit un dégradé continu découpé en cases, jamais un tirage case par case.

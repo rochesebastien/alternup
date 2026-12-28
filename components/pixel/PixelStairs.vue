@@ -6,7 +6,7 @@
     class="relative"
     :style="{ width: `calc(var(--u) * ${steps.length})`, height: `calc(var(--u) * ${top})` }"
   >
-    <svg data-stairs class="absolute inset-0 size-full" shape-rendering="crispEdges" :viewBox="`0 0 ${steps.length} ${top}`">
+    <svg :data-stairs="steps.join(' ')" class="absolute inset-0 size-full" shape-rendering="crispEdges" :viewBox="`0 0 ${steps.length} ${top}`">
       <rect
         v-for="tile in tiles"
         :key="`${tile.x}-${tile.y}`"
@@ -18,41 +18,36 @@
       />
     </svg>
     <!-- Le centrage est porté par l'enveloppe : le pictogramme reste libre de ses
-         transformations (chute de l'accueil, voir useHomeMotion). -->
+         transformations (chute, voir lib/falling-icons.ts). -->
     <span
       v-for="item in icons"
       :key="item.name"
-      class="absolute -translate-x-1/2"
+      class="icon absolute -translate-x-1/2"
       :style="{
         left: `calc(var(--u) * ${item.step + 0.5})`,
         bottom: `calc(var(--u) * ${steps[item.step] ?? 0})`
       }"
     >
-      <PixelIcon data-drop :name="item.name" :size="`calc(var(--u) * ${RATIO[item.name] ?? 0.6})`" />
+      <PixelIcon :data-drop="item.name" :name="item.name" size="1em" />
     </span>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { PixelIconName } from '~/shared/utils/pixels'
+import type { FallingIconName } from '~/shared/utils/pixels'
 
 const props = withDefaults(
   defineProps<{
     /** Hauteur de chaque marche, en cases, de gauche à droite. */
     steps: number[]
     colors?: string[]
-    icons?: { name: PixelIconName; step: number }[]
+    icons?: { name: FallingIconName; step: number }[]
   }>(),
   {
     colors: () => ['#FFF780', '#F9EA1A', '#F1DE02', '#DCC900'],
     icons: () => []
   }
 )
-
-// Largeur de chaque dessin rapportée à la marche, pour des pixels de même taille.
-const RATIO: Partial<Record<PixelIconName, number>> = {
-  cap: 0.7, case: 0.62, doc: 0.52, cal: 0.55, chat: 0.61, book: 0.59
-}
 
 const top = computed(() => Math.max(...props.steps))
 
@@ -66,3 +61,15 @@ const tiles = computed(() =>
   )
 )
 </script>
+
+<style scoped>
+/* Taille ramenée à un multiple de 24, la grille du dessin, pour des pixels nets. */
+.icon {
+  font-size: calc(var(--u) * 0.8);
+}
+@supports (width: round(down, 50px, 24px)) {
+  .icon {
+    font-size: round(down, calc(var(--u) * 0.86), 24px);
+  }
+}
+</style>

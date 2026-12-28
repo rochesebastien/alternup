@@ -124,7 +124,7 @@ async function onPublishSubmit(): Promise<void> {
 
     <PageLoader v-if="status === 'pending'" />
     <template v-else-if="data">
-      <EmptyState v-if="learners.length === 0" class="border-t-0 border-b" text="Aucun alternant sous votre responsabilité." icon="cap" />
+      <EmptyState v-if="learners.length === 0" class="border-t-0 border-b" text="Aucun alternant sous votre responsabilité." icon="graduation-cap" />
       <section v-for="{ learner, card } in rows" :key="learner.id" class="border-b">
         <header class="app-x flex flex-wrap items-center gap-4 py-5">
           <UserAvatar :person="learner" size="lg" />
@@ -139,7 +139,7 @@ async function onPublishSubmit(): Promise<void> {
               {{ signatureSummary(card) }}
             </Badge>
             <Button v-if="card" variant="ghost" :to="`/tuteur/bulletins/carte/${card.id}`">
-              <Icon name="i-lucide-file-text" />
+              <Icon name="i-pixel-notebook-solid" />
               Ouvrir
             </Button>
             <Button :variant="card ? 'outline' : 'default'" @click="openPublish(learner)">

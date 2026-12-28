@@ -28,7 +28,7 @@ const authorName = computed<string | null>(() =>
     <div class="min-w-0">
       <h2 class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xl leading-tight font-medium">
         {{ title }}
-        <Badge v-if="pinned" variant="secondary"><Icon name="i-lucide-pin" />Épinglée</Badge>
+        <Badge v-if="pinned" variant="secondary"><Icon name="i-pixel-thumbtack-solid" />Épinglée</Badge>
         <Badge v-if="unread" variant="brand">Nouveau</Badge>
       </h2>
       <p class="mt-2 text-base whitespace-pre-line text-muted">{{ body }}</p>

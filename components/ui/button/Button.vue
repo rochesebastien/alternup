@@ -3,7 +3,6 @@ import type { PrimitiveProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import type { RouteLocationRaw } from "vue-router"
 import type { ButtonVariants } from "."
-import { Loader2Icon } from "@lucide/vue"
 import { cn } from "cn"
 import { Primitive } from "reka-ui"
 import { computed } from "vue"
@@ -49,7 +48,7 @@ const isOff = computed(() => props.disabled || props.loading)
     :aria-busy="loading ? true : undefined"
     :class="cn(buttonVariants({ variant, size }), props.class)"
   >
-    <Loader2Icon v-if="loading" data-spinner class="animate-spin" />
+    <Icon name="i-pixel-circle-notch-solid" v-if="loading" data-spinner class="animate-spin" />
     <slot />
   </Primitive>
 </template>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { CheckboxRootEmits, CheckboxRootProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { Check } from "@lucide/vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "cn"
 import { useFormField } from "@/components/ui/form"
@@ -31,7 +30,7 @@ const field = useFormField()
       class="grid place-content-center text-current transition-none"
     >
       <slot v-bind="slotProps">
-        <Check class="size-3.5" />
+        <Icon name="i-pixel-check-solid" class="size-3.5" />
       </slot>
     </CheckboxIndicator>
   </CheckboxRoot>

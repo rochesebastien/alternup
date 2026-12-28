@@ -82,9 +82,7 @@ function toggle() {
 .panel:last-child {
   --cable-dot: #fff;
   --dots-z: 1;
-  --pxi-k: #fff;
-  --pxi-w: #2b2b29;
-  --pxi-g: #6b6b6a;
+  --pxi: #fff;
 }
 
 .title,

@@ -2,7 +2,7 @@
   <div class="mx-auto w-full max-w-2xl px-5 pt-6 pb-16 sm:pt-[8vh] md:px-8">
     <!-- Écran de fin -->
     <div v-if="done && user" class="mt-10">
-      <PixelIcon name="check" :size="72" />
+      <PixelIcon name="check-box" :size="72" />
       <h1 class="mt-6 text-4xl leading-[1.08] font-medium text-balance sm:text-[44px]">
         C'est tout bon, {{ user.firstName }} !
       </h1>
@@ -18,7 +18,7 @@
         >
           <template v-if="result.invitation.kind === 'invited'">
             <p class="flex items-center gap-2 text-base font-medium">
-              <Icon name="i-lucide-mail-plus" class="size-4 text-muted" />
+              <Icon name="i-pixel-envelope-solid" class="size-4 text-muted" />
               Invitation prête pour {{ result.invitation.firstName || result.invitation.email }}
             </p>
             <p class="mt-1 text-[15px] text-muted">
@@ -27,13 +27,13 @@
             <div class="mt-3 flex gap-2">
               <Input :model-value="result.invitation.inviteUrl" readonly class="font-mono" />
               <Button variant="outline" @click="copyInviteUrl">
-                <Icon :name="copied ? 'i-lucide-check' : 'i-lucide-copy'" />
+                <Icon :name="copied ? 'i-pixel-check-solid' : 'i-pixel-copy-solid'" />
                 {{ copied ? 'Copié' : 'Copier' }}
               </Button>
             </div>
           </template>
           <p v-else class="flex items-center gap-2 text-base font-medium">
-            <Icon name="i-lucide-user-check" class="size-4 text-muted" />
+            <Icon name="i-pixel-user-check-solid" class="size-4 text-muted" />
             {{ result.invitation.firstName }} {{ result.invitation.lastName }} avait déjà un compte :
             il est maintenant dans votre réseau.
           </p>
@@ -44,7 +44,7 @@
           class="border-t py-5"
         >
           <p class="flex items-center gap-2 text-base font-medium">
-            <Icon name="i-lucide-calendar-check" class="size-4 text-muted" />
+            <Icon name="i-pixel-check-box-solid" class="size-4 text-muted" />
             {{ suiviSummary }}
           </p>
           <p class="mt-1 text-[15px] text-muted">
@@ -57,7 +57,7 @@
       <div class="mt-8 flex flex-wrap items-center gap-3">
         <Button size="xl" class="px-4 text-[15px]" :to="primaryCta.to">
           {{ primaryCta.label }}
-          <Icon name="i-lucide-arrow-right" />
+          <Icon name="i-pixel-arrow-right-solid" />
         </Button>
         <Button
           v-if="secondaryCta"
@@ -84,7 +84,7 @@
       </div>
 
       <Alert v-if="serverError" variant="destructive" class="mb-6">
-        <Icon name="i-lucide-triangle-alert" />
+        <Icon name="i-pixel-exclamation-triangle-solid" />
         <AlertTitle class="line-clamp-none">{{ serverError }}</AlertTitle>
       </Alert>
 

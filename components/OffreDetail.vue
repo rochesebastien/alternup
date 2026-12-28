@@ -22,13 +22,13 @@
           </p>
           <div class="app-actions mt-10 flex flex-wrap justify-center gap-2.5 md:justify-end">
             <Button variant="outline" :to="listLocation" class="md:mr-auto">
-              <Icon name="i-lucide-arrow-left" />
+              <Icon name="i-pixel-arrow-left-solid" />
               Retour aux offres
             </Button>
             <DropdownMenu v-if="!readonly">
               <DropdownMenuTrigger as-child>
                 <Button variant="outline" :loading="statutPending">
-                  <Icon name="i-lucide-list-checks" />
+                  <Icon name="i-pixel-check-list-solid" />
                   Mon suivi
                 </Button>
               </DropdownMenuTrigger>
@@ -57,7 +57,7 @@
 
     <PageLoader v-if="status === 'pending' && !offre" />
     <Alert v-else-if="error || !offre" variant="destructive" class="app-alert">
-      <Icon name="i-lucide-triangle-alert" />
+      <Icon name="i-pixel-exclamation-triangle-solid" />
       <AlertTitle>Offre introuvable</AlertTitle>
       <AlertDescription>Cette offre n'existe pas ou n'est plus disponible.</AlertDescription>
     </Alert>
@@ -96,8 +96,8 @@
 
       <aside class="self-start border">
         <div class="on-paper relative grid h-[150px] place-items-center overflow-hidden border-b" aria-hidden="true">
-          <PixelMosaic :seed="7" tone="yellow" :cols="12" :rows="7" />
-          <PixelIcon name="case" :size="76" class="relative" />
+          <PixelMosaic :seed="7" :cols="30" :rows="17" />
+          <PixelIcon name="briefcase" :size="72" class="relative" />
         </div>
         <section v-for="bloc in aside" :key="bloc.title" class="border-b px-6 py-6 last:border-b-0">
           <h2 class="text-xl font-medium">{{ bloc.title }}</h2>
@@ -264,9 +264,9 @@ const STATUT_VARIANT: Record<CandidatureStatut, BadgeVariants['variant']> = {
 const statutPending = ref(false)
 
 const STATUT_ACTIONS: Array<{ statut: CandidatureStatut, label: string, icon: string, destructive?: boolean }> = [
-  { statut: 'vue', label: 'Marquer vue', icon: 'i-lucide-eye' },
-  { statut: 'candidate', label: "J'ai candidaté", icon: 'i-lucide-send' },
-  { statut: 'rejetee', label: 'Sans suite', icon: 'i-lucide-x', destructive: true }
+  { statut: 'vue', label: 'Marquer vue', icon: 'i-pixel-eye-solid' },
+  { statut: 'candidate', label: "J'ai candidaté", icon: 'i-pixel-plane-solid' },
+  { statut: 'rejetee', label: 'Sans suite', icon: 'i-pixel-times-solid', destructive: true }
 ]
 
 async function setStatut(statut: CandidatureStatut) {

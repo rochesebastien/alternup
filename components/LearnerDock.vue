@@ -68,7 +68,7 @@ function pick(id: string | null) {
             aria-hidden="true"
           >
             <template v-if="initials">{{ initials }}</template>
-            <Icon v-else name="i-lucide-users" class="size-4" />
+            <Icon v-else name="i-pixel-users-solid" class="size-4" />
           </span>
         </button>
       </PopoverTrigger>
@@ -81,7 +81,7 @@ function pick(id: string | null) {
         aria-label="Choisir un apprenant"
       >
         <div class="flex items-center gap-2 border-b border-[var(--ui-border)] px-3 pt-1.5 pb-2.5">
-          <Icon name="i-lucide-search" class="size-4 shrink-0 text-[var(--ui-text-dimmed)]" />
+          <Icon name="i-pixel-search" class="size-4 shrink-0 text-[var(--ui-text-dimmed)]" />
           <input
             v-model="query"
             type="search"
@@ -112,7 +112,7 @@ function pick(id: string | null) {
                   {{ ROLE_LABELS[learner.role] ?? learner.role }}
                 </span>
               </span>
-              <Icon v-if="focus?.id === learner.id" name="i-lucide-check" class="size-4 shrink-0 text-[var(--ui-text)]" />
+              <Icon v-if="focus?.id === learner.id" name="i-pixel-check-solid" class="size-4 shrink-0 text-[var(--ui-text)]" />
             </button>
           </li>
           <li v-if="!filtered.length" class="px-3 py-2 text-sm text-[var(--ui-text-muted)]">
@@ -126,9 +126,9 @@ function pick(id: string | null) {
             class="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-[var(--ui-text)] transition-colors hover:bg-[var(--ui-bg-muted)]"
             @click="pick(null)"
           >
-            <Icon name="i-lucide-users" class="size-4 shrink-0 text-[var(--ui-text-muted)]" />
+            <Icon name="i-pixel-users-solid" class="size-4 shrink-0 text-[var(--ui-text-muted)]" />
             <span class="flex-1 text-left">Tous les apprenants</span>
-            <Icon v-if="!focus" name="i-lucide-check" class="size-4 shrink-0" />
+            <Icon v-if="!focus" name="i-pixel-check-solid" class="size-4 shrink-0" />
           </button>
         </div>
       </PopoverContent>

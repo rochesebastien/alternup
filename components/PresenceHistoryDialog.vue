@@ -72,7 +72,7 @@ watch(open, (value) => {
         Chargement de l'historique…
       </div>
       <Alert v-else-if="error" variant="destructive">
-        <Icon name="i-lucide-triangle-alert" />
+        <Icon name="i-pixel-exclamation-triangle-solid" />
         <AlertTitle class="line-clamp-none">{{ error }}</AlertTitle>
       </Alert>
       <div

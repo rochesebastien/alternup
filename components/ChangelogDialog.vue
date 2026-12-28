@@ -9,7 +9,7 @@
       size="sm"
       @click="open = true"
     >
-      <Icon name="i-lucide-megaphone" />
+      <Icon name="i-pixel-bullhorn-solid" />
       Nouveautés
     </Button>
     <Tooltip v-else>
@@ -21,7 +21,7 @@
           aria-label="Nouveautés de l'application"
           @click="open = true"
         >
-          <Icon name="i-lucide-megaphone" />
+          <Icon name="i-pixel-bullhorn-solid" />
         </Button>
       </TooltipTrigger>
       <TooltipContent>Nouveautés</TooltipContent>
@@ -50,7 +50,7 @@
               :key="item"
               class="flex gap-2 text-sm text-[var(--ui-text-muted)]"
             >
-              <Icon name="i-lucide-check" class="size-4 shrink-0 mt-0.5 text-[var(--ui-text-dimmed)]" />
+              <Icon name="i-pixel-check-solid" class="size-4 shrink-0 mt-0.5 text-[var(--ui-text-dimmed)]" />
               <span>{{ item }}</span>
             </li>
           </ul>

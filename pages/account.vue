@@ -7,7 +7,7 @@
       <div>
         <h2 class="text-[22px] leading-[1.15] font-medium">Identité</h2>
         <Button v-if="!editing" variant="outline" class="mt-4 h-11 px-4 text-[15px]" @click="openEdit">
-          <Icon name="i-lucide-pencil" />
+          <Icon name="i-pixel-pen-solid" />
           Modifier
         </Button>
       </div>
@@ -58,14 +58,14 @@
         </p>
 
         <Alert v-if="profileError" variant="destructive">
-          <Icon name="i-lucide-triangle-alert" />
+          <Icon name="i-pixel-exclamation-triangle-solid" />
           <AlertTitle class="line-clamp-none">{{ profileError }}</AlertTitle>
         </Alert>
 
         <div class="flex justify-end gap-2">
           <Button variant="ghost" @click="editing = false">Annuler</Button>
           <Button type="submit" :loading="profilePending">
-            <Icon name="i-lucide-check" />
+            <Icon name="i-pixel-check-solid" />
             Enregistrer
           </Button>
         </div>
@@ -84,7 +84,7 @@
           }}
         </p>
         <Button variant="outline" class="mt-4 h-11 px-4 text-[15px]" to="/onboarding?again=1">
-          <Icon :name="parcours.length ? 'i-lucide-pencil' : 'i-lucide-sparkles'" />
+          <Icon :name="parcours.length ? 'i-pixel-pen-solid' : 'i-pixel-sparkles-solid'" />
           {{ parcours.length ? 'Modifier' : 'Répondre' }}
         </Button>
       </div>
@@ -106,7 +106,7 @@
         <h2 class="text-[22px] leading-[1.15] font-medium">Mot de passe</h2>
         <p class="mt-2 text-[15px] text-muted">{{ MIN_PASSWORD_LENGTH }} caractères minimum.</p>
         <Button v-if="!changingPassword" variant="outline" class="mt-4 h-11 px-4 text-[15px]" @click="openPassword">
-          <Icon name="i-lucide-key-round" />
+          <Icon name="i-pixel-lock-alt-solid" />
           Changer
         </Button>
       </div>
@@ -144,14 +144,14 @@
         </div>
 
         <Alert v-if="passwordError" variant="destructive">
-          <Icon name="i-lucide-triangle-alert" />
+          <Icon name="i-pixel-exclamation-triangle-solid" />
           <AlertTitle class="line-clamp-none">{{ passwordError }}</AlertTitle>
         </Alert>
 
         <div class="flex justify-end gap-2">
           <Button variant="ghost" @click="changingPassword = false">Annuler</Button>
           <Button type="submit" :loading="passwordPending">
-            <Icon name="i-lucide-check" />
+            <Icon name="i-pixel-check-solid" />
             Mettre à jour
           </Button>
         </div>

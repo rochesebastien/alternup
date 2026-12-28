@@ -33,7 +33,8 @@ foi dans `assets/css/main.css` (jetons et classes) et dans les sources des compo
   jaune, police Notch).
 - **Le pixel comme motif.** Petits libellés en police pixel, arc de pixels au survol de
   la nav, apparitions par paliers (`steps()`), icônes `public/icons/px-*.svg` (`.px-ic`).
-- **Plat.** Un trait plutôt qu'une ombre ; pas de dégradé radial ni de flou. Seule la
+- **Plat.** Un trait plutôt qu'une ombre ; ni dégradé lisse ni flou. Le seul dégradé est celui
+  des mosaïques, découpé en cases. Seule la
   pastille du sélecteur d'apprenant, qui flotte réellement, garde `.dock-elevation`.
 
 ## Typographie
@@ -101,10 +102,11 @@ latérale : 20 px, 40 px dès 1024 px.
 - **Cellules, pas de cartes** : des blocs sans rayon ni gouttière, séparés par un trait de
   1 px (`grid gap-px` sur fond de trait). La première, ou l'active, porte un petit trait
   jaune en haut à gauche (`.px-tab`).
-- **Pixels** (dessins dans `shared/utils/pixels.ts`, composants `components/pixel/`) :
-  `PixelIcon` (pictogrammes, contour inversé en sombre et sous `.on-ink`), `PixelMosaic`
-  (fond jaune, clair ou noir, tirage à graine fixe), `PixelStairs` (escalier, case réglée
-  par `--u`), `PixelWave` (vague du logo). Un nouveau pictogramme est une grille de texte.
+- **Pixels** (`shared/utils/pixels.ts`, composants `components/pixel/`) : `PixelIcon`
+  (pictogramme d'une seule encre, noire sur clair, blanche sur sombre et sous `.on-ink`, à
+  une taille multiple de 24), `PixelMosaic` (dégradé ondulé en petites cases à léger relief,
+  tirage à graine fixe, tons jaune, pâle, noir ou gris), `PixelStairs` (escalier, case
+  réglée par `--u`), `PixelWave` (vague du logo). **Jamais de jaune dans une icône.**
 - **Panneaux** (`SitePanel` + `SiteMock`) : un extrait d'interface fictif, en carte à
   10 px de rayon, posé sur une mosaïque.
 - **« Sans / Avec Alternup »** (`SiteCompare`, `SiteCables`) : éléments à attraper, reliés
@@ -130,13 +132,17 @@ suit jusqu'à votre diplôme ». Un bouton annonce la page où il mène.
 Transitions courtes (0,15 s) ou par paliers. Toute animation respecte
 `prefers-reduced-motion` (règle globale dans `main.css`, `gsap.matchMedia` côté GSAP).
 
-L'accueil est animé par GSAP (`composables/useHomeMotion.ts`), à partir d'attributs posés
+L'accueil et les pages de connexion sont animés par GSAP (`composables/useSiteMotion.ts`), à partir d'attributs posés
 dans le gabarit : `data-intro` (cascade au chargement), `data-trace` et `data-node` (traits
-de construction), `data-stairs` (cases qui montent), `data-drop` (pictogrammes qui tombent
-sur les marches, ordre et rebonds tirés au sort), `data-reveal` (apparition au défilement,
+de construction), `data-stairs` (cases qui montent), `data-drop` (pictogrammes qui tombent), `data-reveal` (apparition au défilement,
 `"wipe"` pour les panneaux). La classe `motion-wait` masque ces éléments dès le rendu
 serveur, avec un affichage de secours à 4 s. Les cellules et leurs traits restent en place :
 seul leur contenu apparaît.
+
+Les pictogrammes qui tombent ont un vrai poids (`lib/falling-icons.ts`, matter-js) : ils
+rebondissent, basculent, s'entassent, et on peut les attraper et les lancer. Leur contour est
+dans `ICON_HULLS`. En animations réduites, ils restent posés sur leur marche. La vague du
+pied de page est noire et passe au jaune sous la souris.
 
 ## Composants d'interface (shadcn-vue)
 
@@ -174,8 +180,12 @@ Ce qui a été réglé par rapport au registre, et qu'un composant ajouté doit 
 - **Onglets** (`Tabs`) : segment à petit rayon, accordé aux boutons.
 - **Toasts** : `toast` de `vue-sonner` (`toast.success('Titre', { description })`), la pile
   `<Toaster>` est montée dans `app.vue`.
-- **Icônes** : `<Icon name="i-lucide-…">` (`@nuxt/icon`, collection locale) dans l'app ;
-  les sources shadcn importent `@lucide/vue`. Les deux sont embarquées, aucun appel réseau.
+- **Icônes** : [Pixel Icon Library](https://pixeliconlibrary.com) de HackerNoon partout,
+  par `<Icon name="i-pixel-…-solid">` (`@nuxt/icon`, collection locale, aucun appel réseau).
+  La version pleine reste lisible à 16 px ; seule exception, `i-pixel-search`. La croix de
+  fermeture est `times` (`x` est le logo du réseau social), le calendrier quadrillé
+  `calender`. Un composant ajouté par la CLI importe `@lucide/vue` : remplacer ses icônes.
+  Licence CC BY 4.0 : la mention du pied de page est obligatoire.
   Les sélecteurs d'icône des composants visent `:is(svg,.iconify)` pour couvrir les deux.
 
 ### Jetons de couleur

@@ -210,9 +210,9 @@ async function assess(competencyId: string, level: CompetencyLevel) {
             <SearchSelect v-model="selectedId" :items="learnerItems" placeholder="Sélectionner un alternant…" />
           </FormField>
         </div>
-        <EmptyState v-if="!selectedId" text="Choisissez un alternant pour évaluer ses compétences." icon="target" />
+        <EmptyState v-if="!selectedId" text="Choisissez un alternant pour évaluer ses compétences." icon="trophy" />
         <PageLoader v-else-if="evalPending" />
-        <EmptyState v-else-if="!evalMap?.domains.length" text="Aucun domaine dans le référentiel." icon="target" />
+        <EmptyState v-else-if="!evalMap?.domains.length" text="Aucun domaine dans le référentiel." icon="trophy" />
         <template v-else>
           <section v-for="domain in evalMap.domains" :key="domain.id" class="border-t">
             <h3 class="app-x bg-muted py-3 text-base font-medium">{{ domain.label }}</h3>
@@ -228,7 +228,7 @@ async function assess(competencyId: string, level: CompetencyLevel) {
                   :aria-label="`Niveau : ${c.label}`"
                 >
                   <SelectValue placeholder="Niveau…" />
-                  <Icon v-if="assessPending[c.id]" name="i-lucide-loader-circle" class="animate-spin opacity-50" />
+                  <Icon v-if="assessPending[c.id]" name="i-pixel-circle-notch-solid" class="animate-spin opacity-50" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem v-for="option in COMPETENCY_LEVEL_OPTIONS" :key="option.value" :value="option.value">
@@ -254,7 +254,7 @@ async function assess(competencyId: string, level: CompetencyLevel) {
                   :aria-label="`Supprimer le domaine ${domain.label}`"
                   @click="removeDomain(domain.id)"
                 >
-                  <Icon name="i-lucide-trash-2" />
+                  <Icon name="i-pixel-trash-solid" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Supprimer le domaine</TooltipContent>
@@ -271,7 +271,7 @@ async function assess(competencyId: string, level: CompetencyLevel) {
                     :aria-label="`Supprimer la compétence ${c.label}`"
                     @click="removeCompetency(c.id)"
                   >
-                    <Icon name="i-lucide-trash-2" />
+                    <Icon name="i-pixel-trash-solid" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>Supprimer la compétence</TooltipContent>

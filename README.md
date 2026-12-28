@@ -42,7 +42,7 @@ Déploiement cible : **Dokploy**.
 | Langage | **TypeScript 6** (`strict`), typecheck via `vue-tsc` |
 | Runtime | **Node ≥ 22** |
 | UI | **shadcn-vue** (sources dans `components/ui/`, Reka UI) + **Tailwind CSS 4** (config CSS-first dans `assets/css/main.css`) |
-| Icônes / police | `@nuxt/icon` + `@iconify-json/lucide`, **Stack Sans**, **Geist Pixel Circle** et **Geist Mono** self-hostées (`public/fonts/`) — aucun fetch réseau au runtime |
+| Icônes / police | `@nuxt/icon` + `@iconify-json/pixel` (Pixel Icon Library par HackerNoon, CC BY 4.0), **Stack Sans**, **Geist Pixel Circle** et **Geist Mono** self-hostées (`public/fonts/`) — aucun fetch réseau au runtime |
 | Images | `@nuxt/image` (provider `ipx`) |
 | État | **Pinia**, **VueUse** |
 | Calendrier | Calendrier maison adapté du template Nuxt UI « calendar » (`date-fns`) |

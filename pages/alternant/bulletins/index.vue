@@ -36,7 +36,7 @@ const { data: cards, error: cardsError } = await useFetch<ReportCardItem[]>(
       <AlertDescription>{{ cardsError.message }}</AlertDescription>
     </Alert>
 
-    <EmptyState v-if="cards.length === 0" class="border-t-0 border-b" text="Vous n'avez pas encore de bulletin publié." icon="cap" />
+    <EmptyState v-if="cards.length === 0" class="border-t-0 border-b" text="Vous n'avez pas encore de bulletin publié." icon="graduation-cap" />
     <AppSection
       v-for="card in cards"
       :key="card.id"
@@ -45,7 +45,7 @@ const { data: cards, error: cardsError } = await useFetch<ReportCardItem[]>(
     >
       <template #aside>
         <Button :to="`/alternant/bulletins/carte/${card.id}`" class="h-11 px-4 text-[15px]">
-          <Icon name="i-lucide-pen-line" />
+          <Icon name="i-pixel-edit-solid" />
           Consulter et signer
         </Button>
       </template>

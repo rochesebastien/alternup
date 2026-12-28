@@ -24,17 +24,17 @@ function upcoming(id: string, date: string): OverviewUpcoming {
 }
 
 describe('overviewEventMeta', () => {
-  it('expose un libellé français et une icône lucide pour chaque type', () => {
+  it('expose un libellé français et une icône de la bibliothèque pour chaque type', () => {
     const types = Object.keys(OVERVIEW_EVENT_META) as OverviewEventType[]
     expect(types).toHaveLength(7)
     for (const type of types) {
       const meta = overviewEventMeta(type)
       expect(meta.label.length).toBeGreaterThan(0)
-      expect(meta.icon.startsWith('i-lucide-')).toBe(true)
+      expect(meta.icon.startsWith('i-pixel-')).toBe(true)
     }
     expect(overviewEventLabel('rapport')).toBe("Rapport d'étape")
     expect(overviewEventLabel('retour_mission')).toBe('Retour de mission')
-    expect(overviewEventIcon('absence')).toBe('i-lucide-user-x')
+    expect(overviewEventIcon('absence')).toBe('i-pixel-user-minus-solid')
   })
 
   it('retombe sur un défaut neutre pour un type inconnu', () => {
@@ -45,7 +45,7 @@ describe('overviewEventMeta', () => {
 
   it('couvre aussi les types de la colonne « À venir »', () => {
     expect(overviewUpcomingMeta('visite').label).toBe('Visite')
-    expect(overviewUpcomingMeta('session').icon).toBe('i-lucide-calendar-clock')
+    expect(overviewUpcomingMeta('session').icon).toBe('i-pixel-calender-solid')
     expect(overviewUpcomingMeta('autre').label).toBe('Événement')
   })
 })

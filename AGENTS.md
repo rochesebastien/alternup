@@ -82,12 +82,12 @@ accordées à cette charte. Variantes, formulaires, toasts et jetons de couleur 
 | Langage | **TypeScript 6**, `strict: true` (typecheck via `vue-tsc`, pas au build Nuxt) |
 | Runtime | **Node ≥ 22** |
 | UI | **shadcn-vue** (sources dans `components/ui/`, Reka UI) + **Tailwind CSS 4** (config CSS-first dans `assets/css/main.css`) |
-| Icônes | `@nuxt/icon` + collection locale `@iconify-json/lucide` (aucun fetch runtime) |
+| Icônes | `@nuxt/icon` + collection locale `@iconify-json/pixel` : Pixel Icon Library, version `-solid` (aucun fetch runtime) |
 | Polices | **Stack Sans** (Text / Headline / Notch), **Geist Pixel Circle**, **Geist Mono** — woff2 dans `public/fonts/`, déclarées dans `main.css` (`ui: { fonts: false }`) |
 | Images | `@nuxt/image`, provider `ipx` |
 | État | **Pinia** (`@pinia/nuxt`), **VueUse** |
 | Calendrier | Calendrier maison adapté du template Nuxt UI « calendar » (`date-fns`) |
-| Animation | **GSAP** (plugin client uniquement) |
+| Animation | **GSAP** (plugin client uniquement), **matter-js** pour les pictogrammes qui tombent (chargé à la demande) |
 | API | **Nitro** — routes sous `server/api/` |
 | ORM / DB | **Prisma 7** (`@prisma/adapter-pg`) sur **PostgreSQL 16** |
 | Auth | **nuxt-auth-utils** (cookie de session signé) + **bcrypt** |

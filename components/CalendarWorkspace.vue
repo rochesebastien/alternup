@@ -6,7 +6,7 @@
     >
       <template v-if="isTutor" #actions>
         <Button @click="openCreate">
-          <Icon name="i-lucide-plus" />
+          <Icon name="i-pixel-plus-solid" />
           Nouvel événement
         </Button>
       </template>

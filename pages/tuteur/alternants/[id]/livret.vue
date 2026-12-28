@@ -67,7 +67,7 @@ function onPrint(): void {
       </template>
       <template v-if="livret" #actions>
         <Button @click="onPrint">
-          <Icon name="i-lucide-printer" />
+          <Icon name="i-pixel-print-solid" />
           Exporter en PDF
         </Button>
       </template>
@@ -94,7 +94,7 @@ function onPrint(): void {
 
       <!-- 2. Bilan d'assiduité -->
       <AppSection title="Bilan d'assiduité" class="print-avoid-break">
-        <EmptyState v-if="livret.attendance.total === 0" text="Aucune session pointée." icon="cal" />
+        <EmptyState v-if="livret.attendance.total === 0" text="Aucune session pointée." icon="calender" />
         <div v-else class="app-kpis border-t border-b-0">
           <StatCard label="Sessions" :value="livret.attendance.total" />
           <StatCard label="Présences" :value="livret.attendance.present" />
@@ -112,7 +112,7 @@ function onPrint(): void {
         title="Compétences"
         :note="livret.competencies.overall !== null ? `${livret.competencies.overall} % de progression globale` : undefined"
       >
-        <EmptyState v-if="!livret.competencies.domains.length" text="Aucun référentiel de compétences défini." icon="target" />
+        <EmptyState v-if="!livret.competencies.domains.length" text="Aucun référentiel de compétences défini." icon="trophy" />
         <section v-for="domain in livret.competencies.domains" :key="domain.id" class="border-t print-avoid-break">
           <h3 class="app-x flex justify-between gap-4 bg-muted py-3 text-base font-medium">
             {{ domain.label }}
@@ -131,7 +131,7 @@ function onPrint(): void {
       </AppSection>
 
       <!-- 4. Bulletins publiés -->
-      <EmptyState v-if="!livret.reportCards.length" class="border-t-0 border-b" text="Aucun bulletin publié." icon="cap" />
+      <EmptyState v-if="!livret.reportCards.length" class="border-t-0 border-b" text="Aucun bulletin publié." icon="graduation-cap" />
       <article v-for="card in livret.reportCards" :key="card.id" class="print-page-break">
         <header class="app-x border-b bg-muted py-6">
           <h2 class="text-2xl font-medium">Bulletin {{ card.periodLabel }}</h2>
@@ -144,7 +144,7 @@ function onPrint(): void {
       </article>
 
       <!-- 5. Rapports d'étape validés -->
-      <EmptyState v-if="!livret.reports.length" class="border-t-0 border-b" text="Aucun rapport d'étape validé." icon="doc" />
+      <EmptyState v-if="!livret.reports.length" class="border-t-0 border-b" text="Aucun rapport d'étape validé." icon="notebook" />
       <article v-for="report in livret.reports" :key="report.id" class="print-page-break">
         <header class="app-x border-b bg-muted py-6">
           <h2 class="text-2xl font-medium">{{ report.title }}</h2>
@@ -163,7 +163,7 @@ function onPrint(): void {
 
       <!-- 6. Visites réalisées -->
       <AppSection title="Visites réalisées">
-        <EmptyState v-if="!livret.visits.length" text="Aucune visite réalisée." icon="pin" />
+        <EmptyState v-if="!livret.visits.length" text="Aucune visite réalisée." icon="location-pin" />
         <div v-for="visit in livret.visits" :key="visit.id" class="app-row !items-start print-avoid-break">
           <DateTile :date="visit.scheduledAt" />
           <div class="min-w-0">

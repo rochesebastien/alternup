@@ -408,37 +408,25 @@ html, body {
     pointer-events: none;
   }
 
-  /* Pictogrammes (<PixelIcon>). Le contour suit le fond : noir sur clair, blanc sur
-     sombre ; `.on-ink` et `.on-paper` l'imposent sur un bloc de couleur fixe. */
+  /* Pictogrammes (<PixelIcon>) : une seule encre, noire sur fond clair, blanche sur fond
+     sombre. `.on-ink` et `.on-paper` l'imposent sur un bloc de couleur fixe. */
   :root,
   .on-paper,
   .site-card {
-    --pxi-k: var(--px-ink);
-    --pxi-w: #ffffff;
-    --pxi-g: #cfcfcb;
+    --pxi: var(--px-ink);
   }
 
   .dark,
   .on-ink,
   .dark .site-card {
-    --pxi-k: #ffffff;
-    --pxi-w: #2b2b29;
-    --pxi-g: #6b6b6a;
+    --pxi: #ffffff;
   }
 
   .pxi {
     display: block;
     flex: none;
-    height: auto;
-    shape-rendering: crispEdges;
+    color: var(--pxi);
   }
-
-  .pxi-k { fill: var(--pxi-k); }
-  .pxi-w { fill: var(--pxi-w); }
-  .pxi-g { fill: var(--pxi-g); }
-  .pxi-y { fill: var(--color-brand-500); }
-  .pxi-l { fill: var(--color-brand-200); }
-  .pxi-d { fill: var(--color-brand-600); }
 
   /* Site public et espaces connectés en sombre : les traits portent la mise en page, ils doivent se voir. */
   .dark .site {
@@ -456,17 +444,6 @@ html, body {
     --border: var(--ui-border-accented);
     --ui-border: var(--ui-border-accented);
   }
-
-  /* Vague du pied de page (<PixelWave>). */
-  .pxw { shape-rendering: crispEdges; }
-  .pxw-0 { fill: #0c0c0d; }
-  .pxw-1 { fill: #2b2b29; }
-  .pxw-2 { fill: #1a1a19; }
-  .pxw-3 { fill: #3d3d3a; }
-  .dark .pxw-0 { fill: #ffffff; }
-  .dark .pxw-1 { fill: #d9d9d6; }
-  .dark .pxw-2 { fill: #ececea; }
-  .dark .pxw-3 { fill: #bfbfbb; }
 
   /* Titres du site public : poids 500, police et interlettrage du socle. */
   .t-hero,
@@ -727,8 +704,8 @@ html, body {
   }
 }
 
-/* Éléments animés de l'accueil, masqués du rendu serveur jusqu'à ce que GSAP prenne la main
-   (useHomeMotion retire la classe). Sans JavaScript ou en animations réduites, rien n'est
+/* Éléments animés du site public, masqués du rendu serveur jusqu'à ce que GSAP prenne la main
+   (useSiteMotion retire la classe). Sans JavaScript ou en animations réduites, rien n'est
    masqué ; si le script tarde plus de 4 s, tout s'affiche. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .motion-wait :is([data-intro], [data-trace], [data-node], [data-stairs], [data-drop], [data-reveal]) {

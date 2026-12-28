@@ -24,6 +24,11 @@
       <div class="absolute bottom-7 left-5 lg:left-10">
         <SiteLogo class="h-7 lg:h-10" />
         <p class="px-label mt-3.5">Alternup, 2026</p>
+        <!-- Mention demandée par la licence des icônes (CC BY 4.0). -->
+        <p class="mt-1.5 text-xs text-muted">
+          Icônes : <a href="https://pixeliconlibrary.com" target="_blank" rel="noopener" class="underline underline-offset-2">Pixel Icon Library</a>
+          par HackerNoon, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="license noopener" class="underline underline-offset-2">CC BY 4.0</a>
+        </p>
       </div>
     </div>
   </footer>

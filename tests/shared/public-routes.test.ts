@@ -33,8 +33,8 @@ describe('isPublicApiRoute', () => {
 
   it.each([
     '/api/_auth/session',
-    '/api/_nuxt_icon/lucide.json',
-    '/api/_nuxt_icon/lucide.json?icons=menu%2Cmoon'
+    '/api/_nuxt_icon/pixel.json',
+    '/api/_nuxt_icon/pixel.json?icons=menu%2Cmoon'
   ])('lets the Nuxt internal endpoint %s through', (path) => {
     expect(isPublicApiRoute(path)).toBe(true)
   })

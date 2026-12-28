@@ -129,7 +129,7 @@ async function openNotification(item: NotificationItem): Promise<void> {
         class="nav-cell nav-cell--end w-14 justify-center px-0"
         :aria-label="ariaLabel"
       >
-        <Icon name="i-lucide-bell" class="size-[18px]" />
+        <Icon name="i-pixel-bell-solid" class="size-[18px]" />
         <span
           v-if="count > 0"
           class="absolute top-[15px] right-[15px] size-2 rounded-full bg-red-600"

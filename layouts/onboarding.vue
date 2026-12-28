@@ -12,9 +12,9 @@
       </main>
     </div>
     <div class="on-paper relative hidden overflow-hidden lg:block" aria-hidden="true">
-      <PixelMosaic :seed="31" tone="yellow" :cols="9" :rows="16" />
+      <PixelMosaic :seed="31" :cols="22" :rows="40" />
       <div class="sticky top-0 grid h-dvh place-items-center">
-        <PixelIcon name="cap" :size="168" class="relative" />
+        <PixelIcon name="graduation-cap" :size="168" class="relative" />
       </div>
     </div>
   </div>

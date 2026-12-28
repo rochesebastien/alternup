@@ -5,8 +5,8 @@ export { default as Button } from "./Button.vue"
 
 // Boutons rectangulaires à petit rayon (7,5 px), plats (docs/design.md) : ni relief ni ombre. Le jaune de
 // marque ne porte que du texte noir (`primary-foreground`), jamais l'inverse.
-// `:is(svg,.iconify)` : les icônes viennent aussi bien de @lucide/vue (<svg>)
-// que de <Icon> (@nuxt/icon, <span class="iconify">).
+// `:is(svg,.iconify)` : une icône est un <svg> en ligne, ou un <Icon>
+// (@nuxt/icon, <span class="iconify">).
 export const buttonVariants = cva(
   "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium tracking-[-0.01em] transition-colors outline-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_:is(svg,.iconify)]:pointer-events-none [&_:is(svg,.iconify)]:shrink-0 [&_:is(svg,.iconify):not([class*='size-'])]:size-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[loading]:[&>:is(svg,.iconify):not([data-spinner])]:hidden",
   {

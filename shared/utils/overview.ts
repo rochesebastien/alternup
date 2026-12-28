@@ -34,29 +34,29 @@ export interface OverviewEvent {
 
 export interface OverviewEventMeta {
   label: string
-  /** Nom d'icône `i-lucide-*`. */
+  /** Nom d'icône `i-pixel-*`. */
   icon: string
   /** Couleur sémantique NuxtUI (UBadge / UIcon). */
   color: 'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'error'
 }
 
 export const OVERVIEW_EVENT_META: Record<OverviewEventType, OverviewEventMeta> = {
-  note: { label: 'Note', icon: 'i-lucide-notebook-pen', color: 'info' },
+  note: { label: 'Note', icon: 'i-pixel-edit-solid', color: 'info' },
   retour_mission: {
     label: 'Retour de mission',
-    icon: 'i-lucide-briefcase',
+    icon: 'i-pixel-briefcase-solid',
     color: 'neutral'
   },
-  rapport: { label: "Rapport d'étape", icon: 'i-lucide-file-text', color: 'primary' },
-  visite: { label: 'Visite', icon: 'i-lucide-map-pin', color: 'neutral' },
-  absence: { label: 'Assiduité', icon: 'i-lucide-user-x', color: 'error' },
-  bulletin: { label: 'Bulletin', icon: 'i-lucide-graduation-cap', color: 'success' },
-  competence: { label: 'Compétence', icon: 'i-lucide-target', color: 'info' }
+  rapport: { label: "Rapport d'étape", icon: 'i-pixel-notebook-solid', color: 'primary' },
+  visite: { label: 'Visite', icon: 'i-pixel-location-pin-solid', color: 'neutral' },
+  absence: { label: 'Assiduité', icon: 'i-pixel-user-minus-solid', color: 'error' },
+  bulletin: { label: 'Bulletin', icon: 'i-pixel-graduation-cap-solid', color: 'success' },
+  competence: { label: 'Compétence', icon: 'i-pixel-trophy-solid', color: 'info' }
 }
 
 const FALLBACK_EVENT_META: OverviewEventMeta = {
   label: 'Événement',
-  icon: 'i-lucide-circle-dot',
+  icon: 'i-pixel-info-circle-solid',
   color: 'neutral'
 }
 
@@ -116,8 +116,8 @@ export interface OverviewUpcoming {
 }
 
 export const OVERVIEW_UPCOMING_META: Record<OverviewUpcomingType, OverviewEventMeta> = {
-  visite: { label: 'Visite', icon: 'i-lucide-map-pin', color: 'neutral' },
-  session: { label: 'Session', icon: 'i-lucide-calendar-clock', color: 'neutral' }
+  visite: { label: 'Visite', icon: 'i-pixel-location-pin-solid', color: 'neutral' },
+  session: { label: 'Session', icon: 'i-pixel-calender-solid', color: 'neutral' }
 }
 
 export function overviewUpcomingMeta(type: string): OverviewEventMeta {

@@ -89,7 +89,7 @@ async function markAllAsRead(): Promise<void> {
           :loading="markingAll"
           @click="markAllAsRead"
         >
-          <Icon name="i-lucide-check-check" />
+          <Icon name="i-pixel-check-circle-solid" />
           Tout marquer comme lu
         </Button>
       </template>

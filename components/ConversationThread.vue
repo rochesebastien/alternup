@@ -74,7 +74,7 @@ async function send(): Promise<void> {
       :parent="{ label: 'Messages', to: `${space}/messages` }"
     />
 
-    <EmptyState v-if="data && !data.messages.length" class="border-t-0" text="Écrivez votre premier message." icon="chat" />
+    <EmptyState v-if="data && !data.messages.length" class="border-t-0" text="Écrivez votre premier message." icon="message-dots" />
     <ol v-else class="app-x max-w-[900px] space-y-3 py-7">
       <li v-for="{ message, separator } in thread" :key="message.id" class="flex flex-col" :class="isMine(message) ? 'items-end' : 'items-start'">
         <p v-if="separator" class="self-stretch py-3 text-center text-sm text-muted">{{ separator }}</p>
@@ -93,7 +93,7 @@ async function send(): Promise<void> {
       <div class="app-x flex max-w-[900px] flex-wrap items-end gap-3 py-5">
         <Textarea v-model="draft" :rows="2" placeholder="Votre message…" aria-label="Votre message" class="min-w-0 flex-1 basis-64 bg-background" />
         <Button type="submit" size="xl" class="px-4 text-[15px]" :loading="pending" :disabled="!draft.trim()">
-          <Icon name="i-lucide-send" />
+          <Icon name="i-pixel-plane-solid" />
           Envoyer
         </Button>
       </div>

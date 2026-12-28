@@ -38,10 +38,10 @@ export const PRESENCE_KIND_OPTIONS: Array<{
   shortLabel: string
   icon: string
 }> = [
-  { value: 'entreprise_sur_site', label: 'Entreprise : sur site', shortLabel: 'Sur site', icon: 'i-lucide-building-2' },
-  { value: 'entreprise_teletravail', label: 'Entreprise : en télétravail', shortLabel: 'Télétravail', icon: 'i-lucide-house' },
-  { value: 'entreprise_conges', label: 'Entreprise : congés', shortLabel: 'Congés', icon: 'i-lucide-palmtree' },
-  { value: 'ecole_formation', label: 'École : en formation', shortLabel: 'Formation', icon: 'i-lucide-graduation-cap' }
+  { value: 'entreprise_sur_site', label: 'Entreprise : sur site', shortLabel: 'Sur site', icon: 'i-pixel-bank-solid' },
+  { value: 'entreprise_teletravail', label: 'Entreprise : en télétravail', shortLabel: 'Télétravail', icon: 'i-pixel-home-solid' },
+  { value: 'entreprise_conges', label: 'Entreprise : congés', shortLabel: 'Congés', icon: 'i-pixel-sun-solid' },
+  { value: 'ecole_formation', label: 'École : en formation', shortLabel: 'Formation', icon: 'i-pixel-graduation-cap-solid' }
 ]
 
 /** Valeur par défaut d'un nouveau pointage. */

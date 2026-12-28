@@ -1,28 +1,24 @@
 <template>
-  <!-- Pictogramme en pixels (dessins dans shared/utils/pixels.ts). Décoratif : le
-       texte voisin porte le sens. Les teintes viennent de `.pxi-*` (main.css), qui
-       s'inversent en thème sombre et sous `.on-ink`. -->
-  <svg
+  <!-- Pictogramme de Pixel Icon Library, d'une seule encre (`--pxi`, main.css). Décoratif :
+       le texte voisin porte le sens. Dessin sur 24 × 24 : une taille multiple de 24 garde
+       des pixels nets. -->
+  <Icon
+    :name="`i-pixel-${name}-solid`"
     aria-hidden="true"
     class="pxi"
-    :viewBox="`0 0 ${icon.width} ${icon.height}`"
-    :style="{ width: typeof size === 'number' ? `${size}px` : size }"
-  >
-    <path v-for="path in icon.paths" :key="path.tone" :class="`pxi-${path.tone}`" :d="path.d" />
-  </svg>
+    :style="{ fontSize: typeof size === 'number' ? `${size}px` : size }"
+  />
 </template>
 
 <script setup lang="ts">
-import { pixelIcon, type PixelIconName } from '~/shared/utils/pixels'
+import type { PixelIconName } from '~/shared/utils/pixels'
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     name: PixelIconName
-    /** Largeur : nombre de pixels, ou longueur CSS. La hauteur suit le dessin. */
+    /** Côté : nombre de pixels, ou longueur CSS. */
     size?: number | string
   }>(),
-  { size: 40 }
+  { size: 48 }
 )
-
-const icon = computed(() => pixelIcon(props.name))
 </script>

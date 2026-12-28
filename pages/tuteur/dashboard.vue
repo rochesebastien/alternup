@@ -25,7 +25,7 @@
 
     <div class="app-split">
       <AppSection title="Alternants à suivre" :more="{ label: 'Tous les alternants', to: '/tuteur/alternants' }">
-        <EmptyState v-if="!atRisk.length" text="Aucun signal de décrochage dans votre réseau." icon="check" />
+        <EmptyState v-if="!atRisk.length" text="Aucun signal de décrochage dans votre réseau." icon="check-box" />
         <NuxtLink
           v-for="entry in atRisk"
           :key="entry.student.id"
@@ -43,7 +43,7 @@
       </AppSection>
 
       <AppSection title="Prochaines sessions">
-        <EmptyState v-if="!summary.upcomingSessions.length" text="Aucune session planifiée." icon="cal">
+        <EmptyState v-if="!summary.upcomingSessions.length" text="Aucune session planifiée." icon="calender">
           <Button variant="outline" to="/tuteur/calendar">Ouvrir le calendrier</Button>
         </EmptyState>
         <div v-for="session in summary.upcomingSessions" :key="session.id" class="app-row">

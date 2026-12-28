@@ -59,7 +59,7 @@ function truncate(text: string, max = 80): string {
       v-if="conversations.length === 0"
       class="border-t-0 border-b"
       :text="focusName ? `Aucune conversation avec ${focusName}.` : 'Aucune conversation pour le moment.'"
-      icon="chat"
+      icon="message-dots"
     />
     <div v-else class="-mt-px border-b">
       <NuxtLink v-for="conv in conversations" :key="conv.id" :to="`${space}/messages/${conv.id}`" class="app-row">

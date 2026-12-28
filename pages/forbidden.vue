@@ -7,7 +7,7 @@
         Vous n'avez pas les droits nécessaires pour consulter cette page.
       </p>
       <Button class="mt-6" to="/">
-        <Icon name="i-lucide-arrow-left" />
+        <Icon name="i-pixel-arrow-left-solid" />
         Retour à l'accueil
       </Button>
     </div>

@@ -17,7 +17,7 @@
         <template #lead><Badge>{{ project.internal ? 'Interne' : 'Externe' }}</Badge></template>
         <template #actions>
           <Button @click="openAssign">
-            <Icon name="i-lucide-plus" />
+            <Icon name="i-pixel-plus-solid" />
             Assigner un alternant
           </Button>
         </template>
@@ -27,7 +27,7 @@
         v-if="project.assignments.length === 0"
         class="border-t-0 border-b"
         text="Aucune mission n'est encore attribuée pour ce projet."
-        icon="case"
+        icon="briefcase"
       />
       <section v-for="assignment in project.assignments" :key="assignment.id" class="border-b">
         <header class="app-x flex flex-wrap items-center gap-4 py-5">
@@ -50,7 +50,7 @@
                   :aria-label="`Modifier la mission de ${assignment.student.firstName}`"
                   @click="openEditAssignment(assignment)"
                 >
-                  <Icon name="i-lucide-pencil" />
+                  <Icon name="i-pixel-pen-solid" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Modifier la mission</TooltipContent>
@@ -63,7 +63,7 @@
                   :aria-label="`Retirer ${assignment.student.firstName}`"
                   @click="openRemoveAssignment(assignment)"
                 >
-                  <Icon name="i-lucide-trash-2" />
+                  <Icon name="i-pixel-trash-solid" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Retirer la mission</TooltipContent>

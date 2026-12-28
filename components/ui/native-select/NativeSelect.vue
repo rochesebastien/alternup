@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { AcceptableValue } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { ChevronDownIcon } from "@lucide/vue"
 import { reactiveOmit, useVModel } from "@vueuse/core"
 import { cn } from "cn"
 import { useFormField } from "@/components/ui/form"
@@ -44,7 +43,7 @@ const field = useFormField()
     >
       <slot />
     </select>
-    <ChevronDownIcon
+    <Icon name="i-pixel-angle-down-solid"
       class="text-muted-foreground pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 opacity-50 select-none"
       aria-hidden="true"
       data-slot="native-select-icon"

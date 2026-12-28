@@ -2,7 +2,6 @@
 import type { PaginationPrevProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import type { ButtonVariants } from '@/components/ui/button'
-import { ChevronLeftIcon } from "@lucide/vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "cn"
 import { PaginationPrev, useForwardProps } from "reka-ui"
@@ -26,7 +25,7 @@ const forwarded = useForwardProps(delegatedProps)
     v-bind="forwarded"
   >
     <slot>
-      <ChevronLeftIcon />
+      <Icon name="i-pixel-angle-left-solid" class="size-4" />
       <span class="hidden sm:block">Previous</span>
     </slot>
   </PaginationPrev>

@@ -6,7 +6,7 @@ export interface SearchSelectItem {
   value: AcceptableValue
   /** Précision affichée sous le libellé, dans la liste. */
   description?: string
-  /** Nom d'icône (`i-lucide-…`) affichée devant le libellé, dans la liste. */
+  /** Nom d'icône (`i-pixel-…`) affichée devant le libellé, dans la liste. */
   icon?: string
   disabled?: boolean
 }
@@ -14,7 +14,6 @@ export interface SearchSelectItem {
 
 <script setup lang="ts" generic="T extends SearchSelectItem, V extends AcceptableValue | AcceptableValue[]">
 import type { HTMLAttributes } from "vue"
-import { CheckIcon, ChevronDownIcon, Loader2Icon } from "@lucide/vue"
 import { cn } from "cn"
 import { computed } from "vue"
 import {
@@ -103,8 +102,8 @@ const field = useFormField()
               {{ selected.length ? selected.map(item => item.label).join(', ') : placeholder }}
             </span>
           </slot>
-          <Loader2Icon v-if="loading" class="size-4 shrink-0 animate-spin opacity-50" />
-          <ChevronDownIcon v-else class="size-4 shrink-0 opacity-50" />
+          <Icon name="i-pixel-circle-notch-solid" v-if="loading" class="size-4 shrink-0 animate-spin opacity-50" />
+          <Icon name="i-pixel-angle-down-solid" v-else class="size-4 shrink-0 opacity-50" />
         </button>
       </ComboboxTrigger>
     </ComboboxAnchor>
@@ -132,7 +131,7 @@ const field = useFormField()
                 </span>
               </slot>
               <ComboboxItemIndicator class="ml-auto">
-                <CheckIcon class="size-4" />
+                <Icon name="i-pixel-check-solid" class="size-4" />
               </ComboboxItemIndicator>
             </ComboboxItem>
           </ComboboxGroup>

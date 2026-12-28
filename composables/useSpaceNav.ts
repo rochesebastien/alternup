@@ -22,31 +22,31 @@ export function useSpaceNav() {
   const main = computed<SpaceNavItem[]>(() =>
     isTutor.value
       ? [
-          { label: 'Tableau de bord', icon: 'i-lucide-layout-dashboard', to: '/tuteur/dashboard' },
-          { label: 'Alternants', icon: 'i-lucide-users', to: '/tuteur/alternants' },
-          { label: 'Projets', icon: 'i-lucide-folder-kanban', to: '/tuteur/projects' },
-          { label: 'Calendrier', icon: 'i-lucide-calendar', to: '/tuteur/calendar' },
-          { label: 'Offres', icon: 'i-lucide-briefcase', to: '/tuteur/offres' }
+          { label: 'Tableau de bord', icon: 'i-pixel-grid-solid', to: '/tuteur/dashboard' },
+          { label: 'Alternants', icon: 'i-pixel-users-solid', to: '/tuteur/alternants' },
+          { label: 'Projets', icon: 'i-pixel-folder-solid', to: '/tuteur/projects' },
+          { label: 'Calendrier', icon: 'i-pixel-calendar-alt-solid', to: '/tuteur/calendar' },
+          { label: 'Offres', icon: 'i-pixel-briefcase-solid', to: '/tuteur/offres' }
         ]
       : [
-          { label: 'Tableau de bord', icon: 'i-lucide-layout-dashboard', to: '/alternant/dashboard' },
-          { label: 'Cours', icon: 'i-lucide-book-open', to: '/alternant/courses' },
-          { label: 'Missions', icon: 'i-lucide-list-checks', to: '/alternant/missions' },
-          { label: 'Calendrier', icon: 'i-lucide-calendar', to: '/alternant/calendar' },
-          { label: 'Mon évolution', icon: 'i-lucide-trending-up', to: '/alternant/evolution' },
-          { label: 'Mon tuteur', icon: 'i-lucide-user-round', to: '/alternant/tuteur' },
-          { label: 'Offres', icon: 'i-lucide-briefcase', to: '/alternant/offres' }
+          { label: 'Tableau de bord', icon: 'i-pixel-grid-solid', to: '/alternant/dashboard' },
+          { label: 'Cours', icon: 'i-pixel-book-bookmark-solid', to: '/alternant/courses' },
+          { label: 'Missions', icon: 'i-pixel-check-list-solid', to: '/alternant/missions' },
+          { label: 'Calendrier', icon: 'i-pixel-calendar-alt-solid', to: '/alternant/calendar' },
+          { label: 'Mon évolution', icon: 'i-pixel-trending-solid', to: '/alternant/evolution' },
+          { label: 'Mon tuteur', icon: 'i-pixel-user-solid', to: '/alternant/tuteur' },
+          { label: 'Offres', icon: 'i-pixel-briefcase-solid', to: '/alternant/offres' }
         ]
   )
 
   const suivi = computed<SpaceNavItem[]>(() => [
-    { label: 'Présences', icon: 'i-lucide-clipboard-check', to: `${space.value}/presences` },
-    { label: 'Rapports', icon: 'i-lucide-file-text', to: `${space.value}/rapports` },
-    { label: 'Bulletins', icon: 'i-lucide-graduation-cap', to: `${space.value}/bulletins` },
-    { label: 'Compétences', icon: 'i-lucide-target', to: `${space.value}/competences` },
-    { label: 'Visites', icon: 'i-lucide-map-pin', to: `${space.value}/visites` },
-    { label: 'Annonces', icon: 'i-lucide-megaphone', to: `${space.value}/annonces` },
-    { label: 'Messages', icon: 'i-lucide-mail', to: `${space.value}/messages` }
+    { label: 'Présences', icon: 'i-pixel-check-box-solid', to: `${space.value}/presences` },
+    { label: 'Rapports', icon: 'i-pixel-notebook-solid', to: `${space.value}/rapports` },
+    { label: 'Bulletins', icon: 'i-pixel-graduation-cap-solid', to: `${space.value}/bulletins` },
+    { label: 'Compétences', icon: 'i-pixel-trophy-solid', to: `${space.value}/competences` },
+    { label: 'Visites', icon: 'i-pixel-location-pin-solid', to: `${space.value}/visites` },
+    { label: 'Annonces', icon: 'i-pixel-bullhorn-solid', to: `${space.value}/annonces` },
+    { label: 'Messages', icon: 'i-pixel-envelope-solid', to: `${space.value}/messages` }
   ])
 
   const route = useRoute()

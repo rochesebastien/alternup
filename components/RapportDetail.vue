@@ -16,11 +16,11 @@
         <template #lead><ReportStatusBadge :status="report.status" /></template>
         <template v-if="canAuthorEdit" #actions>
           <Button :loading="submitPending" @click="onSubmit">
-            <Icon name="i-lucide-send" />
+            <Icon name="i-pixel-plane-solid" />
             Soumettre
           </Button>
           <Button variant="outline" @click="openEdit">
-            <Icon name="i-lucide-pencil" />
+            <Icon name="i-pixel-pen-solid" />
             Modifier
           </Button>
         </template>
@@ -72,7 +72,7 @@
 
             <div class="app-actions flex flex-wrap gap-2">
               <Button :loading="reviewPending && pendingDecision === 'valide'" @click="onReview('valide')">
-                <Icon name="i-lucide-check" />
+                <Icon name="i-pixel-check-solid" />
                 Valider
               </Button>
               <Button
@@ -80,7 +80,7 @@
                 :loading="reviewPending && pendingDecision === 'a_revoir'"
                 @click="onReview('a_revoir')"
               >
-                <Icon name="i-lucide-rotate-ccw" />
+                <Icon name="i-pixel-refresh-solid" />
                 Demander une révision
               </Button>
             </div>

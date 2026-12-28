@@ -45,13 +45,13 @@ const SITUATION_OPTIONS: QuestionnaireOption[] = [
     value: 'en_poste',
     label: "J'ai déjà une entreprise d'accueil",
     description: 'Contrat signé, tuteur en place.',
-    icon: 'i-lucide-building-2'
+    icon: 'i-pixel-bank-solid'
   },
   {
     value: 'en_recherche',
     label: 'Je suis encore en recherche',
     description: 'Alternup vous propose chaque jour de nouvelles offres.',
-    icon: 'i-lucide-search'
+    icon: 'i-pixel-search'
   }
 ]
 
@@ -75,21 +75,21 @@ const FONCTION_OPTIONS: QuestionnaireOption[] = [
     value: 'maitre_apprentissage',
     label: "Maître d'apprentissage",
     description: "Vous encadrez l'apprenant en entreprise.",
-    icon: 'i-lucide-briefcase'
+    icon: 'i-pixel-briefcase-solid'
   },
   {
     value: 'tuteur_pedagogique',
     label: 'Tuteur pédagogique',
     description: "Vous suivez l'apprenant pour l'école ou le CFA.",
-    icon: 'i-lucide-graduation-cap'
+    icon: 'i-pixel-graduation-cap-solid'
   },
   {
     value: 'rh',
     label: 'Responsable RH ou formation',
     description: 'Vous pilotez les alternants et stagiaires de votre structure.',
-    icon: 'i-lucide-users'
+    icon: 'i-pixel-users-solid'
   },
-  { value: 'autre', label: 'Autre', icon: 'i-lucide-circle-dashed' }
+  { value: 'autre', label: 'Autre', icon: 'i-pixel-question-circle-solid' }
 ]
 
 const EFFECTIF_OPTIONS: QuestionnaireOption[] = [
@@ -100,22 +100,22 @@ const EFFECTIF_OPTIONS: QuestionnaireOption[] = [
 ]
 
 const LEARNER_OBJECTIF_OPTIONS: QuestionnaireOption[] = [
-  { value: 'missions', label: 'Suivre mes missions, livrables et compétences', icon: 'i-lucide-list-checks' },
-  { value: 'rapports', label: 'Rédiger mes rapports de période', icon: 'i-lucide-file-text' },
-  { value: 'offres', label: 'Trouver une alternance', icon: 'i-lucide-briefcase' },
+  { value: 'missions', label: 'Suivre mes missions, livrables et compétences', icon: 'i-pixel-check-list-solid' },
+  { value: 'rapports', label: 'Rédiger mes rapports de période', icon: 'i-pixel-notebook-solid' },
+  { value: 'offres', label: 'Trouver une alternance', icon: 'i-pixel-briefcase-solid' },
   {
     value: 'tuteur',
     label: 'Échanger avec mon tuteur et nouer une relation de confiance',
-    icon: 'i-lucide-messages-square'
+    icon: 'i-pixel-comments-solid'
   }
 ]
 
 const TUTOR_OBJECTIF_OPTIONS: QuestionnaireOption[] = [
-  { value: 'presences', label: 'Suivre les présences', icon: 'i-lucide-calendar-check' },
-  { value: 'missions', label: 'Gérer les projets et missions', icon: 'i-lucide-list-checks' },
-  { value: 'rapports', label: 'Valider rapports et bulletins', icon: 'i-lucide-file-text' },
-  { value: 'visites', label: 'Planifier les visites', icon: 'i-lucide-map-pin' },
-  { value: 'competences', label: 'Évaluer les compétences', icon: 'i-lucide-target' }
+  { value: 'presences', label: 'Suivre les présences', icon: 'i-pixel-check-box-solid' },
+  { value: 'missions', label: 'Gérer les projets et missions', icon: 'i-pixel-check-list-solid' },
+  { value: 'rapports', label: 'Valider rapports et bulletins', icon: 'i-pixel-notebook-solid' },
+  { value: 'visites', label: 'Planifier les visites', icon: 'i-pixel-location-pin-solid' },
+  { value: 'competences', label: 'Évaluer les compétences', icon: 'i-pixel-trophy-solid' }
 ]
 
 const WEEKDAY_OPTIONS: QuestionnaireOption[] = [
@@ -127,8 +127,8 @@ const WEEKDAY_OPTIONS: QuestionnaireOption[] = [
 ]
 
 const INVITE_ROLE_OPTIONS: QuestionnaireOption[] = [
-  { value: 'Alternant', label: 'Alternant', description: "Contrat d'apprentissage ou de professionnalisation.", icon: 'i-lucide-graduation-cap' },
-  { value: 'Stagiaire', label: 'Stagiaire', description: 'Convention de stage.', icon: 'i-lucide-briefcase' }
+  { value: 'Alternant', label: 'Alternant', description: "Contrat d'apprentissage ou de professionnalisation.", icon: 'i-pixel-graduation-cap-solid' },
+  { value: 'Stagiaire', label: 'Stagiaire', description: 'Convention de stage.', icon: 'i-pixel-briefcase-solid' }
 ]
 
 /**

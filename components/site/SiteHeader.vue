@@ -31,15 +31,15 @@
           <ChangelogDialog>
             <template #trigger="{ show }">
               <button type="button" class="nav-cell nav-cell--end w-14 justify-center" aria-label="Nouveautés" @click="show">
-                <Icon name="i-lucide-megaphone" class="size-[18px]" />
+                <Icon name="i-pixel-bullhorn-solid" class="size-[18px]" />
               </button>
             </template>
           </ChangelogDialog>
           <!-- Les deux icônes sont rendues et permutées en CSS : le serveur ignore le
                thème du visiteur. Même raison pour le libellé fixe. -->
           <button type="button" class="nav-cell nav-cell--end w-14 justify-center" aria-label="Changer de thème" @click="toggleTheme">
-            <Icon name="i-lucide-moon" class="size-[18px] dark:hidden" />
-            <Icon name="i-lucide-sun" class="hidden size-[18px] dark:block" />
+            <Icon name="i-pixel-moon-solid" class="size-[18px] dark:hidden" />
+            <Icon name="i-pixel-sun-solid" class="hidden size-[18px] dark:block" />
           </button>
           <NuxtLink v-if="!loggedIn" to="/login" class="nav-cell nav-cell--end">Connexion</NuxtLink>
         </div>
@@ -56,7 +56,7 @@
           aria-controls="site-menu"
           @click="menuOpen = !menuOpen"
         >
-          <Icon :name="menuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="size-5" />
+          <Icon :name="menuOpen ? 'i-pixel-times-solid' : 'i-pixel-bars-solid'" class="size-5" />
         </button>
       </div>
     </div>
@@ -77,8 +77,8 @@
       </NuxtLink>
       <button type="button" class="menu-row" @click="toggleTheme">
         Changer de thème
-        <Icon name="i-lucide-moon" class="size-5 dark:hidden" />
-        <Icon name="i-lucide-sun" class="hidden size-5 dark:block" />
+        <Icon name="i-pixel-moon-solid" class="size-5 dark:hidden" />
+        <Icon name="i-pixel-sun-solid" class="hidden size-5 dark:block" />
       </button>
     </nav>
   </header>

@@ -75,7 +75,7 @@ async function onCreateSubmit(
     >
       <template #actions>
         <Button @click="openCreate">
-          <Icon name="i-lucide-plus" />
+          <Icon name="i-pixel-plus-solid" />
           Nouvelle période
         </Button>
       </template>

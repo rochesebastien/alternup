@@ -172,18 +172,18 @@ describe('estNouvelle', () => {
 })
 
 describe('métadonnées d\'affichage', () => {
-  it('fournit libellé français et icône lucide pour chaque type de contrat', () => {
+  it('fournit libellé français et icône de la bibliothèque pour chaque type de contrat', () => {
     expect(OFFRE_CONTRAT_META.apprentissage).toEqual({
       label: 'Apprentissage',
-      icon: 'i-lucide-graduation-cap'
+      icon: 'i-pixel-graduation-cap-solid'
     })
     expect(OFFRE_CONTRAT_META.professionnalisation.label).toBe('Professionnalisation')
   })
 
-  it('fournit libellé français et icône lucide pour chaque statut de candidature', () => {
+  it('fournit libellé français et icône de la bibliothèque pour chaque statut de candidature', () => {
     for (const meta of Object.values(CANDIDATURE_STATUT_META)) {
       expect(meta.label.length).toBeGreaterThan(0)
-      expect(meta.icon).toMatch(/^i-lucide-/)
+      expect(meta.icon).toMatch(/^i-pixel-/)
       expect(meta.badge.length).toBeGreaterThan(0)
     }
     // Badge court, libellé complet en infobulle.

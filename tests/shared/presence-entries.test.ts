@@ -80,10 +80,10 @@ describe('totalMinutes', () => {
 
 describe('types de journée', () => {
   it.each([
-    ['entreprise_sur_site', 'Entreprise : sur site', 'Sur site', 'i-lucide-building-2'],
-    ['entreprise_teletravail', 'Entreprise : en télétravail', 'Télétravail', 'i-lucide-house'],
-    ['entreprise_conges', 'Entreprise : congés', 'Congés', 'i-lucide-palmtree'],
-    ['ecole_formation', 'École : en formation', 'Formation', 'i-lucide-graduation-cap']
+    ['entreprise_sur_site', 'Entreprise : sur site', 'Sur site', 'i-pixel-bank-solid'],
+    ['entreprise_teletravail', 'Entreprise : en télétravail', 'Télétravail', 'i-pixel-home-solid'],
+    ['entreprise_conges', 'Entreprise : congés', 'Congés', 'i-pixel-sun-solid'],
+    ['ecole_formation', 'École : en formation', 'Formation', 'i-pixel-graduation-cap-solid']
   ] as const)('%s -> libellés et icône attendus', (kind, label, shortLabel, icon) => {
     expect(presenceKindLabel(kind)).toBe(label)
     expect(presenceKindShortLabel(kind)).toBe(shortLabel)

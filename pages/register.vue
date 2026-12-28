@@ -4,7 +4,7 @@
     :subtitle="invitation ? 'Finalisez votre inscription pour rejoindre votre tuteur.' : 'Le compte est gratuit.'"
   >
     <Alert v-if="invitation" variant="success" class="mb-5">
-      <Icon name="i-lucide-mail-check" />
+      <Icon name="i-pixel-envelope-solid" />
       <AlertTitle class="line-clamp-none">Invitation de {{ invitation.tutor.firstName }} {{ invitation.tutor.lastName }}</AlertTitle>
       <AlertDescription>
         Vous serez placé sous sa responsabilité en tant {{ invitation.role === 'Alternant' ? 'qu\'alternant' : 'que stagiaire' }}.
@@ -12,7 +12,7 @@
     </Alert>
 
     <Alert v-if="inviteError" variant="warning" class="mb-5">
-      <Icon name="i-lucide-mail-x" />
+      <Icon name="i-pixel-envelope-solid" />
       <AlertTitle>Invitation invalide</AlertTitle>
       <AlertDescription>{{ inviteError }}</AlertDescription>
     </Alert>

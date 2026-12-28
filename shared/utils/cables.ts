@@ -91,16 +91,16 @@ export function withoutScene(compact: boolean): CableScene {
 // juste dès le rendu serveur. Avec un pictogramme, le module est mis en avant.
 const MODULES: Record<string, { text: number; icon?: PixelIconName }> = {
   Missions: { text: 82 },
-  Visites: { text: 66, icon: 'pin' },
-  Présences: { text: 100, icon: 'check' },
-  Rapports: { text: 88, icon: 'doc' },
-  Calendrier: { text: 100, icon: 'cal' },
+  Visites: { text: 66, icon: 'location-pin' },
+  Présences: { text: 100, icon: 'check-box' },
+  Rapports: { text: 88, icon: 'notebook' },
+  Calendrier: { text: 100, icon: 'calender' },
   Annonces: { text: 96 },
   Projets: { text: 68 },
-  Messages: { text: 100, icon: 'chat' },
-  Compétences: { text: 126, icon: 'target' },
-  Bulletins: { text: 88, icon: 'cap' },
-  Offres: { text: 58, icon: 'case' },
+  Messages: { text: 100, icon: 'message-dots' },
+  Compétences: { text: 126, icon: 'trophy' },
+  Bulletins: { text: 88, icon: 'graduation-cap' },
+  Offres: { text: 58, icon: 'briefcase' },
   Cours: { text: 58 }
 }
 

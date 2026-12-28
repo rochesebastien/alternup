@@ -1,5 +1,5 @@
 <template>
-  <EmptyState v-if="!items.length" :text="emptyText" icon="cal" />
+  <EmptyState v-if="!items.length" :text="emptyText" icon="calender" />
   <ol v-else>
     <li v-for="item in shown" :key="item.id" class="app-row !items-start">
       <span class="app-tile" aria-hidden="true">

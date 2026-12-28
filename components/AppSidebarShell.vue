@@ -16,7 +16,7 @@
         <div class="flex-1" />
         <NotificationBell />
         <SidebarTrigger class="nav-cell nav-cell--end h-full w-14 justify-center rounded-none px-0">
-          <Icon name="i-lucide-menu" class="size-5" />
+          <Icon name="i-pixel-bars-solid" class="size-5" />
         </SidebarTrigger>
       </div>
 
@@ -35,7 +35,7 @@
                       aria-label="Nouveautés de l'application"
                       @click="show"
                     >
-                      <Icon name="i-lucide-megaphone" class="size-[18px]" />
+                      <Icon name="i-pixel-bullhorn-solid" class="size-[18px]" />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent>Nouveautés</TooltipContent>
@@ -51,8 +51,8 @@
                   aria-label="Changer de thème"
                   @click="toggleColorMode"
                 >
-                  <Icon name="i-lucide-moon" class="size-[18px] dark:hidden" />
-                  <Icon name="i-lucide-sun" class="hidden size-[18px] dark:block" />
+                  <Icon name="i-pixel-moon-solid" class="size-[18px] dark:hidden" />
+                  <Icon name="i-pixel-sun-solid" class="hidden size-[18px] dark:block" />
                 </button>
               </TooltipTrigger>
               <TooltipContent>Changer de thème</TooltipContent>

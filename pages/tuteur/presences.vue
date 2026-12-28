@@ -250,7 +250,7 @@ const { shown: upcomingRows, rest: upcomingRest, showAll: showAllUpcoming } = us
     >
       <template #actions>
         <Button :disabled="learnerItems.length === 0" @click="openCheckIn">
-          <Icon name="i-lucide-clock" />
+          <Icon name="i-pixel-clock-solid" />
           Pointer une journée
         </Button>
       </template>
@@ -280,7 +280,7 @@ const { shown: upcomingRows, rest: upcomingRest, showAll: showAllUpcoming } = us
       <EmptyState
         v-if="visibleEntries.length === 0"
         :text="focusName ? `Aucune journée pointée pour ${focusName}.` : `Aucune journée pointée pour l'instant.`"
-        icon="cal"
+        icon="calender"
       />
       <PresenceEntryCard
         v-for="entry in entryRows"
@@ -296,7 +296,7 @@ const { shown: upcomingRows, rest: upcomingRest, showAll: showAllUpcoming } = us
     </AppSection>
 
     <AppSection title="Sessions passées">
-      <EmptyState v-if="pastSessions.length === 0" text="Aucune session passée à pointer." icon="check" />
+      <EmptyState v-if="pastSessions.length === 0" text="Aucune session passée à pointer." icon="check-box" />
       <div v-for="session in pastRows" :key="session.id" class="app-row flex-wrap">
         <DateTile :date="session.startTime" />
         <div class="min-w-0 flex-1 basis-48">
@@ -324,7 +324,7 @@ const { shown: upcomingRows, rest: upcomingRest, showAll: showAllUpcoming } = us
     </AppSection>
 
     <AppSection title="Sessions à venir" note="Pointage possible une fois la session commencée">
-      <EmptyState v-if="upcomingSessions.length === 0" text="Aucune session à venir." icon="cal" />
+      <EmptyState v-if="upcomingSessions.length === 0" text="Aucune session à venir." icon="calender" />
       <div v-for="session in upcomingRows" :key="session.id" class="app-row">
         <DateTile :date="session.startTime" />
         <div class="min-w-0">
@@ -380,14 +380,14 @@ const { shown: upcomingRows, rest: upcomingRest, showAll: showAllUpcoming } = us
           </p>
 
           <Alert v-if="formError" variant="destructive">
-            <Icon name="i-lucide-triangle-alert" />
+            <Icon name="i-pixel-exclamation-triangle-solid" />
             <AlertTitle class="line-clamp-none">{{ formError }}</AlertTitle>
           </Alert>
 
           <DialogFooter>
             <Button variant="ghost" @click="formOpen = false">Annuler</Button>
             <Button type="submit" :loading="formPending">
-              <Icon name="i-lucide-check" />
+              <Icon name="i-pixel-check-solid" />
               {{ editingId ? 'Mettre à jour' : 'Pointer' }}
             </Button>
           </DialogFooter>
@@ -407,7 +407,7 @@ const { shown: upcomingRows, rest: upcomingRest, showAll: showAllUpcoming } = us
         <DialogFooter>
           <Button variant="ghost" @click="removeOpen = false">Annuler</Button>
           <Button variant="destructive" :loading="removePending" @click="confirmRemove">
-            <Icon name="i-lucide-trash-2" />
+            <Icon name="i-pixel-trash-solid" />
             Supprimer
           </Button>
         </DialogFooter>

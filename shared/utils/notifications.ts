@@ -36,27 +36,27 @@ export type FeedItemType = NotificationType | ReminderType
 
 export interface FeedItemMeta {
   label: string
-  /** Nom d'icône `i-lucide-*`. */
+  /** Nom d'icône `i-pixel-*`. */
   icon: string
 }
 
 export const NOTIFICATION_META: Record<FeedItemType, FeedItemMeta> = {
-  annonce: { label: 'Annonce', icon: 'i-lucide-megaphone' },
-  rapport_soumis: { label: 'Rapport soumis', icon: 'i-lucide-file-up' },
-  rapport_valide: { label: 'Rapport validé', icon: 'i-lucide-file-check' },
-  rapport_a_revoir: { label: 'Rapport à revoir', icon: 'i-lucide-file-warning' },
-  bulletin_publie: { label: 'Bulletin publié', icon: 'i-lucide-graduation-cap' },
-  visite_planifiee: { label: 'Visite planifiée', icon: 'i-lucide-map-pin' },
-  message: { label: 'Message', icon: 'i-lucide-mail' },
-  document_signe: { label: 'Signature', icon: 'i-lucide-pen-line' },
-  invitation_acceptee: { label: 'Invitation acceptée', icon: 'i-lucide-user-check' },
-  relance_rapport: { label: 'Relance', icon: 'i-lucide-clock' },
-  relance_visite: { label: 'Rappel', icon: 'i-lucide-calendar-clock' },
-  relance_revue: { label: 'Relance', icon: 'i-lucide-inbox' },
-  relance_onboarding: { label: 'À terminer', icon: 'i-lucide-sparkles' }
+  annonce: { label: 'Annonce', icon: 'i-pixel-bullhorn-solid' },
+  rapport_soumis: { label: 'Rapport soumis', icon: 'i-pixel-upload-solid' },
+  rapport_valide: { label: 'Rapport validé', icon: 'i-pixel-octagon-check-solid' },
+  rapport_a_revoir: { label: 'Rapport à revoir', icon: 'i-pixel-exclamation-triangle-solid' },
+  bulletin_publie: { label: 'Bulletin publié', icon: 'i-pixel-graduation-cap-solid' },
+  visite_planifiee: { label: 'Visite planifiée', icon: 'i-pixel-location-pin-solid' },
+  message: { label: 'Message', icon: 'i-pixel-envelope-solid' },
+  document_signe: { label: 'Signature', icon: 'i-pixel-edit-solid' },
+  invitation_acceptee: { label: 'Invitation acceptée', icon: 'i-pixel-user-check-solid' },
+  relance_rapport: { label: 'Relance', icon: 'i-pixel-clock-solid' },
+  relance_visite: { label: 'Rappel', icon: 'i-pixel-calender-solid' },
+  relance_revue: { label: 'Relance', icon: 'i-pixel-archive-solid' },
+  relance_onboarding: { label: 'À terminer', icon: 'i-pixel-sparkles-solid' }
 }
 
-const FALLBACK_META: FeedItemMeta = { label: 'Notification', icon: 'i-lucide-bell' }
+const FALLBACK_META: FeedItemMeta = { label: 'Notification', icon: 'i-pixel-bell-solid' }
 
 /**
  * Métadonnées d'affichage d'un type. La colonne `type` étant une String libre,

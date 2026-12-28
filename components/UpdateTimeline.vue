@@ -1,5 +1,5 @@
 <template>
-  <EmptyState v-if="!items.length" :text="emptyText" icon="chat" />
+  <EmptyState v-if="!items.length" :text="emptyText" icon="message-dots" />
   <ol v-else>
     <li v-for="item in items" :key="item.id" class="app-row !items-start">
       <UserAvatar :person="item.author" size="sm" />

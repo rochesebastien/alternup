@@ -36,7 +36,7 @@ onMounted(async () => {
   <div>
     <PageHeader title="Annonces" subtitle="Les consignes envoyées par votre tuteur." />
 
-    <EmptyState v-if="!learnerAnnouncements.length" class="border-t-0 border-b" text="Vous n'avez reçu aucune annonce." icon="chat" />
+    <EmptyState v-if="!learnerAnnouncements.length" class="border-t-0 border-b" text="Vous n'avez reçu aucune annonce." icon="message-dots" />
     <AnnouncementCard
       v-for="item in learnerAnnouncements"
       :key="item.id"

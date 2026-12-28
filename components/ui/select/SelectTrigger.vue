@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { SelectTriggerProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { ChevronDown } from "@lucide/vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "cn"
 import { useFormField } from "@/components/ui/form"
@@ -30,7 +29,7 @@ const field = useFormField()
   >
     <slot />
     <SelectIcon as-child>
-      <ChevronDown class="size-4 opacity-50" />
+      <Icon name="i-pixel-angle-down-solid" class="size-4 opacity-50" />
     </SelectIcon>
   </SelectTrigger>
 </template>

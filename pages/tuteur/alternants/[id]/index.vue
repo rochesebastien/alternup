@@ -29,12 +29,12 @@
         </template>
         <template #actions>
           <Button :to="`/tuteur/alternants/${overview.student.id}/livret`">
-            <Icon name="i-lucide-book-open" />
+            <Icon name="i-pixel-book-bookmark-solid" />
             Livret
             <i class="px-ic px-ic--next ml-1.5 text-xs" aria-hidden="true" />
           </Button>
           <Button v-if="overview.links.conversation" variant="outline" :to="overview.links.conversation">
-            <Icon name="i-lucide-mail" />
+            <Icon name="i-pixel-envelope-solid" />
             Écrire
           </Button>
         </template>
@@ -43,8 +43,8 @@
       <OverviewPanels :overview="overview" presences-to="/tuteur/presences">
         <section v-if="overview.risk.reasons.length" class="on-ink app-ink border-b sm:grid sm:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[348px_minmax(0,1fr)]">
           <div class="relative grid min-h-[140px] place-items-center overflow-hidden" aria-hidden="true">
-            <PixelMosaic :seed="19" tone="ink" :cols="8" :rows="6" />
-            <PixelIcon name="alert" :size="76" class="relative" />
+            <PixelMosaic :seed="19" tone="ink" :cols="22" :rows="16" />
+            <PixelIcon name="exclamation-triangle" :size="72" class="relative" />
           </div>
           <div class="app-x py-7">
             <h2 class="text-2xl font-medium">Signaux de décrochage</h2>

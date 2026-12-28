@@ -133,7 +133,7 @@ function readErrorMessage(err: unknown): string | null {
       >
         <template #actions>
           <Button variant="outline" class="print:hidden" @click="onPrint">
-            <Icon name="i-lucide-printer" />
+            <Icon name="i-pixel-print-solid" />
             Exporter en PDF
           </Button>
         </template>

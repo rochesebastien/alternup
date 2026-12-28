@@ -2,7 +2,6 @@
 import type { PaginationNextProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import type { ButtonVariants } from '@/components/ui/button'
-import { ChevronRightIcon } from "@lucide/vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "cn"
 import { PaginationNext, useForwardProps } from "reka-ui"
@@ -27,7 +26,7 @@ const forwarded = useForwardProps(delegatedProps)
   >
     <slot>
       <span class="hidden sm:block">Next</span>
-      <ChevronRightIcon />
+      <Icon name="i-pixel-angle-right-solid" class="size-4" />
     </slot>
   </PaginationNext>
 </template>

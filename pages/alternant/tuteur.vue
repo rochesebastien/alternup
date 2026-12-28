@@ -18,7 +18,7 @@
       v-else-if="!tutors.length"
       class="border-t-0 border-b"
       text="Aucun tuteur ne vous est rattaché. Demandez une invitation à votre établissement ou à votre entreprise."
-      icon="mail"
+      icon="envelope"
     />
 
     <section v-for="tutor in tutors" v-else :key="tutor.id" class="app-x flex flex-wrap items-center gap-x-8 gap-y-5 border-b py-8">
@@ -30,11 +30,11 @@
       </div>
       <div class="app-actions flex flex-wrap gap-2">
         <Button :to="`/alternant/messages/${tutor.conversationId}`">
-          <Icon name="i-lucide-message-circle" />
+          <Icon name="i-pixel-message-dots-solid" />
           Envoyer un message
         </Button>
         <Button variant="outline" to="/alternant/visites">
-          <Icon name="i-lucide-map-pin" />
+          <Icon name="i-pixel-location-pin-solid" />
           Voir les visites
         </Button>
       </div>

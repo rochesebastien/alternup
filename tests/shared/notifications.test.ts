@@ -29,10 +29,10 @@ function daysBeforeNow(days: number): Date {
 }
 
 describe('feedItemLabel / feedItemIcon', () => {
-  it('expose un libellé français et une icône lucide pour chaque type', () => {
+  it('expose un libellé français et une icône de la bibliothèque pour chaque type', () => {
     for (const [type, meta] of Object.entries(NOTIFICATION_META)) {
       expect(meta.label.length).toBeGreaterThan(0)
-      expect(meta.icon.startsWith('i-lucide-')).toBe(true)
+      expect(meta.icon.startsWith('i-pixel-')).toBe(true)
       expect(feedItemLabel(type)).toBe(meta.label)
       expect(feedItemIcon(type)).toBe(meta.icon)
     }
@@ -40,7 +40,7 @@ describe('feedItemLabel / feedItemIcon', () => {
 
   it('retombe sur un défaut neutre pour un type inconnu', () => {
     expect(feedItemLabel('type_inexistant')).toBe('Notification')
-    expect(feedItemIcon('type_inexistant')).toBe('i-lucide-bell')
+    expect(feedItemIcon('type_inexistant')).toBe('i-pixel-bell-solid')
   })
 })
 

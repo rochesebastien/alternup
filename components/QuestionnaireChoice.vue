@@ -39,7 +39,7 @@
       aria-hidden="true"
     >
       <Icon
-        name="i-lucide-check"
+        name="i-pixel-check-solid"
         class="size-3.5 text-[var(--ui-text-inverted)] opacity-0 transition-opacity group-data-checked:opacity-100"
       />
     </span>

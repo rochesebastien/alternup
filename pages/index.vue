@@ -36,19 +36,19 @@
         class="!absolute right-0 bottom-0 [--u:62px] lg:hidden"
         :steps="[1, 1, 2, 2, 3]"
         :colors="['#FFF780', '#F9EA1A', '#F1DE02']"
-        :icons="[{ name: 'doc', step: 0 }, { name: 'case', step: 2 }, { name: 'cap', step: 4 }]"
+        :icons="[{ name: 'notebook', step: 0 }, { name: 'briefcase', step: 2 }, { name: 'graduation-cap', step: 4 }]"
       />
       <div class="hidden [--u:92px] lg:block">
         <PixelStairs
           class="!absolute right-0 bottom-0"
           :steps="[1, 2, 3, 4]"
-          :icons="[{ name: 'cal', step: 0 }, { name: 'doc', step: 1 }, { name: 'case', step: 2 }, { name: 'cap', step: 3 }]"
+          :icons="[{ name: 'calender', step: 0 }, { name: 'notebook', step: 1 }, { name: 'briefcase', step: 2 }, { name: 'graduation-cap', step: 3 }]"
         />
         <PixelStairs
           class="!absolute bottom-0 left-0"
           :steps="[2, 1]"
           :colors="['#F1DE02', '#FFF780']"
-          :icons="[{ name: 'chat', step: 0 }, { name: 'book', step: 1 }]"
+          :icons="[{ name: 'message-dots', step: 0 }, { name: 'book-bookmark', step: 1 }]"
         />
       </div>
     </section>
@@ -110,7 +110,7 @@
               :key="tile.title"
               class="relative flex min-h-[190px] flex-col justify-between gap-7 bg-muted p-5 first-tab lg:min-h-[250px] lg:p-7"
             >
-              <PixelIcon data-reveal :name="tile.icon" :size="38" />
+              <PixelIcon data-reveal :name="tile.icon" :size="48" />
               <div data-reveal>
                 <h4 class="font-display text-xl leading-[1.18] font-medium tracking-[-0.025em]">{{ tile.title }}</h4>
                 <p class="mt-2 text-[15px] text-pretty text-muted lg:min-h-[45px]">{{ tile.text }}</p>
@@ -137,7 +137,7 @@
             :key="point.title"
             class="flex min-h-[200px] flex-col justify-between gap-8 border-t px-5 py-7 first:border-t-0 lg:min-h-[300px] lg:border-t-0 lg:border-l lg:p-10 lg:first:border-l-0"
           >
-            <PixelIcon data-reveal :name="point.icon" :size="42" />
+            <PixelIcon data-reveal :name="point.icon" :size="48" />
             <div data-reveal>
               <h3 class="text-2xl leading-[1.18] font-medium text-balance">{{ point.title }}</h3>
               <p class="mt-2.5 text-pretty text-muted lg:min-h-12">{{ point.text }}</p>
@@ -161,7 +161,7 @@ useHead({ title: 'Alternup, le suivi d’alternance et de stage' })
 
 const { entry, user } = useAccountEntry()
 
-useHomeMotion(useTemplateRef<HTMLElement>('root'))
+useSiteMotion(useTemplateRef<HTMLElement>('root'))
 
 // Un visiteur passe par la connexion, puis arrive sur les offres.
 const offersLink = computed(() => (user.value?.role === Role.Tutor ? '/tuteur/offres' : '/alternant/offres'))
@@ -219,27 +219,27 @@ const spaces: { title: string; tiles: Tile[] }[] = [
   {
     title: 'Pour les tuteurs',
     tiles: [
-      { icon: 'alert', title: 'Alertes de décrochage', text: 'Un score vous indique qui appeler cette semaine.' },
-      { icon: 'book', title: 'Livret de l’alternant', text: 'Vous relisez tout le dossier avant un entretien.' },
-      { icon: 'pin', title: 'Visites tuteur', text: 'Vous planifiez vos visites et rédigez vos comptes rendus.' },
-      { icon: 'doc', title: 'Rapports signés', text: 'Vous relisez et signez les rapports en ligne.' }
+      { icon: 'exclamation-triangle', title: 'Alertes de décrochage', text: 'Un score vous indique qui appeler cette semaine.' },
+      { icon: 'book-bookmark', title: 'Livret de l’alternant', text: 'Vous relisez tout le dossier avant un entretien.' },
+      { icon: 'location-pin', title: 'Visites tuteur', text: 'Vous planifiez vos visites et rédigez vos comptes rendus.' },
+      { icon: 'notebook', title: 'Rapports signés', text: 'Vous relisez et signez les rapports en ligne.' }
     ]
   },
   {
     title: 'Pour les alternants et stagiaires',
     tiles: [
       { icon: 'moon', title: 'Veille d’offres', text: 'Vous consultez les offres du jour.' },
-      { icon: 'target', title: 'Mon évolution', text: 'Vous voyez l’évolution de vos notes.' },
-      { icon: 'case', title: 'Missions', text: 'Vous suivez l’avancement de vos missions.' },
-      { icon: 'chat', title: 'Mon tuteur', text: 'Vous savez qui vous suit et comment le joindre.' }
+      { icon: 'trending', title: 'Mon évolution', text: 'Vous voyez l’évolution de vos notes.' },
+      { icon: 'briefcase', title: 'Missions', text: 'Vous suivez l’avancement de vos missions.' },
+      { icon: 'message-dots', title: 'Mon tuteur', text: 'Vous savez qui vous suit et comment le joindre.' }
     ]
   }
 ]
 
 const offerPoints: Tile[] = [
   { icon: 'moon', title: 'Des offres à jour chaque matin', text: 'Alternup récupère les nouvelles annonces pendant la nuit.' },
-  { icon: 'case', title: 'Une recherche selon vos critères', text: 'Vous filtrez par ville, par contrat ou par date.' },
-  { icon: 'target', title: 'Le suivi de vos candidatures', text: 'Vous notez où vous en êtes pour chaque offre.' }
+  { icon: 'briefcase', title: 'Une recherche selon vos critères', text: 'Vous filtrez par ville, par contrat ou par date.' },
+  { icon: 'check-list', title: 'Le suivi de vos candidatures', text: 'Vous notez où vous en êtes pour chaque offre.' }
 ]
 </script>
 

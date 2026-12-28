@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import type { RangeCalendarNextProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { ChevronRight } from "@lucide/vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "cn"
 import { RangeCalendarNext, useForwardProps } from "reka-ui"
@@ -26,7 +25,7 @@ const forwardedProps = useForwardProps(delegatedProps)
     v-bind="forwardedProps"
   >
     <slot>
-      <ChevronRight class="size-4" />
+      <Icon name="i-pixel-angle-right-solid" class="size-4" />
     </slot>
   </RangeCalendarNext>
 </template>

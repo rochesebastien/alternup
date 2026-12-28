@@ -34,15 +34,15 @@ export function useAccountMenu() {
       ...(user.value && user.value.onboarding !== 'done'
         ? [{
             label: 'Onboarding',
-            icon: 'i-lucide-sparkles',
+            icon: 'i-pixel-sparkles-solid',
             to: '/onboarding',
             class: 'bg-primary text-primary-foreground font-medium focus:bg-primary focus:text-primary-foreground focus:brightness-95 [&_.iconify]:text-primary-foreground!'
           }]
         : []),
-      { label: 'Mon compte', icon: 'i-lucide-user', to: '/account' },
-      { label: 'Page vitrine', icon: 'i-lucide-globe', to: '/' }
+      { label: 'Mon compte', icon: 'i-pixel-user-solid', to: '/account' },
+      { label: 'Page vitrine', icon: 'i-pixel-globe-solid', to: '/' }
     ],
-    [{ label: 'Déconnexion', icon: 'i-lucide-log-out', destructive: true, onSelect: () => logout() }]
+    [{ label: 'Déconnexion', icon: 'i-pixel-logout-solid', destructive: true, onSelect: () => logout() }]
   ])
 
   return { items, loggingOut }

@@ -176,7 +176,7 @@ async function onEditSubmit(): Promise<void> {
     >
       <template #actions>
         <Button @click="openCreate">
-          <Icon name="i-lucide-plus" />
+          <Icon name="i-pixel-plus-solid" />
           Planifier une visite
         </Button>
       </template>
@@ -186,11 +186,11 @@ async function onEditSubmit(): Promise<void> {
       v-if="visits.length === 0"
       class="border-t-0 border-b"
       :text="focusName ? `Aucune visite planifiée pour ${focusName}.` : 'Aucune visite planifiée pour le moment.'"
-      icon="cal"
+      icon="calender"
     />
     <VisitRow v-for="visit in visits" :key="visit.id" :visit="visit" :person="visit.student">
       <Button variant="outline" @click="openEdit(visit)">
-        <Icon name="i-lucide-file-text" />
+        <Icon name="i-pixel-notebook-solid" />
         Compte rendu
       </Button>
     </VisitRow>

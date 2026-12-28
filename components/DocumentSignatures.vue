@@ -57,7 +57,7 @@ function onConfirm(): void {
         <p class="mt-1 text-[15px] text-muted">Signature électronique horodatée des deux parties.</p>
       </div>
       <Badge v-if="complete" variant="success">
-        <Icon name="i-lucide-badge-check" />
+        <Icon name="i-pixel-badge-check-solid" />
         Document signé
       </Badge>
     </header>
@@ -66,7 +66,7 @@ function onConfirm(): void {
       <li v-for="party in block.parties" :key="party.userId" class="app-row">
         <span class="app-tile" aria-hidden="true">
           <Icon
-            :name="party.signedAt ? 'i-lucide-check' : 'i-lucide-clock'"
+            :name="party.signedAt ? 'i-pixel-check-solid' : 'i-pixel-clock-solid'"
             class="size-[18px]"
             :class="party.signedAt ? 'text-[var(--ui-success)]' : 'text-muted'"
           />
@@ -91,7 +91,7 @@ function onConfirm(): void {
 
     <div v-if="canSign" class="app-x border-t bg-muted py-5 print:hidden">
       <Button size="xl" class="px-4 text-[15px]" :loading="pending" @click="confirmOpen = true">
-        <Icon name="i-lucide-pen-line" />
+        <Icon name="i-pixel-edit-solid" />
         Signer
       </Button>
     </div>
@@ -113,7 +113,7 @@ function onConfirm(): void {
             Annuler
           </Button>
           <Button :loading="pending" @click="onConfirm">
-            <Icon name="i-lucide-pen-line" />
+            <Icon name="i-pixel-edit-solid" />
             Je signe
           </Button>
         </DialogFooter>

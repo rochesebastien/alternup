@@ -31,7 +31,7 @@
       <PixelStairs
         class="!absolute right-0 bottom-0 [--u:62px] lg:[--u:92px]"
         :steps="[1, 2, 3]"
-        :icons="[{ name: 'doc', step: 0 }, { name: 'case', step: 1 }, { name: 'cap', step: 2 }]"
+        :icons="[{ name: 'notebook', step: 0 }, { name: 'briefcase', step: 1 }, { name: 'graduation-cap', step: 2 }]"
       />
     </main>
   </div>

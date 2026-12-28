@@ -15,7 +15,7 @@
         class="grid size-[18px] shrink-0 place-items-center rounded-[3px] border border-[var(--ui-border-accented)] group-aria-pressed:border-foreground group-aria-pressed:bg-foreground"
         aria-hidden="true"
       >
-        <Icon name="i-lucide-check" class="hidden size-3.5 text-background group-aria-pressed:block" />
+        <Icon name="i-pixel-check-solid" class="hidden size-3.5 text-background group-aria-pressed:block" />
       </span>
       <span class="min-w-0 flex-1">{{ item.label }}</span>
       <span class="text-muted tabular-nums">{{ item.count }}</span>

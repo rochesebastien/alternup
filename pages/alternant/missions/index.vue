@@ -11,7 +11,7 @@
     </Alert>
 
     <PageLoader v-if="status === 'pending'" />
-    <EmptyState v-else-if="missions.length === 0" class="border-t-0 border-b" text="Aucune mission ne vous est encore attribuée." icon="case" />
+    <EmptyState v-else-if="missions.length === 0" class="border-t-0 border-b" text="Aucune mission ne vous est encore attribuée." icon="briefcase" />
 
     <section v-for="mission in missions" v-else :key="mission.id" class="app-split border-b">
       <div>
@@ -66,7 +66,7 @@
         </Alert>
 
         <Button type="submit" size="xl" class="px-4 text-[15px]" :loading="pending[mission.id]">
-          <Icon name="i-lucide-send" />
+          <Icon name="i-pixel-plane-solid" />
           Publier le retour
         </Button>
       </Form>

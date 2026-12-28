@@ -1,7 +1,7 @@
 <template>
   <NuxtLink :to="to" class="app-row">
     <UserAvatar v-if="report.student" :person="report.student" />
-    <span v-else class="app-tile" aria-hidden="true"><Icon name="i-lucide-file-text" class="size-[18px]" /></span>
+    <span v-else class="app-tile" aria-hidden="true"><Icon name="i-pixel-notebook-solid" class="size-[18px]" /></span>
     <span class="min-w-0 flex-1">
       <span class="block text-base font-medium sm:truncate">{{ report.title }}</span>
       <span class="block text-[15px] text-muted">

@@ -38,13 +38,13 @@ const DAY_MS = 86_400_000
 
 export interface OffreMeta {
   label: string
-  /** Nom d'icône `i-lucide-*`. */
+  /** Nom d'icône `i-pixel-*`. */
   icon: string
 }
 
 export const OFFRE_CONTRAT_META: Record<OffreContratType, OffreMeta> = {
-  apprentissage: { label: 'Apprentissage', icon: 'i-lucide-graduation-cap' },
-  professionnalisation: { label: 'Professionnalisation', icon: 'i-lucide-briefcase' }
+  apprentissage: { label: 'Apprentissage', icon: 'i-pixel-graduation-cap-solid' },
+  professionnalisation: { label: 'Professionnalisation', icon: 'i-pixel-briefcase-solid' }
 }
 
 /**
@@ -52,9 +52,9 @@ export const OFFRE_CONTRAT_META: Record<OffreContratType, OffreMeta> = {
  * affichée dans les badges de statut, le libellé complet passe en infobulle.
  */
 export const CANDIDATURE_STATUT_META: Record<CandidatureStatut, OffreMeta & { badge: string }> = {
-  vue: { label: 'Vue', badge: 'Vue', icon: 'i-lucide-eye' },
-  candidate: { label: 'Candidature envoyée', badge: 'Envoyée', icon: 'i-lucide-send' },
-  rejetee: { label: 'Sans suite', badge: 'Sans suite', icon: 'i-lucide-x' }
+  vue: { label: 'Vue', badge: 'Vue', icon: 'i-pixel-eye-solid' },
+  candidate: { label: 'Candidature envoyée', badge: 'Envoyée', icon: 'i-pixel-plane-solid' },
+  rejetee: { label: 'Sans suite', badge: 'Sans suite', icon: 'i-pixel-times-solid' }
 }
 
 /**

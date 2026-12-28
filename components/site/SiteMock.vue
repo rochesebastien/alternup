@@ -9,7 +9,7 @@
         Oui. Je te cale 30&nbsp;min à 10&nbsp;h.
       </p>
       <div class="site-card flex items-center gap-3 self-start rounded-lg px-3.5 py-3">
-        <PixelIcon name="cal" :size="28" />
+        <PixelIcon name="calender" :size="24" />
         <p>
           <strong class="block font-semibold">Point de suivi</strong>
           <span class="text-muted">Demain, 10&nbsp;h à 10&nbsp;h&nbsp;30</span>
@@ -20,7 +20,7 @@
     <div v-else class="site-card overflow-hidden rounded-lg">
       <template v-if="name === 'roster'">
         <p class="flex items-center gap-2.5 px-4 py-3.5 text-sm text-muted">
-          <Icon name="i-lucide-search" class="size-[15px]" />
+          <Icon name="i-pixel-search" class="size-[15px]" />
           Rechercher un alternant
         </p>
         <div v-for="(row, i) in ROSTER" :key="row.name" class="flex items-center gap-3 border-t px-4 py-3">

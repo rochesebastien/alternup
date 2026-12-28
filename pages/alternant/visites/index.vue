@@ -34,7 +34,7 @@ const visits = computed<TutorVisit[]>(() => visitsData.value ?? [])
   <div>
     <PageHeader title="Visites" subtitle="Vos rendez-vous avec votre tuteur et leurs comptes rendus." />
 
-    <EmptyState v-if="visits.length === 0" class="border-t-0 border-b" text="Aucune visite planifiée pour le moment." icon="cal" />
+    <EmptyState v-if="visits.length === 0" class="border-t-0 border-b" text="Aucune visite planifiée pour le moment." icon="calender" />
     <VisitRow v-for="visit in visits" :key="visit.id" :visit="visit" :person="visit.tutor" />
   </div>
 </template>

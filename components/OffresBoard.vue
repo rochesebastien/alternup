@@ -21,12 +21,12 @@
           @click="filtersOpen = !filtersOpen"
         >
           Filtrer les offres
-          <Icon name="i-lucide-chevron-down" class="size-[18px] transition-transform" :class="{ 'rotate-180': filtersOpen }" />
+          <Icon name="i-pixel-angle-down-solid" class="size-[18px] transition-transform" :class="{ 'rotate-180': filtersOpen }" />
         </button>
         <div id="offres-filtres" class="app-x space-y-7 py-7" :class="{ 'max-lg:hidden': !filtersOpen }">
           <FormField label="Titre ou entreprise">
             <div class="relative">
-              <Icon name="i-lucide-search" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Icon name="i-pixel-search" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input v-model="q" placeholder="Rechercher" aria-label="Rechercher un titre ou une entreprise" class="h-11 bg-background pl-9 md:text-[15px]" />
             </div>
           </FormField>
@@ -43,7 +43,7 @@
             >
               <ComboboxAnchor class="relative w-full">
                 <Icon
-                  :name="villeStatus === 'pending' ? 'i-lucide-loader-circle' : 'i-lucide-map-pin'"
+                  :name="villeStatus === 'pending' ? 'i-pixel-circle-notch-solid' : 'i-pixel-location-pin-solid'"
                   class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                   :class="{ 'animate-spin': villeStatus === 'pending' }"
                 />
@@ -62,7 +62,7 @@
                   class="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                   @click="clearVille"
                 >
-                  <Icon name="i-lucide-x" class="size-4" />
+                  <Icon name="i-pixel-times-solid" class="size-4" />
                 </button>
                 <ComboboxTrigger
                   v-else
@@ -70,7 +70,7 @@
                   aria-label="Afficher les villes"
                   class="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center text-muted-foreground"
                 >
-                  <Icon name="i-lucide-chevron-down" class="size-4" />
+                  <Icon name="i-pixel-angle-down-solid" class="size-4" />
                 </ComboboxTrigger>
               </ComboboxAnchor>
               <ComboboxList align="start" class="w-(--reka-popper-anchor-width) min-w-56">
@@ -80,7 +80,7 @@
                     <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
                     <span class="text-sm text-muted">{{ item.total }}</span>
                     <ComboboxItemIndicator class="ml-0">
-                      <Icon name="i-lucide-check" />
+                      <Icon name="i-pixel-check-solid" />
                     </ComboboxItemIndicator>
                   </ComboboxItem>
                 </ComboboxViewport>
@@ -95,7 +95,7 @@
                   class="h-11 w-full justify-start text-[15px] font-normal"
                   aria-label="Filtrer par période de publication"
                 >
-                  <Icon name="i-lucide-calendar" />
+                  <Icon name="i-pixel-calendar-alt-solid" />
                   {{ periodeLabel }}
                 </Button>
               </PopoverTrigger>
@@ -155,7 +155,7 @@
           <AlertDescription v-if="errorDetail(error)">{{ errorDetail(error) }}</AlertDescription>
         </Alert>
 
-        <EmptyState v-if="!offres.length" class="border-t-0 border-b" :text="emptyLabel" icon="case" />
+        <EmptyState v-if="!offres.length" class="border-t-0 border-b" :text="emptyLabel" icon="briefcase" />
         <!-- Tableau server-side (ADR-0004) : les données arrivent déjà filtrées et
              paginées. Quand il est étroit, lieu, contrat et date passent sous le titre. -->
         <div v-else class="@container border-b">
@@ -218,7 +218,7 @@
                           :loading="statutPending === offre.id"
                           :aria-label="`Actions sur l'offre ${offre.titre}`"
                         >
-                          <Icon name="i-lucide-ellipsis" />
+                          <Icon name="i-pixel-ellipses-horizontal-solid" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
@@ -235,7 +235,7 @@
                         <!-- La candidature se fait chez la source (CGU LBA) : lien sortant. -->
                         <DropdownMenuItem as-child>
                           <a :href="offre.url" target="_blank" rel="noopener noreferrer nofollow">
-                            <Icon name="i-lucide-external-link" />
+                            <Icon name="i-pixel-external-link-solid" />
                             Voir sur le site source
                           </a>
                         </DropdownMenuItem>
@@ -252,7 +252,7 @@
                     rel="noopener noreferrer nofollow"
                     :aria-label="`Voir l'offre ${offre.titre} sur le site source`"
                   >
-                    <Icon name="i-lucide-external-link" />
+                    <Icon name="i-pixel-external-link-solid" />
                   </Button>
                 </TableCell>
               </TableRow>
@@ -271,7 +271,7 @@
         >
           <PaginationContent v-slot="{ items }" class="flex-wrap justify-center gap-1.5">
             <PaginationPrevious size="icon" class="size-11" aria-label="Page précédente">
-              <Icon name="i-lucide-chevron-left" />
+              <Icon name="i-pixel-angle-left-solid" />
             </PaginationPrevious>
             <template v-for="(item, index) in items" :key="index">
               <PaginationItem
@@ -283,11 +283,11 @@
                 {{ item.value }}
               </PaginationItem>
               <PaginationEllipsis v-else :index="index" class="max-sm:hidden">
-                <Icon name="i-lucide-ellipsis" class="size-4" />
+                <Icon name="i-pixel-ellipses-horizontal-solid" class="size-4" />
               </PaginationEllipsis>
             </template>
             <PaginationNext size="icon" class="size-11" aria-label="Page suivante">
-              <Icon name="i-lucide-chevron-right" />
+              <Icon name="i-pixel-angle-right-solid" />
             </PaginationNext>
           </PaginationContent>
         </Pagination>
@@ -661,9 +661,9 @@ const STATUT_TOAST: Record<CandidatureStatut, string> = {
 const statutPending = ref<string | null>(null)
 
 const STATUT_ACTIONS: Array<{ statut: CandidatureStatut, label: string, icon: string, destructive?: boolean }> = [
-  { statut: 'vue', label: 'Marquer vue', icon: 'i-lucide-eye' },
-  { statut: 'candidate', label: 'J\'ai candidaté', icon: 'i-lucide-send' },
-  { statut: 'rejetee', label: 'Sans suite', icon: 'i-lucide-x', destructive: true }
+  { statut: 'vue', label: 'Marquer vue', icon: 'i-pixel-eye-solid' },
+  { statut: 'candidate', label: 'J\'ai candidaté', icon: 'i-pixel-plane-solid' },
+  { statut: 'rejetee', label: 'Sans suite', icon: 'i-pixel-times-solid', destructive: true }
 ]
 
 async function setStatut(offre: OffreListItem, nouveauStatut: CandidatureStatut) {

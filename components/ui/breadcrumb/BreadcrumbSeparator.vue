@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type { HTMLAttributes } from "vue"
-import { ChevronRight } from "@lucide/vue"
 import { cn } from "cn"
 
 const props = defineProps<{
@@ -16,7 +15,7 @@ const props = defineProps<{
     :class="cn('[&>:is(svg,.iconify)]:size-3.5', props.class)"
   >
     <slot>
-      <ChevronRight />
+      <Icon name="i-pixel-angle-right-solid" class="size-4" />
     </slot>
   </li>
 </template>

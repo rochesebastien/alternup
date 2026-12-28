@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
-import { PanelLeft } from "@lucide/vue"
 import { cn } from "cn"
 import { Button } from '@/components/ui/button'
 import { useSidebar } from "./utils"
@@ -22,7 +21,7 @@ const { toggleSidebar } = useSidebar()
     @click="toggleSidebar"
   >
     <slot>
-      <PanelLeft />
+      <Icon name="i-pixel-side-nav-collapse-solid" class="size-4" />
     </slot>
     <span class="sr-only">Afficher ou replier la barre latérale</span>
   </Button>

@@ -18,12 +18,12 @@
         </Button>
       </div>
       <template #art>
-        <PixelMosaic :seed="41" :cols="10" :rows="8" :density="0.4" />
+        <PixelMosaic :seed="41" :cols="24" :rows="18" />
         <PixelStairs
-          class="!absolute right-0 bottom-0 [--u:84px]"
+          class="!absolute right-0 bottom-0 [--u:76px]"
           :steps="[1, 2, 3]"
           :colors="['#0C0C0D']"
-          :icons="[{ name: 'cal', step: 0 }, { name: 'case', step: 1 }, { name: 'cap', step: 2 }]"
+          :icons="[{ name: 'calender', step: 0 }, { name: 'briefcase', step: 1 }, { name: 'graduation-cap', step: 2 }]"
         />
       </template>
     </PageHeader>
@@ -53,7 +53,7 @@
       </div>
       <div>
         <AppSection title="Dernières notes">
-          <EmptyState v-if="!summary.recentNotes.length" text="Aucune note pour le moment." icon="book" />
+          <EmptyState v-if="!summary.recentNotes.length" text="Aucune note pour le moment." icon="book-bookmark" />
           <div v-for="note in summary.recentNotes" :key="note.id" class="app-row justify-between">
             <div class="min-w-0">
               <p class="text-base font-medium">{{ note.course }}</p>

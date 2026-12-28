@@ -1920,3 +1920,21 @@ jaunes d'ici là.
 Vérifié sur le build de production : 1887 px clair, 390 px sombre, navigation interne depuis
 une page défilée, départ de la page pendant l'intro. Aucun élément ne reste masqué et aucun
 style résiduel.
+
+## 2026-12-28 Icônes, fonds et pictogrammes à attraper
+
+> Demande : Pixel Icon Library pour les icônes, en noir ou blanc ; fonds en dégradé pixelisé
+> plutôt qu'en cases tirées au hasard ; pictogrammes qui tombent et s'attrapent sur l'accueil
+> et la connexion ; vague du pied de page noire, colorée au survol.
+
+- [x] `@iconify-json/pixel` à la place de Lucide, composants `ui/` compris ; mention de licence
+- [x] `PixelMosaic` : dégradé ondulé, cases plus petites, léger relief
+- [x] `lib/falling-icons.ts` : chute, collisions, attrape et lancer, redimensionnement
+- [x] `PixelWave` : noire, halo jaune qui s'estompe
+- [x] Contrôle réel : clair, sombre, 390 à 1887 px, animations réduites, deux rôles
+
+### Revue
+
+La chute GSAP écrite d'avance est remplacée par une simulation (matter-js, chargé à la demande).
+La boucle s'arrête quand tout est immobile. En sombre et en clair, aucune icône sans dessin sur
+18 pages connectées.

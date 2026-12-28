@@ -6,7 +6,7 @@
     >
       <template #actions>
         <Button @click="openCreate">
-          <Icon name="i-lucide-plus" />
+          <Icon name="i-pixel-plus-solid" />
           Nouveau projet
         </Button>
       </template>
@@ -17,7 +17,7 @@
       <AlertDescription>{{ error.message }}</AlertDescription>
     </Alert>
 
-    <EmptyState v-if="projects.length === 0" class="border-t-0 border-b" text="Créez un premier projet pour y répartir des missions." icon="case" />
+    <EmptyState v-if="projects.length === 0" class="border-t-0 border-b" text="Créez un premier projet pour y répartir des missions." icon="briefcase" />
     <div v-else class="border-b">
       <Table :aria-busy="status === 'pending'">
         <!-- Chargement (rafraîchissement après une action) : filet animé sous
@@ -67,7 +67,7 @@
                       :aria-label="`Éditer ${project.title}`"
                       @click="openEdit(project)"
                     >
-                      <Icon name="i-lucide-pencil" />
+                      <Icon name="i-pixel-pen-solid" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>Modifier le projet</TooltipContent>
@@ -80,7 +80,7 @@
                       :aria-label="`Supprimer ${project.title}`"
                       @click="openRemove(project)"
                     >
-                      <Icon name="i-lucide-trash-2" />
+                      <Icon name="i-pixel-trash-solid" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>Supprimer le projet</TooltipContent>

@@ -17,16 +17,16 @@
       </p>
     </section>
 
-    <section class="on-paper relative hidden min-h-[780px] overflow-hidden text-[var(--px-ink)] lg:block">
-      <PixelMosaic :seed="77" :cols="12" :rows="14" :density="0.4" />
-      <p class="relative max-w-[560px] px-10 pt-22 font-display text-[clamp(34px,3.6vw,52px)] leading-[1.06] font-medium tracking-[-0.025em]">
+    <section ref="scene" class="motion-wait on-paper relative hidden min-h-[780px] overflow-hidden text-[var(--px-ink)] lg:block">
+      <PixelMosaic :seed="77" :cols="28" :rows="32" />
+      <p data-intro class="relative max-w-[560px] px-10 pt-22 font-display text-[clamp(34px,3.6vw,52px)] leading-[1.06] font-medium tracking-[-0.025em]">
         Retrouvez votre suivi d’alternance
       </p>
       <PixelStairs
         class="!absolute right-0 bottom-0 [--u:min(120px,11vw)]"
         :steps="[1, 2, 3, 4]"
         :colors="['#0C0C0D']"
-        :icons="[{ name: 'cal', step: 0 }, { name: 'doc', step: 1 }, { name: 'case', step: 2 }, { name: 'cap', step: 3 }]"
+        :icons="[{ name: 'calender', step: 0 }, { name: 'notebook', step: 1 }, { name: 'briefcase', step: 2 }, { name: 'graduation-cap', step: 3 }]"
       />
     </section>
   </div>
@@ -34,6 +34,8 @@
 
 <script setup lang="ts">
 defineProps<{ title: string; subtitle: string }>()
+
+useSiteMotion(useTemplateRef<HTMLElement>('scene'))
 </script>
 
 <style scoped>

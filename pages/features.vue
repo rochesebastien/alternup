@@ -61,7 +61,7 @@
                 class="min-h-[280px] lg:min-h-[320px]"
               >
                 <SiteMock v-if="VISUALS[feature.id]!.mock" :name="VISUALS[feature.id]!.mock!" />
-                <PixelIcon v-else-if="VISUALS[feature.id]!.icon" :name="VISUALS[feature.id]!.icon!" :size="112" />
+                <PixelIcon v-else-if="VISUALS[feature.id]!.icon" :name="VISUALS[feature.id]!.icon!" :size="120" />
               </SitePanel>
             </article>
           </div>
@@ -98,11 +98,11 @@ interface Visual {
 const VISUALS: Record<string, Visual | undefined> = {
   'tableau-de-bord': { panel: { seed: 31 }, mock: 'roster' },
   alertes: { panel: { seed: 32, tone: 'ink' }, mock: 'risk' },
-  livret: { panel: { seed: 33, tone: 'pale' }, icon: 'book' },
+  livret: { panel: { seed: 33, tone: 'pale' }, icon: 'book-bookmark' },
   visites: { panel: { seed: 34, tone: 'pale' }, mock: 'visits' },
-  rapports: { panel: { seed: 35 }, icon: 'doc' },
-  bulletins: { panel: { seed: 36, tone: 'ink' }, icon: 'cap' },
-  competences: { panel: { seed: 37, tone: 'ink' }, icon: 'target' },
+  rapports: { panel: { seed: 35 }, icon: 'notebook' },
+  bulletins: { panel: { seed: 36, tone: 'ink' }, icon: 'graduation-cap' },
+  competences: { panel: { seed: 37, tone: 'ink' }, icon: 'trophy' },
   evolution: { panel: { seed: 38 }, mock: 'evolution' },
   calendrier: { panel: { seed: 39 }, mock: 'calendar' },
   offres: { panel: { seed: 40, tone: 'ink' }, mock: 'offers' }

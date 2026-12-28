@@ -98,7 +98,7 @@
           :disabled="submitting"
           @click="prev"
         >
-          <Icon name="i-lucide-arrow-left" />
+          <Icon name="i-pixel-arrow-left-solid" />
           Précédent
         </Button>
         <span v-else />
@@ -119,7 +119,7 @@
             :loading="submitting"
           >
             {{ nextLabel }}
-            <Icon :name="isLast ? 'i-lucide-check' : 'i-lucide-arrow-right'" />
+            <Icon :name="isLast ? 'i-pixel-check-solid' : 'i-pixel-arrow-right-solid'" />
           </Button>
         </div>
       </div>

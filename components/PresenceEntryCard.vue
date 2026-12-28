@@ -63,7 +63,7 @@ const isRevised = computed(() => props.entry.revisionCount > 1)
         :aria-label="`Voir l'historique du pointage du ${dayLabel}`"
         @click="emit('history', entry)"
       >
-        <Icon name="i-lucide-history" />
+        <Icon name="i-pixel-refresh-solid" />
       </Button>
       <template v-if="canEdit">
         <Button
@@ -72,7 +72,7 @@ const isRevised = computed(() => props.entry.revisionCount > 1)
           :aria-label="`Modifier le pointage du ${dayLabel}`"
           @click="emit('edit', entry)"
         >
-          <Icon name="i-lucide-pencil" />
+          <Icon name="i-pixel-pen-solid" />
         </Button>
         <Button
           variant="ghost"
@@ -80,7 +80,7 @@ const isRevised = computed(() => props.entry.revisionCount > 1)
           :aria-label="`Supprimer le pointage du ${dayLabel}`"
           @click="emit('remove', entry)"
         >
-          <Icon name="i-lucide-trash-2" />
+          <Icon name="i-pixel-trash-solid" />
         </Button>
       </template>
     </div>

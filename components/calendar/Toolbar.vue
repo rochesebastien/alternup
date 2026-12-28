@@ -25,7 +25,7 @@
         <Tooltip>
           <TooltipTrigger as-child>
             <Button variant="ghost" size="icon" aria-label="Période précédente" @click="prev()">
-              <Icon name="i-lucide-chevron-left" />
+              <Icon name="i-pixel-angle-left-solid" />
             </Button>
           </TooltipTrigger>
           <TooltipContent>Précédent <Kbd>←</Kbd></TooltipContent>
@@ -39,7 +39,7 @@
         <Tooltip>
           <TooltipTrigger as-child>
             <Button variant="ghost" size="icon" aria-label="Période suivante" @click="next()">
-              <Icon name="i-lucide-chevron-right" />
+              <Icon name="i-pixel-angle-right-solid" />
             </Button>
           </TooltipTrigger>
           <TooltipContent>Suivant <Kbd>→</Kbd></TooltipContent>

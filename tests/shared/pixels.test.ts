@@ -1,17 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { PIXEL_ICONS, WAVE_COLS, WAVE_PIXELS, WAVE_ROWS, mosaic, pixelIcon, type PixelIconName } from '~/shared/utils/pixels'
+import { ICON_HULLS, WAVE_COLS, WAVE_PIXELS, WAVE_ROWS, mosaic } from '~/shared/utils/pixels'
 
-describe('pixelIcon', () => {
-  it.each(Object.keys(PIXEL_ICONS) as PixelIconName[])('%s : lignes de même longueur, teintes connues', (name) => {
-    const rows = PIXEL_ICONS[name].trim().split('\n')
-    expect(new Set(rows.map((row) => row.length)).size).toBe(1)
-    expect(rows.join('')).toMatch(/^[kyldwg.]+$/)
-  })
-
-  it('couvre exactement les pixels non vides', () => {
-    const drawing = pixelIcon('cap')
-    const area = drawing.paths.flatMap(({ d }) => [...d.matchAll(/h(\d+)v1/g)]).reduce((sum, m) => sum + Number(m[1]), 0)
-    expect(area).toBe(PIXEL_ICONS.cap.replace(/[^kyldwg]/g, '').length)
+it.each(Object.entries(ICON_HULLS))('%s : contour convexe, dans la grille de 24', (_, hull) => {
+  hull.forEach(([x, y], i) => {
+    const [bx, by] = hull[(i + 1) % hull.length]!
+    const [cx, cy] = hull[(i + 2) % hull.length]!
+    expect((bx - x) * (cy - by) - (by - y) * (cx - bx)).toBeGreaterThanOrEqual(0)
+    expect(Math.min(x, y)).toBeGreaterThanOrEqual(0)
+    expect(Math.max(x, y)).toBeLessThanOrEqual(24)
   })
 })
 
@@ -21,10 +17,14 @@ describe('mosaic', () => {
     expect(mosaic(3, 'yellow').paths).not.toEqual(mosaic(4, 'yellow').paths)
   })
 
-  it('reste dans la grille', () => {
-    const cells = mosaic(7, 'ink', { cols: 5, rows: 3, density: 1 }).paths.flatMap(({ d }) => [...d.matchAll(/M(\d+) (\d+)/g)])
-    expect(cells.length).toBeGreaterThan(0)
-    expect(cells.every(([, x, y]) => Number(x) < 5 && Number(y) < 3)).toBe(true)
+  it('couvre chaque case une seule fois', () => {
+    const cells = mosaic(7, 'ink', { cols: 9, rows: 5 }).paths.flatMap(({ d }) =>
+      [...d.matchAll(/M(\d+) (\d+)h(\d+)/g)].flatMap(([, x, y, w]) =>
+        Array.from({ length: Number(w) }, (_, k) => `${Number(x) + k},${y}`)
+      )
+    )
+    expect(cells).toHaveLength(45)
+    expect(new Set(cells).size).toBe(45)
   })
 })
 

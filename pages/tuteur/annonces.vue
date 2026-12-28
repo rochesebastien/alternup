@@ -134,7 +134,7 @@ async function onComposeSubmit(): Promise<void> {
     >
       <template #actions>
         <Button @click="openCompose">
-          <Icon name="i-lucide-plus" />
+          <Icon name="i-pixel-plus-solid" />
           Nouvelle annonce
         </Button>
       </template>
@@ -144,7 +144,7 @@ async function onComposeSubmit(): Promise<void> {
       v-if="tutorAnnouncements.length === 0"
       class="border-t-0 border-b"
       :text="focusName ? `Aucune annonce adressée à ${focusName}.` : 'Aucune annonce publiée pour le moment.'"
-      icon="chat"
+      icon="message-dots"
     />
     <AnnouncementCard
       v-for="item in tutorAnnouncements"

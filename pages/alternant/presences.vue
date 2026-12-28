@@ -251,24 +251,24 @@ const { shown: sessionRows, rest: sessionRest, showAll: showAllSessions } = useS
         </div>
         <div v-if="!todayEntry.locked" class="flex items-center gap-2">
           <Button variant="outline" @click="openEdit(todayEntry)">
-            <Icon name="i-lucide-pencil" />
+            <Icon name="i-pixel-pen-solid" />
             Modifier
           </Button>
           <Button variant="ghost" @click="askRemove(todayEntry)">
-            <Icon name="i-lucide-trash-2" />
+            <Icon name="i-pixel-trash-solid" />
             Annuler
           </Button>
         </div>
         <p v-else class="flex items-center gap-2 text-[15px] text-muted">
-          <Icon name="i-lucide-lock" class="size-4 shrink-0" />
+          <Icon name="i-pixel-lock-solid" class="size-4 shrink-0" />
           Seul votre tuteur peut corriger ce pointage.
         </p>
       </div>
 
       <!-- Invitation à pointer -->
-      <EmptyState v-else-if="!formOpen" text="Indiquez votre heure d'arrivée et votre heure de départ." icon="cal">
+      <EmptyState v-else-if="!formOpen" text="Indiquez votre heure d'arrivée et votre heure de départ." icon="calender">
         <Button size="xl" class="px-4 text-[15px]" @click="openCheckIn">
-          <Icon name="i-lucide-clock" />
+          <Icon name="i-pixel-clock-solid" />
           Je suis là aujourd'hui
         </Button>
       </EmptyState>
@@ -311,14 +311,14 @@ const { shown: sessionRows, rest: sessionRest, showAll: showAllSessions } = useS
               Annuler
             </Button>
             <Button type="submit" :loading="formPending">
-              <Icon name="i-lucide-check" />
+              <Icon name="i-pixel-check-solid" />
               {{ editingId ? 'Mettre à jour' : 'Pointer' }}
             </Button>
           </div>
         </div>
 
         <Alert v-if="formError" variant="destructive">
-          <Icon name="i-lucide-triangle-alert" />
+          <Icon name="i-pixel-exclamation-triangle-solid" />
           <AlertTitle class="line-clamp-none">{{ formError }}</AlertTitle>
         </Alert>
       </Form>
@@ -338,7 +338,7 @@ const { shown: sessionRows, rest: sessionRest, showAll: showAllSessions } = useS
 
     <div class="app-split">
       <AppSection title="Mes journées">
-        <EmptyState v-if="myEntries.length === 0" text="Aucune journée pointée pour l'instant." icon="cal" />
+        <EmptyState v-if="myEntries.length === 0" text="Aucune journée pointée pour l'instant." icon="calender" />
         <PresenceEntryCard
           v-for="entry in entryRows"
           :key="entry.id"
@@ -350,7 +350,7 @@ const { shown: sessionRows, rest: sessionRest, showAll: showAllSessions } = useS
       </AppSection>
 
       <AppSection title="Sessions">
-        <EmptyState v-if="!learnerData?.items.length" text="Aucune session enregistrée." icon="book" />
+        <EmptyState v-if="!learnerData?.items.length" text="Aucune session enregistrée." icon="book-bookmark" />
         <div v-for="item in sessionRows" :key="item.eventId" class="app-row">
           <DateTile :date="item.startTime" />
           <div class="min-w-0 flex-1">
@@ -381,7 +381,7 @@ const { shown: sessionRows, rest: sessionRest, showAll: showAllSessions } = useS
             :loading="removePending"
             @click="confirmRemove"
           >
-            <Icon name="i-lucide-trash-2" />
+            <Icon name="i-pixel-trash-solid" />
             Supprimer
           </Button>
         </DialogFooter>

@@ -32,7 +32,7 @@
 
       <div>
         <AppSection title="À venir">
-          <EmptyState v-if="!overview.upcoming.length" text="Aucune échéance planifiée." icon="cal" />
+          <EmptyState v-if="!overview.upcoming.length" text="Aucune échéance planifiée." icon="calender" />
           <component
             :is="item.link ? NuxtLink : 'div'"
             v-for="item in overview.upcoming"
@@ -100,12 +100,12 @@ const missionsHint = computed<string>(
 const shortcuts = computed(() => {
   const { links } = props.overview
   return [
-    { label: "Rapports d'étape", to: links.reports, icon: 'i-lucide-file-text' },
-    { label: 'Bulletins', to: links.reportCards, icon: 'i-lucide-graduation-cap' },
-    { label: 'Compétences', to: links.competencies, icon: 'i-lucide-target' },
-    { label: 'Visites', to: links.visits, icon: 'i-lucide-map-pin' },
-    { label: 'Présences', to: props.presencesTo, icon: 'i-lucide-calendar-check' },
-    ...(links.conversation ? [{ label: 'Messages', to: links.conversation, icon: 'i-lucide-mail' }] : [])
+    { label: "Rapports d'étape", to: links.reports, icon: 'i-pixel-notebook-solid' },
+    { label: 'Bulletins', to: links.reportCards, icon: 'i-pixel-graduation-cap-solid' },
+    { label: 'Compétences', to: links.competencies, icon: 'i-pixel-trophy-solid' },
+    { label: 'Visites', to: links.visits, icon: 'i-pixel-location-pin-solid' },
+    { label: 'Présences', to: props.presencesTo, icon: 'i-pixel-check-box-solid' },
+    ...(links.conversation ? [{ label: 'Messages', to: links.conversation, icon: 'i-pixel-envelope-solid' }] : [])
   ]
 })
 </script>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { PaginationEllipsisProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { MoreHorizontal } from "@lucide/vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "cn"
 import { PaginationEllipsis } from "reka-ui"
@@ -18,7 +17,7 @@ const delegatedProps = reactiveOmit(props, "class")
     :class="cn('flex size-9 items-center justify-center', props.class)"
   >
     <slot>
-      <MoreHorizontal class="size-4" />
+      <Icon name="i-pixel-ellipses-horizontal-solid" class="size-4" />
       <span class="sr-only">More pages</span>
     </slot>
   </PaginationEllipsis>

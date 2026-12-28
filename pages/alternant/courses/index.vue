@@ -15,7 +15,7 @@
       v-else-if="sessions.length === 0"
       class="border-t-0 border-b"
       text="Aucun cours n'est pour le moment programmé dans votre agenda."
-      icon="book"
+      icon="book-bookmark"
     />
 
     <details
@@ -36,7 +36,7 @@
         <span v-if="note?.grade != null" class="font-display text-lg font-medium">{{ String(note.grade).replace('.', ',') }}/20</span>
         <Badge v-else-if="note" variant="success">Remplie</Badge>
         <span v-else class="text-[15px] text-muted max-sm:hidden">À remplir</span>
-        <Icon name="i-lucide-chevron-down" class="size-[18px] shrink-0 transition-transform group-open:rotate-180" />
+        <Icon name="i-pixel-angle-down-solid" class="size-[18px] shrink-0 transition-transform group-open:rotate-180" />
       </summary>
 
       <Form

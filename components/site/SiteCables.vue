@@ -42,7 +42,7 @@
         <path d="M4 4L20 20M20 4L4 20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" />
       </svg>
       <template v-else>
-        <PixelIcon v-if="node.icon" :name="node.icon" :size="compact ? 22 : 26" />
+        <PixelIcon v-if="node.icon" :name="node.icon" :size="24" />
         {{ node.label }}
       </template>
     </div>

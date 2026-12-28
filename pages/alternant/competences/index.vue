@@ -45,7 +45,7 @@ const { data: learnerMap } = await useFetch<CompetencyMap>(
       v-if="!learnerMap.domains.length"
       class="border-t-0 border-b"
       text="Votre tuteur n'a pas encore défini de référentiel de compétences."
-      icon="target"
+      icon="trophy"
     />
     <section v-for="domain in learnerMap.domains" :key="domain.id" class="app-x grid gap-x-10 gap-y-5 border-b py-7 lg:grid-cols-[260px_1fr]">
       <div>
